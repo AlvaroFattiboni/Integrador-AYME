@@ -1,0 +1,20 @@
+# Archivos auxiliares de LaTeX
+*.aux
+*.bbl
+*.blg
+*.brf
+*.idx
+*.ilg
+*.ind
+*.lof
+*.log
+*.lot
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# Archivos de salida (opcional, pero recomendado)
+# Si quieren versionar el PDF final, borren la siguiente línea
+# *.pdf

@@ -1,0 +1,52 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{float}
+\geometry{top=2.5cm, bottom=2.5cm, left=3cm, right=3cm}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{UNCUYO -- Ingeniería Mecatrónica}
+\fancyhead[R]{Automática y Máquinas Eléctricas}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\title{
+    \vspace{2cm}
+    \Huge \textbf{Informe Técnico -- Proyecto Global Integrador} \\
+    \Large \vspace{0.5cm} Control de Accionamiento de CA con Motor Sincrónico de Imanes Permanentes (PMSM)
+}
+\author{
+    \textbf{Autores:} \\
+    Facundo Andrés Martinez Rossi \\
+    Alvaro Fattiboni \\
+    \vspace{1cm} \\
+    \textbf{Profesor Titular:} Ing. Gabriel L. Julián \\
+    \textbf{Institución:} Universidad Nacional de Cuyo (UNCUYO)
+}
+\date{25 de mayo de 2026}
+
+\begin{document}
+
+\maketitle
+\newpage
+
+\tableofcontents
+\newpage
+
+% === ARCHIVOS MODULARES ===
+\include{marco_teorico}
+\include{lazo_abierto}
+\include{control_cascada}
+
+\newpage
+\section{Conclusiones}
+% Espacio para conclusiones finales del proyecto
+
+\end{document}
