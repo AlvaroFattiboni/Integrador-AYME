@@ -440,7 +440,9 @@ Luego:
 	\begin{aligned}
 		\frac{d\theta_m(t)}{dt} &= \omega_m \\
 		\frac{d\omega_m(t)}{dt} &= \frac{3 P_p \lambda'_{mr}}{2 J_{eq}} i_{qs}^r(t) - \frac{b_{eq}}{J_{eq}} \omega_m(t) - \frac{1}{r J_{eq}} T_l(t) \\
-		\frac{di_{qs}^r(t)}{dt} &= -\frac{R_{sREF}}{L_q} i_{qs}^r(t) - \frac{P_p \lambda'_{mr}}{L_q} \omega_m(t) + \frac{1}{L_q} v_{qs}^r(t)
+		\frac{di_{qs}^r(t)}{dt} &= -\frac{R_{sREF}}{L_q} i_{qs}^r(t) - \frac{P_p \lambda'_{mr}}{L_q} \omega_m(t) + \frac{1}{L_q} v_{qs}^r(t) \\
+		\frac{di_{ds}^r(t)}{dt} &= -\frac{R_{sREF}}{L_d}i_{ds}^r(t)\\
+		\frac{dT_s^\circ(t)}{dt} &=\frac{1}{C_{ts}}\left[\frac{3R_{sREF}}{2}(i_{qs}^r(t)^2+i_{ds}^r(t)^2)-\frac{1}{R_{ts amb}}(T_s^\circ(t)-T_{amb(t)})\right]
 	\end{aligned}
 	\right.
 	\label{eq:sistema_mecanico_electro}
