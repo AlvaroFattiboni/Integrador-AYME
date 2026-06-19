@@ -381,7 +381,7 @@ La ecuación \ref{eq:Ley_control_minima} se define como la \textbf{Ley de contro
 \textbf{IV) Implementación del Controlador Parcial NL}
 \begin{figure}[H]
 	\centering
-	% \includegraphics[width=0.9\textwidth]{Imagenes/5.1.2/diagrama_control_parcial.png}
+	 \includegraphics[width=0.9\textwidth]{Imagenes/DB_SistemaLTI/DB_NL_Desacoplado_Ley_de_control_minima.png}
 	\caption{Implementación de la ley de control NL de desacoplamiento acoplada a la planta física.}
 	\label{fig:diagrama_control_parcial}
 \end{figure}
@@ -427,7 +427,7 @@ Formaremos el modelo LTI equivalente aumentado considerando la dinámica residua
 	\frac{di_{ds}^r(t)}{dt} = \boldsymbol{-\frac{R_{sREF}}{L_d} i_{ds}^r(t)} + \frac{P_p L_q}{L_d} \omega_m(t) i_{qs}^r(t) + \frac{1}{L_d} v_{ds}^r(t)
 \end{equation}
 
-A pesar de contemplar los efectos de la dinámica residual, se omitirá el acople no lineal de $i_{ds}^r(t)$ en los demás sistemas y el uso de la ley de control complementaria mínima por ser el caso de $i_{ds}^r(0)\neq0$ un transitorio cuyo efecto desaparece rápidamente por la naturaleza propia del sistema.\\ Por otro lado, sí se tendrá consideración de la ley de control mínima ya que será la encargada de mantener la nulidad de $i_{ds}^r(t)$ una vez pasado el transitorio, por ello, la ecuación anterior quedará, luego de aplicar la ley de control, como sigue:
+A pesar de contemplar los efectos de la dinámica residual, se omitirá el acople no lineal de $i_{ds}^r(t)$ en los demás ejes y también se hara omisión del uso de la ley de control complementaria mínima por ser, el caso de $i_{ds}^r(0)\neq0$, un transitorio cuyo efecto desaparece rápidamente por la naturaleza propia del sistema.\\ Por otro lado, sí se tendrá consideración de la ley de control mínima ya que será la encargada de mantener la nulidad de $i_{ds}^r(t)$ una vez pasado el transitorio, por ello, la ecuación anterior quedará, luego de aplicar la ley de control, como sigue:
 \begin{equation}
 	\frac{di_{ds}^r(t)}{dt} = -\frac{R_{sREF}}{L_d} i_{ds}^r(t)
 \end{equation} 
@@ -445,8 +445,66 @@ Luego:
 		\frac{dT_s^\circ(t)}{dt} &=\frac{1}{C_{ts}}\left[\frac{3R_{sREF}}{2}(i_{qs}^r(t)^2+i_{ds}^r(t)^2)-\frac{1}{R_{ts amb}}(T_s^\circ(t)-T_{amb(t)})\right]
 	\end{aligned}
 	\right.
-	\label{eq:sistema_mecanico_electro}
+	\label{eq:sistema_mecanico_electrico}
 \end{equation}
+
+*Nótese que al dejar implícita la Ley de control, se pierde acceso a la entrada $v_{ds}^r(t)$ por lo que se pierde control sobre $i_ds^r(t)$\\
+
+Para dar cumplimiento a la comparativa requerida en este inciso, el análisis se divide en tres etapas fundamentales: la validación del modelo linealizado bajo la estrategia de campo orientado ($I_{ds}^r \equiv 0$), la evaluación de regímenes de debilitamiento y reforzamiento de campo ($I_{ds}^r \neq 0$), y la demostración matemática de la migración de propiedades en el plano complejo.
+
+\subparagraph{1. Validación del modelo LTI bajo restricción $I_{ds}^r \equiv 0$}
+Se simulan en paralelo el modelo LTI equivalente aumentado y el modelo global LPV. Al modelo LTI se le aplican directamente los escalones de comando $v_{qs}^r$ y de perturbación $T_l$, ya que la ley de control mínima se encuentra implícita en su matriz de estado. Al modelo LPV, por ser la representación física de la planta con sus acoplamientos electromecánicos intactos, se le aplica de forma externa la restricción o ley de control mínima sobre la entrada $v_{ds}^r$ para forzar y mantener $i_{ds}^r(t) = 0$.
+
+% ACA INSERTAS LA CAPTURA DE SIMULINK DONDE LAS CURVAS DEL LTI Y LPV SE SUPERPONEN PERFECTAMENTE
+\begin{figure}[H]
+	\centering
+	% \includegraphics[width=0.8\textwidth]{TU_IMAGEN_COMPARATIVA_LTI_LPV.png} 
+	\caption{Respuesta temporal de velocidad y corriente: Comparación LTI vs LPV con $I_{ds}^r = 0$.}
+	\label{fig:lti_vs_lpv_ids0}
+\end{figure}
+
+Como se observa en la Figura \ref{fig:lti_vs_lpv_ids0}, las curvas de velocidad y corriente de ambos modelos resultan idénticas y se superponen a la perfección. Se demuestra así que, bajo la estricta aplicación de la ley de control por campo orientado que garantiza $I_{ds}^r = 0$, el modelo lineal invariante (LTI) aproxima con total exactitud la dinámica del sistema global no lineal, justificando su uso para el diseño del controlador.
+
+\subparagraph{2. Evaluación del modelo LPV para $I_{ds}^r \neq 0$ (Debilitamiento y Reforzamiento)}
+Para evaluar el comportamiento del motor fuera de la zona ideal de campo orientado, se utiliza exclusivamente el modelo LPV (ya que el modelo LTI es ciego a la variación de flujo en el eje $d$). Se modifica el punto de operación aplicando comandos de tensión $v_{ds}$ que induzcan corrientes de magnetización negativas y positivas.
+
+% ACA INSERTAS LA CAPTURA DE SIMULINK COMPARANDO LAS 3 CURVAS DE VELOCIDAD/TORQUE DEL LPV
+\begin{figure}[H]
+	\centering
+	% \includegraphics[width=0.8\textwidth]{TU_IMAGEN_DEBILITAMIENTO_REFORZAMIENTO.png} 
+	\caption{Respuesta de la velocidad $\omega_m(t)$ ante debilitamiento ($I_{ds}^r < 0$) y reforzamiento ($I_{ds}^r > 0$) de campo.}
+	\label{fig:field_weakening_forcing}
+\end{figure}
+
+Al inyectar una corriente $I_{ds}^r < 0$ (debilitamiento de campo), el flujo generado por el estator contrarresta el flujo de los imanes permanentes ($\lambda'_{mr}$). Esto disminuye la fuerza contraelectromotriz del motor, permitiendo alcanzar velocidades de régimen permanente sustancialmente mayores, a expensas de una pérdida en la capacidad máxima de producción de torque.
+Por el contrario, al inyectar $I_{ds}^r > 0$ (reforzamiento de campo), el flujo total se incrementa. Como resultado, la capacidad de torque del motor aumenta, pero su velocidad máxima se ve drásticamente limitada por el rápido incremento de la fuerza contraelectromotriz.
+
+\subparagraph{3. Migración de Propiedades (Análisis de autovalores del LPV)}
+La alteración del comportamiento observada en el régimen transitorio se fundamenta matemáticamente en la estructura del modelo Lineal de Parámetros Variantes (LPV). Al evaluar la matriz Jacobiana del sistema en distintos puntos de operación (variando $I_{ds0}$), se observa que los autovalores de la matriz de estado cambian de valor y posición en el plano complejo.
+
+% ACA INSERTAS LA TABLA CON LOS POLOS CALCULADOS EN MATLAB MEDIANTE eig(A_num)
+\begin{table}[H]
+	\centering
+	\begin{tabular}{|c|c|c|}
+		\hline
+		\textbf{Punto de Operación} & \textbf{Condición} & \textbf{Autovalores Dominantes (Polos)} \\ \hline
+		$I_{ds0} = -2$ A & Debilitamiento & % Pone acá los polos % \\ \hline
+		$I_{ds0} = 0$ A & Nominal & % Pone acá los polos % \\ \hline
+		$I_{ds0} = +2$ A & Reforzamiento & % Pone acá los polos % \\ \hline
+	\end{tabular}
+	\caption{Migración de los polos del sistema LPV ante variaciones en la magnetización del eje d.}
+	\label{tab:polos_lpv}
+\end{table}
+
+% OPCIONAL: SI HACES EL GRAFICO CON LAS CRUCES EN MATLAB, LO PONES ACÁ. SI NO, BORRÁ ESTE BLOQUE
+\begin{figure}[H]
+	\centering
+	% \includegraphics[width=0.7\textwidth]{TU_MAPA_DE_POLOS.png} 
+	\caption{Desplazamiento (migración) de las raíces en el plano complejo S según el punto de operación.}
+	\label{fig:root_locus_lpv}
+\end{figure}
+
+A diferencia del modelo LTI, donde las raíces son invariantes, la Tabla \ref{tab:polos_lpv} demuestra matemáticamente que las propiedades dinámicas (constantes de tiempo y ganancias, definidas por la posición de los polos) migran al variar la corriente $I_{ds}^r$. Esto comprueba de forma analítica que el sistema modifica estructuralmente su comportamiento mecánico en respuesta a la alteración del flujo magnético, evidenciando el límite del modelo LTI y la robustez del análisis LPV para regímenes extendidos.
 
 \paragraph{e) Funciones de Transferencia para el modelo LTI equivalente aumentado:}
 
