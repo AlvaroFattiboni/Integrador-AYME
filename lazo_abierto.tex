@@ -452,15 +452,47 @@ Luego:
 
 *Nótese que al dejar implícita la Ley de control, se pierde acceso a la entrada $v_{ds}^r(t)$ por lo que se pierde control sobre $i_ds^r(t)$\\
 
+Obtenemos, entonces, las siguientes matrices de nuestro sistema LTI equivalente aumentado: \\
+
 \begin{equation}
-	A_{LTI} = \begin{bmatrix}
-		0 & 1 & 0 \\
-		0 & -\frac{b_{eq}}{J_{eq}} & \frac{3 P_p \lambda'_{mr}}{2 J_{eq}} \\
-		0 & -\frac{P_p \lambda'_{mr}}{L_q} & -\frac{R_{sREF}}{L_q}
-	\end{bmatrix}, \quad
-	B_{LTI} = \begin{bmatrix} 0 \\ 0 \\ \frac{1}{L_q} \end{bmatrix}, \quad
-	B_{d,LTI} = \begin{bmatrix} 0 \\ -\frac{1}{r J_{eq}} \\ 0 \end{bmatrix}
-\end{equation}\\
+	A_{LTI-a} = \begin{bmatrix}
+		0 & 1 & 0 & 0 & 0 \\
+		0 & -\frac{b_{eq}}{J_eq} & \frac{3 \cdot P_p \cdot \lambda_{mr}'}{2\cdot J_{eq}} & 0 & 0 \\
+		0 & -\frac{P_p  \cdot \lambda_{mr}'}{L_q} & -\frac{R_{sREF}}{L_q} & 0 & 0 \\
+		0 & 0 & 0 & -\frac{R_{sREF}}{L_d} & 0 \\
+		0 & 0 & 0 & 0 & -\frac{1}{R_{ts-amb}\cdot C_{ts}}
+	\end{bmatrix}
+\end{equation}
+
+\begin{equation}
+	x(t) = \begin{bmatrix}
+		\theta_m(t) \\
+		\omega_m(t) \\
+		i_{qs}^r(t) \\
+		i_{ds}^r(t) \\
+		T_s^\circ(t)
+	\end{bmatrix}
+\end{equation}
+
+\begin{equation}	
+	B_{c{_{LTI-a}}}= \begin{bmatrix}
+		0 \\
+		0 \\
+		1/L_q \\
+		0 \\
+		0
+	\end{bmatrix}
+\end{equation}
+
+\begin{equation}
+	u_c(t) = \begin{bmatrix}
+		v_{qs}^r(t)
+	\end{bmatrix}
+\end{equation}
+
+
+Se presentan también las matrices correspondientes a las perturbaciones externas al sistema:
+
 
 Para dar cumplimiento a la comparativa requerida en este inciso, el análisis se divide en tres etapas fundamentales: la validación del modelo linealizado bajo la estrategia de campo orientado ($I_{ds}^r \equiv 0$), la evaluación de regímenes de debilitamiento y reforzamiento de campo ($I_{ds}^r \neq 0$), y la demostración matemática de la migración de propiedades en el plano complejo.
 
