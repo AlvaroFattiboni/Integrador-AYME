@@ -424,6 +424,7 @@ al aplicar simultáneamente las leyes \eqref{eq:Ley_control_minima} y \eqref{eq:
 
 Formaremos el modelo LTI equivalente aumentado considerando la dinámica residual del eje d, lo que implica considerar el término resaltado en la siguiente ecuación:
 
+
 \begin{equation}
 	\frac{di_{ds}^r(t)}{dt} = \boldsymbol{-\frac{R_{sREF}}{L_d} i_{ds}^r(t)} + \frac{P_p L_q}{L_d} \omega_m(t) i_{qs}^r(t) + \frac{1}{L_d} v_{ds}^r(t)
 \end{equation}
@@ -452,6 +453,33 @@ Luego:
 *Nótese que al dejar implícita la Ley de control, se pierde acceso a la entrada $v_{ds}^r(t)$ por lo que se pierde control sobre $i_ds^r(t)$\\
 
 Para dar cumplimiento a la comparativa requerida en este inciso, el análisis se divide en tres etapas fundamentales: la validación del modelo linealizado bajo la estrategia de campo orientado ($I_{ds}^r \equiv 0$), la evaluación de regímenes de debilitamiento y reforzamiento de campo ($I_{ds}^r \neq 0$), y la demostración matemática de la migración de propiedades en el plano complejo.
+
+Procedemos a la elección arbitraria de las siguientes variables de operación para el sistema LPV:
+
+\begin{itemize}
+	\item $\omega_{m0} = 0  \frac{rad}{s}$: Usamos una velocidad nula para poder simplificar la matriz $A_{LPV}$ y con ello facilitar los despejes.
+	\item $\theta_{m0} = \frac{\pi \cdot r}{3} rad$ $\Rightarrow$ $\theta_l = \frac{\pi}{3} rad$
+	\item $v_{ds0}^r = 0V $: Para forzar el caso de $i_{ds0}^r = 0 A$ (resulta suficiente dada la condición anteriormente impuesta de $\omega_{m0} = 0 \frac{rad}{s}$)
+	\item $v_{0s}^r = 0 V$: Para forzar $i_{0s0}^r = 0 A$
+	\item $v_{qs0}^r=0.5V$
+	\item $T_{amb0} = 25^\circ C$
+	\item $R_{s0} = 1.04\Omega$: A pesar de que su valor no es constante, para evitar la recursividad en el cálculo de la misma con $T_{s0}^\circ$, adoptaremos el valor para un $T_{s0}^\circ=25^\circ C$
+\end{itemize}
+
+Reemplazando los valores anteriormente definidos en la ecuación \eqref{eq:lpv_ecuacion} podemos obtener el valor de $T_{ld0}$ que, en contraposición con el torque generado por $v_{qs0}^r$ nos permite mantener de forma estática el ángulo requerido. 
+
+A continuación se presenta el resumen de los vectores de entrada en el punto de equilibrio $u_0$ y de variables de estado en el punto de equilibrio $x_0$:
+
+\begin{equation}
+	T_{l0} = \frac{3 P_p}{2}r I_{qs0} \left[ \lambda'_{mr} + (L_d - L_q)I_{ds0} \right]
+\end{equation}
+\begin{equation}
+	T_{ld0}=T_{l0} - g\cdot sen\left(\frac{\theta_{m0}}{r}\right)
+\end{equation}
+Finalmente: 
+\begin{itemize}
+	\item $T_{l0} = $
+\end{itemize}
 
 \subparagraph{1. Validación del modelo LTI bajo restricción $I_{ds}^r \equiv 0$}
 Se simulan en paralelo el modelo LTI equivalente aumentado y el modelo global LPV. Al modelo LTI se le aplican directamente los escalones de comando $v_{qs}^r$ y de perturbación $T_l$, ya que la ley de control mínima se encuentra implícita en su matriz de estado. Al modelo LPV, por ser la representación física de la planta con sus acoplamientos electromecánicos intactos, se le aplica de forma externa la restricción o ley de control mínima sobre la entrada $v_{ds}^r$ para forzar y mantener $i_{ds}^r(t) = 0$.
@@ -490,8 +518,8 @@ La alteración del comportamiento observada en el régimen transitorio se fundam
 		\hline
 		\textbf{Punto de Operación} & \textbf{Condición} & \textbf{Autovalores Dominantes (Polos)} \\ \hline
 		$I_{ds0} = -2$ A & Debilitamiento & % Pone acá los polos % \\ \hline
-		$I_{ds0} = 0$ A & Nominal & % Pone acá los polos % \\ \hline
-		$I_{ds0} = +2$ A & Reforzamiento & % Pone acá los polos % \\ \hline
+		$I_{ds0} = 0$ A  Nominal  % Pone acá los polos % \\ \hline
+		$I_{ds0} = +2$ A Reforzamiento\label{key} % Pone acá los polos % \\ \hline
 	\end{tabular}
 	\caption{Migración de los polos del sistema LPV ante variaciones en la magnetización del eje d.}
 	\label{tab:polos_lpv}
