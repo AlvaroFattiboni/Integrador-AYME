@@ -592,17 +592,80 @@ A continuación se muestra el grafico temporal de las consignas aplicadas.
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=1\linewidth]{Imagenes//5.1.2.D/consignas_LTI_vs_LPV_mayor.png}
+	\includegraphics[width=1\linewidth]{Imagenes/5.1.2.D/consignas_LTI_vs_LPV_mayor.png}
 	\caption{Consignas aplicadas durante la simulación}
-	\label{fig:consignas_LTI_vs_LPV}
+	\label{fig:consignas_LTI_vs_LPV_mayor}
+\end{figure}
+
+Como se aprecia en la imagen, se aplica un aumento del 5\% en el valor de $T_{ld}$ a los 50 segundos. El resto de las entradas se mantienen constantes.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\linewidth]{Imagenes/5.1.2.D/LTI_vs_LPV_ids0_mayor_corrientes.png}
+	\caption{Respuesta temporal de corriente: Comparación LTI vs LPV. Aumento de $T_{ld}$}
+	\label{fig:LTI_vs_LPV_ids0_mayor_corrientes}
 \end{figure}
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=1\linewidth]{Imagenes//5.1.2.D/resultados_LTI_vs_LPV_mayor.png}
-	\caption{Resultados obtenidos: LTI vs LPV. Desplazamiento por encima del punto de equilibrio}
-	\label{fig:resultados_LTI_vs_LPV}
+	\includegraphics[width=1\linewidth]{Imagenes/5.1.2.D/LTI_vs_LPV_ids0_mayor_omega_theta.png}
+	\caption{Respuesta temporal de posición y velocidad angular del motor: Comparación LTI vs LPV. Aumento de $T_{ld}$}
+	\label{fig:LTI_vs_LPV_ids0_mayor_omega_theta}
 \end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\linewidth]{Imagenes/5.1.2.D/LTI_vs_LPV_ids0_mayor_Ts.png}
+	\caption{Respuesta temporal de Temperatura: Comparación LTI vs LPV. Aumento de $T_{ld}$}
+	\label{fig:LTI_vs_LPV_ids0_mayor_Ts}
+\end{figure}
+
+Como se observa en las figuras anteriores, todas las curvas presentan una superposición casi perfecta a excepción de la corriente $i_{ds}$ dado que en el sistema LTI cuenta implícitamente con la ley mínima de control que evita que tome valores diferente de cero.\\
+En cuanto al comportamiento del sistema, se puede notar como el aumento de la carga $T_{ld}$ vence al par generado por el motor llevando al brazo a un nuevo punto de equilibrio $\theta_l$ que ronda los 75°, valor en el cual el par motor logra igualar nuevamente al par resistente como resultado de la disminución de la componente gravitacional del torque de carga $T_{l}$ a medida que $\theta$ se hace más pequeño. (ACLARAR QUE ACÁ EL MODELO LPV ANDA BIEN XQ ES CHICO EL DELTA)
+
+----- Insertar subtítulo - por debajo del punto de equilibrio
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\linewidth]{Imagenes/5.1.2.D/LTI_vs_LPV_ids0_menor_consignas.png}
+	\caption{Consignas aplicadas durante la simulación}
+	\label{fig:LTI_vs_LPV_ids0_menor_consignas.png}
+\end{figure}
+
+Como se aprecia en la imagen, se aplica una reducción del 5\% en el valor de $T_{ld}$ a los 50 segundos. El resto de las entradas se mantienen constantes.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\linewidth]{Imagenes/5.1.2.D/LTI_vs_LPV_ids0_menor_corrientes.png}
+	\caption{Respuesta temporal de corriente: Comparación LTI vs LPV. Reducción de $T_{ld}$}
+	\label{fig:LTI_vs_LPV_ids0_menor_corrientes.png}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\linewidth]{Imagenes/5.1.2.D/LTI_vs_LPV_ids0_menor_omega_theta.png}
+	\caption{Respuesta temporal de posición y velocidad angular del motor: Comparación LTI vs LPV. Reducción de $T_{ld}$}
+	\label{fig:LTI_vs_LPV_ids0_menor_omega_theta.png}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\linewidth]{Imagenes/5.1.2.D/LTI_vs_LPV_ids0_menor_Ts.png}
+	\caption{Respuesta temporal de Temperatura: Comparación LTI vs LPV. Aumento de $T_{ld}$}
+	\label{fig:LTI_vs_LPV_ids0_menor_Ts.png}
+\end{figure}
+
+En este caso podemos notar un comportamiento más interesante entre ambos sistemas.
+Debido a la reducción de la consigna de torque resistente $T_ld$, el sistema pierde su estado de equilibrio y, dado que la posición del brazo en el punto de equilibrio representaba el máximo torque resistente gravitacional, el torque motor ahora supera al resistente en todo momento haciendo que el sistema comience a moverse de forma continua. 
+
+Este movimiento genera puntos de trabajo demasiado alejados del punto de equilibrio lo cual se traduce en curvas más desfasadas entre las respuestas del LTI y LPV debido a que el LPV linealizado ya no representa una buena aproximación del comportamiento del sistema para dichos puntos de trabajo. 
+
+El caso más evidente es el de omega que alcanza valores muy alejados de su nulidad en el punto de equilibrio arruinando el comportamiento del LPV. (si w0 hubiese sido diferente de cero tendríamos también una mayor participación de los comportamientos no lineales debido a los acoplamientos que presenta el sistema, lo que habría contribuido también a la divergencia entre ambos comportamientos LTI vs LPV).
+
+.Nuevamente la gráfica de $i_{ds}$ es la que mayor diferencia presenta ya que en el LTI se fuerza algebraicamente su nulidad. Si bien, en el punto de equilibrio $i_ds0=0$, el sistema LPV contempla el acoplamiento de esta corriente en el comportamiento de $\omega_m$ debido al término: $\frac{3 P_p (L_d - L_q) I_{qs0}}{2 J_{eq}} \cdot \Delta i_{ds}$ lo que contribuye a la divergencia en el comportamiento de ambos modelos debido a que el LTI no contempla dichos acoplamientos.
+
+Finalmente, se observa una divergencia bastante marcada durante ciertos periodos de tiempo en el comportamiento térmico de ambos sistemas, mayormente cuando más alejados estamos del punto de equilibrio. Además vemos temperaturas inferiores en el LPV debido al truncamiento de la serie de taylor que hace que la potencia disipada toma la forma: $P = P_equilibrio + A(6,3)*\delta i_{qs}$, donde, si $\delta i_{qs}$ se hace negativo y el producto con A(6,3) (pendiente) logra superar al $P_{equilibrio}$, puede llegar a darse la situación matemática donde tengamos una potencia disipada negativa, lo cual sería como enfriar al sistema.
+
 
 % ACA INSERTAS LA CAPTURA DE SIMULINK DONDE LAS CURVAS DEL LTI Y LPV SE SUPERPONEN PERFECTAMENTE
 \begin{figure}[H]
