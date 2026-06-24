@@ -727,8 +727,346 @@ A diferencia del modelo LTI, donde las raíces son invariantes, la Tabla \ref{ta
 \subsubsection*{5.1.4. Análisis de Observabilidad completa de estado}
 \addcontentsline{toc}{subsubsection}{5.1.4. Análisis de Observabilidad completa de estado}
 
+\subsubsection*{5.1.4. Análisis de Observabilidad completa de estado}
+\addcontentsline{toc}{subsubsection}{5.1.4. Análisis de Observabilidad completa de estado}
+
+Se analiza la observabilidad completa de estado del modelo LTI equivalente 
+aumentado de orden $n = 5$, considerando como única salida medida la posición 
+angular del motor $\theta_m(t)$, captada por el encoder:
+\begin{equation}
+	C = \begin{bmatrix} 1 & 0 & 0 & 0 & 0 \end{bmatrix}
+	\label{eq:C_observabilidad}
+\end{equation}
+
+El análisis se estructura en cuatro pasos, que permiten no solo obtener la 
+conclusión sino justificar con rigor la estrategia de diseño del observador.
+
+\vspace{0.3cm}
+\textbf{Paso 1 — Sistema completo de orden $n = 5$: verificación de observabilidad}\\
+El criterio de Kalman exige que el rango de la matriz de observabilidad iguale 
+el orden del sistema:
+\begin{equation}
+	\mathcal{O} = \begin{bmatrix}
+		C \\ C\,A_{LTI-a} \\ C\,A_{LTI-a}^2 \\ C\,A_{LTI-a}^3 \\ C\,A_{LTI-a}^4
+	\end{bmatrix} \in \mathbb{R}^{5\times5}, \qquad
+	\text{rango}(\mathcal{O}) \stackrel{?}{=} n = 5
+	\label{eq:criterio_kalman_obs}
+\end{equation}
+
+La estructura bloque-diagonal de $A_{LTI-a}$ implica que las variables de estado 
+$i_{ds}^r(t)$ y $T_s^\circ(t)$ no influyen sobre ningún estado del bloque 
+mecánico-eléctrico $\{\theta_m, \omega_m, i_{qs}^r\}$. Por lo tanto, para todo 
+$k \geq 0$, la fila $k$-ésima de $\mathcal{O}$ tiene la forma:
+\begin{equation}
+	C \cdot A_{LTI-a}^k = \begin{bmatrix} \star & \star & \star & 0 & 0 \end{bmatrix}
+\end{equation}
+lo que produce la siguiente estructura en la matriz de observabilidad completa:
+\begin{equation}
+	\mathcal{O} = \begin{bmatrix}
+		1 & 0        & 0       & 0 & 0 \\[4pt]
+		0 & 1        & 0       & 0 & 0 \\[4pt]
+		0 & a_{22}   & a_{23}  & 0 & 0 \\[4pt]
+		0 & a_{22}^2 + a_{23}a_{32} & a_{23}(a_{22}+a_{33}) & 0 & 0 \\[4pt]
+		0 & \star & \star & 0 & 0
+	\end{bmatrix}
+	\label{eq:O_completa}
+\end{equation}
+donde $a_{22} = -b_{eq}/J_{eq}$, $a_{23} = 3P_p\lambda'_{mr}/(2J_{eq})$, 
+$a_{32} = -P_p\lambda'_{mr}/L_q$ y $a_{33} = -R_{sREF}/L_q$.
+
+Las columnas 4 y 5 de $\mathcal{O}$ son idénticamente nulas para cualquier 
+valor de los parámetros del sistema, por lo que:
+\begin{equation}
+	\text{rango}(\mathcal{O}) = 3 < n = 5
+\end{equation}
+
+\textbf{Conclusión del Paso 1:} el sistema LTI equivalente aumentado de orden 5 
+\textbf{no es completamente observable} desde $\theta_m(t)$.
+
+\vspace{0.3cm}
+\textbf{Paso 2 — Descomposición de Kalman: identificación de subespacios}\\
+La nulidad de las columnas 4 y 5 de $\mathcal{O}$ permite descomponer el espacio 
+de estados en dos subespacios invariantes:
+\begin{itemize}
+	\item \textbf{Subespacio observable} (dimensión 3): 
+	$\mathcal{X}_{obs} = \text{span}\,\{\theta_m,\,\omega_m,\,i_{qs}^r\}$, 
+	gobernado por el bloque mecánico-eléctrico de $A_{LTI-a}$, cuya dinámica 
+	genera efectos visibles en la salida $\theta_m(t)$.
+	\item \textbf{Subespacio inobservable} (dimensión 2): 
+	$\mathcal{X}_{\bar{obs}} = \text{span}\,\{i_{ds}^r,\,T_s^\circ\}$, cuyos 
+	estados evolucionan de forma completamente autónoma sin dejar ninguna huella 
+	en $\theta_m(t)$.
+\end{itemize}
+Físicamente, esta separación es consecuencia directa de las hipótesis constructivas 
+del modelo aumentado: la ley de control mínima aisló la dinámica de $i_{ds}^r$ 
+(dinámica residual autónoma $\dot{i}_{ds}^r = -(R_{sREF}/L_d)\,i_{ds}^r$), y el 
+desacoplamiento térmico cortó la única retroalimentación que $T_s^\circ$ tenía 
+hacia la dinámica eléctrica.
+
+\vspace{0.3cm}
+\textbf{Paso 3 — Tratamiento de los estados inobservables}\\
+Los estados del subespacio inobservable no requieren ser estimados mediante un 
+observador dinámico, por las siguientes razones:
+\begin{itemize}
+	\item $i_{ds}^r(t)$: se obtiene directamente aplicando la transformada de 
+	Park a las corrientes de fase $i_{abc}(t)$, medidas por los tres sensores de 
+	corriente. Adicionalmente, la ley de control mínima garantiza que 
+	$i_{ds}^r(t) \to 0$ de forma exponencial con constante de tiempo 
+	$\tau_d = L_d/R_{sREF}$, independientemente del estado inicial.
+	\item $T_s^\circ(t)$: es medida directamente por el sensor RTD instalado en 
+	el bobinado del estator. Su dinámica, además, puede caracterizarse de forma 
+	independiente a partir de las pérdidas Joule —determinadas por $i_{qs}^r$— 
+	mediante el modelo térmico de primer orden.
+\end{itemize}
+En consecuencia, el análisis de observabilidad relevante para el diseño del 
+observador queda reducido al subsistema observable de orden 3.
+
+\vspace{0.3cm}
+\textbf{Paso 4 — Observabilidad completa del subsistema observable ($n = 3$)}\\
+El subsistema observable queda definido por el bloque mecánico-eléctrico de 
+$A_{LTI-a}$:
+\begin{equation}
+	A_{obs} = \begin{bmatrix}
+		0 & 1 & 0 \\[6pt]
+		0 & -\dfrac{b_{eq}}{J_{eq}} & \dfrac{3\,P_p\,\lambda'_{mr}}{2\,J_{eq}} \\[10pt]
+		0 & -\dfrac{P_p\,\lambda'_{mr}}{L_q} & -\dfrac{R_{sREF}}{L_q}
+	\end{bmatrix}, \qquad
+	C_{obs} = \begin{bmatrix} 1 & 0 & 0 \end{bmatrix}
+	\label{eq:subsistema_obs}
+\end{equation}
+
+La matriz de observabilidad del subsistema es:
+\begin{align}
+	\mathcal{O}_{obs} &= \begin{bmatrix}
+		C_{obs} \\ C_{obs}\,A_{obs} \\ C_{obs}\,A_{obs}^2
+	\end{bmatrix}
+	= \begin{bmatrix}
+		1 & 0 & 0 \\[6pt]
+		0 & 1 & 0 \\[6pt]
+		0 & -\dfrac{b_{eq}}{J_{eq}} & \dfrac{3\,P_p\,\lambda'_{mr}}{2\,J_{eq}}
+	\end{bmatrix}
+	\label{eq:O_obs}
+\end{align}
+
+cuyo determinante resulta:
+\begin{equation}
+	\det\!\left(\mathcal{O}_{obs}\right) = \frac{3\,P_p\,\lambda'_{mr}}{2\,J_{eq}} \neq 0
+	\label{eq:det_obs}
+\end{equation}
+dado que todos los parámetros físicos del motor son estrictamente positivos para 
+cualquier punto de operación dentro del rango nominal.
+
+\vspace{0.3cm}
+\textbf{Conclusión general}\\
+El sistema LTI equivalente aumentado de orden 5 \textbf{no es completamente 
+	observable} desde $\theta_m(t)$. Sin embargo, el subespacio observable de orden 3 
+$\{\theta_m,\,\omega_m,\,i_{qs}^r\}$ \textbf{sí es completamente observable}, 
+lo que garantiza que es posible diseñar un observador de orden reducido que estime 
+$\omega_m(t)$ e $i_{qs}^r(t)$ a partir de la única medición de posición, sin 
+requerir sensores de velocidad ni de corriente para la dinámica principal.
+
+Los estados inobservables $i_{ds}^r(t)$ y $T_s^\circ(t)$ son gestionados 
+independientemente a través de sus sensores físicos dedicados y de sus dinámicas 
+autónomas completamente caracterizadas.
+
+\vspace{0.3cm}
+\textit{Nota: los trabajos previos de esta cátedra aplican el criterio de Kalman 
+	directamente sobre el subsistema de orden 3, sin verificar previamente la 
+	observabilidad del sistema completo de orden 5. Dicho procedimiento es válido 
+	cuando se parte del reconocimiento implícito de que los estados desacoplados 
+	$i_{ds}^r$ y $T_s^\circ$ son inobservables desde $\theta_m$ por construcción 
+	del modelo aumentado, y se justifica por la disponibilidad de sensores físicos 
+	para ambos estados. El presente análisis explicita y formaliza ese razonamiento.}
+
 \subsubsection*{5.1.5. Análisis de Controlabilidad completa de estado}
 \addcontentsline{toc}{subsubsection}{5.1.5. Análisis de Controlabilidad completa de estado}
+
+% ============================================================
+%  INSERTAR entre \addcontentsline de 5.1.5 y \subsubsection*{5.1.6.}
+% ============================================================
+
+Se analiza la controlabilidad completa de estado del modelo LTI equivalente
+aumentado de orden $n = 5$, considerando como única entrada de control
+$v_{qs}^r(t)$, sin considerar la perturbación de carga mecánica $T_l(t)$.
+El vector de entrada de control del modelo aumentado es:
+\begin{equation}
+	B \;=\; B_{c_{LTI\text{-}a}} =
+	\begin{bmatrix} 0 & 0 & \dfrac{1}{L_q} & 0 & 0 \end{bmatrix}^T
+	\label{eq:B_controlabilidad}
+\end{equation}
+El análisis se estructura en cuatro pasos que permiten no solo obtener la
+conclusión sino identificar los subespacios controlable e incontrolable, verificar
+la propiedad de estabilizabilidad y evaluar la necesidad de entradas adicionales.
+
+\vspace{0.3cm}
+\textbf{Paso 1 — Sistema completo de orden $n = 5$: verificación de controlabilidad}\\
+El criterio de Kalman exige que el rango de la matriz de controlabilidad iguale
+el orden del sistema:
+\begin{equation}
+	\mathcal{C} =
+	\begin{bmatrix} B & AB & A^2B & A^3B & A^4B \end{bmatrix}
+	\in \mathbb{R}^{5\times 5},
+	\qquad
+	\operatorname{rango}(\mathcal{C}) \stackrel{?}{=} n = 5
+	\label{eq:criterio_kalman_ctrl}
+\end{equation}
+La estructura bloque-diagonal de $A_{LTI\text{-}a}$ y la localización de $B$
+exclusivamente en la fila de $i_{qs}^r$ implican que, para todo $k \geq 0$, la
+columna $k$-ésima de $\mathcal{C}$ tiene la forma:
+\begin{equation}
+	A^k B =
+	\begin{bmatrix} \star & \star & \star & 0 & 0 \end{bmatrix}^T
+\end{equation}
+porque ninguna potencia de $A_{LTI\text{-}a}$ acopla el bloque
+$\{\theta_m,\omega_m,i_{qs}^r\}$ con las filas 4 y 5 ($i_{ds}^r$ y $T_s^\circ$
+son bloques autónomos en $A_{LTI\text{-}a}$, y $B$ tiene ceros en dichas filas).
+Esto produce la siguiente estructura en la matriz de controlabilidad completa:
+\begin{equation}
+	\mathcal{C} = \begin{bmatrix}
+		0 & 0 & \dfrac{a_{23}}{L_q} & \dfrac{a_{23}(a_{22}+a_{33})}{L_q} & \star \\[6pt]
+		0 & \dfrac{a_{23}}{L_q} & \dfrac{a_{23}(a_{22}+a_{33})}{L_q} & \star & \star \\[6pt]
+		\dfrac{1}{L_q} & \dfrac{a_{33}}{L_q} & \dfrac{a_{23}a_{32}+a_{33}^2}{L_q} & \star & \star \\[6pt]
+		0 & 0 & 0 & 0 & 0 \\[4pt]
+		0 & 0 & 0 & 0 & 0
+	\end{bmatrix}
+	\label{eq:C_controlabilidad_completa}
+\end{equation}
+donde $a_{22} = -b_{eq}/J_{eq}$, $a_{23} = 3P_p\lambda'_{mr}/(2J_{eq})$,
+$a_{32} = -P_p\lambda'_{mr}/L_q$ y $a_{33} = -R_{sREF}/L_q$.
+
+Las filas 4 y 5 de $\mathcal{C}$ son idénticamente nulas para cualquier valor de
+los parámetros del sistema, por lo que:
+\begin{equation}
+	\operatorname{rango}(\mathcal{C}) = 3 < n = 5
+\end{equation}
+\textbf{Conclusión del Paso 1:} el sistema LTI equivalente aumentado de orden 5
+\textbf{no es completamente controlable} desde $v_{qs}^r(t)$.
+
+\vspace{0.3cm}
+\textbf{Paso 2 — Descomposición de Kalman: identificación de subespacios}\\
+La nulidad de las filas 4 y 5 de $\mathcal{C}$ permite descomponer el espacio
+de estados en dos subespacios invariantes:
+\begin{itemize}
+	\item \textbf{Subespacio controlable} (dimensión 3):
+	$\mathcal{X}_{ctrl} = \operatorname{span}\{\theta_m,\,\omega_m,\,i_{qs}^r\}$,
+	gobernado por el bloque mecánico-eléctrico de $A_{LTI\text{-}a}$, cuya
+	dinámica puede ser modificada mediante $v_{qs}^r(t)$.
+	\item \textbf{Subespacio incontrolable} (dimensión 2):
+	$\mathcal{X}_{\bar{ctrl}} = \operatorname{span}\{i_{ds}^r,\,T_s^\circ\}$,
+	cuyos estados evolucionan de forma completamente autónoma sin ser influenciados
+	por $v_{qs}^r(t)$.
+\end{itemize}
+Físicamente, esta separación es consecuencia directa de las hipótesis
+constructivas del modelo aumentado: la ley de control mínima \emph{consumió}
+$v_{ds}^r(t)$ como señal de retroalimentación interna, eliminándola del vector de
+control disponible; y el desacoplamiento térmico vuelve a $T_s^\circ$ inaccesible
+desde la única tensión de entrada $v_{qs}^r(t)$.
+
+\vspace{0.3cm}
+\textbf{Paso 3 — Controlabilidad completa del subsistema controlable ($n = 3$)}\\
+El subsistema controlable queda definido por el bloque mecánico-eléctrico de
+$A_{LTI\text{-}a}$:
+\begin{equation}
+	A_{ctrl} = \begin{bmatrix}
+		0 & 1 & 0 \\[6pt]
+		0 & -\dfrac{b_{eq}}{J_{eq}} & \dfrac{3\,P_p\,\lambda'_{mr}}{2\,J_{eq}} \\[10pt]
+		0 & -\dfrac{P_p\,\lambda'_{mr}}{L_q} & -\dfrac{R_{sREF}}{L_q}
+	\end{bmatrix},
+	\qquad
+	B_{ctrl} = \begin{bmatrix} 0 \\[6pt] 0 \\[6pt] \dfrac{1}{L_q} \end{bmatrix}
+	\label{eq:subsistema_ctrl}
+\end{equation}
+La matriz de controlabilidad del subsistema es:
+\begin{align}
+	\mathcal{C}_{ctrl}
+	&= \begin{bmatrix} B_{ctrl} & A_{ctrl}B_{ctrl} & A_{ctrl}^2 B_{ctrl} \end{bmatrix}
+	= \dfrac{1}{L_q}
+	\begin{bmatrix}
+		0 & 0 & a_{23} \\[6pt]
+		0 & a_{23} & a_{23}(a_{22}+a_{33}) \\[6pt]
+		1 & a_{33} & a_{23}a_{32}+a_{33}^2
+	\end{bmatrix}
+	\label{eq:C_ctrl}
+\end{align}
+Expandiendo el determinante por la primera columna (único término no nulo en la
+posición $(3,1)$):
+\begin{equation}
+	\det\!\bigl(\mathcal{C}_{ctrl}\bigr)
+	= \frac{1}{L_q^3}\,(-1)^{3+1}
+	\det\!\begin{bmatrix} 0 & a_{23} \\ a_{23} & a_{23}(a_{22}+a_{33}) \end{bmatrix}
+	= -\frac{a_{23}^2}{L_q^3}
+	= -\frac{1}{L_q^3}\!\left(\frac{3\,P_p\,\lambda'_{mr}}{2\,J_{eq}}\right)^{\!2} \neq 0
+	\label{eq:det_ctrl}
+\end{equation}
+dado que todos los parámetros físicos del motor son estrictamente positivos para
+cualquier punto de operación dentro del rango nominal.
+
+\vspace{0.3cm}
+\textbf{Paso 4 — Modos incontrolables y estabilizabilidad}\\
+Los estados del subespacio incontrolable poseen dinámicas autónomas
+asintóticamente estables:
+\begin{itemize}
+	\item $i_{ds}^r(t)$: su dinámica residual
+	$\dot{i}_{ds}^r = -(R_{sREF}/L_d)\,i_{ds}^r$ tiene eigenvalor
+	$\lambda_4 = -R_{sREF}/L_d < 0$. La corriente decae exponencialmente a
+	cero independientemente de $v_{qs}^r(t)$, lo cual es precisamente el
+	objetivo de la ley de control mínima.
+	\item $T_s^\circ(t)$: su dinámica autónoma
+	$\dot{T}_s^\circ = -(1/R_{ts\text{-}amb}C_{ts})\,T_s^\circ$ tiene eigenvalor
+	$\lambda_5 = -1/(R_{ts\text{-}amb}C_{ts}) < 0$. La temperatura converge
+	exponencialmente al equilibrio determinado por la perturbación $T_{amb}(t)$.
+\end{itemize}
+Dado que \textbf{ambos modos incontrolables son asintóticamente estables}, el
+sistema LTI aumentado es \textbf{estabilizable} desde $v_{qs}^r(t)$: existe una
+ley de control de realimentación de estado que estabiliza el sistema completo en
+lazo cerrado, aunque no pueda arbitrar libremente la dinámica de $i_{ds}^r$ ni de
+$T_s^\circ$.
+
+\vspace{0.3cm}
+\textbf{Conclusión general}\\
+El sistema LTI equivalente aumentado de orden 5 \textbf{no es completamente
+	controlable} desde $v_{qs}^r(t)$. Los estados incontrolables son $i_{ds}^r(t)$ y
+$T_s^\circ(t)$, exactamente el mismo subespacio que resultó inobservable en el
+análisis de observabilidad desde $\theta_m(t)$.
+Sin embargo, el subespacio controlable de orden 3
+$\{\theta_m,\,\omega_m,\,i_{qs}^r\}$ \textbf{sí es completamente controlable}
+(det $\neq 0$), y los modos incontrolables son ambos asintóticamente estables,
+lo que garantiza la propiedad de \textbf{estabilizabilidad} del sistema completo y
+habilita el diseño de un controlador de realimentación de estado por asignación
+de polos sobre el subsistema de orden 3.
+
+\vspace{0.3cm}
+\textbf{¿Podría controlarse $i_{ds}^r(t)$ o $T_s^\circ(t)$ con entradas adicionales?}\\
+\begin{itemize}
+	\item \textbf{$i_{ds}^r(t)$ — sí, mediante $v_{ds}^r(t)$:} al reincorporar la
+	tensión de eje directo como segunda entrada de control (liberándola de la ley
+	de control mínima), el vector de entrada se amplía con
+	$B^{(2)} = [0,\;0,\;0,\;1/L_d,\;0]^T$. Con esta columna adicional,
+	$i_{ds}^r$ se vuelve directamente controlable y el subespacio controlable
+	asciende a dimensión 4. Esta es precisamente la entrada que la ley mínima
+	consume para forzar $i_{ds}^r \to 0$ en forma autónoma; liberarla permitiría,
+	por ejemplo, implementar estrategias de debilitamiento de campo
+	($i_{ds}^r < 0$) para extender el rango de velocidad.
+	\item \textbf{$T_s^\circ(t)$ — sí, mediante un actuador térmico:} un sistema
+	de refrigeración activa (ventilador controlado, disipador con conductancia
+	térmica variable) aparecería como una entrada adicional con
+	$B^{(3)} = [0,\;0,\;0,\;0,\;\alpha_{cool}/C_{ts}]^T$, alcanzando
+	controlabilidad completa de orden 5. Sin embargo, dada la estabilidad
+	autónoma de la dinámica térmica y la medición directa mediante el sensor RTD,
+	esta opción no es requerida para el control de movimiento y queda fuera del
+	alcance del diseño planteado.
+\end{itemize}
+
+\vspace{0.3cm}
+\textit{Nota: la identidad entre el subespacio controlable
+	$\{\theta_m,\omega_m,i_{qs}^r\}$ y el subespacio observable determinado en el
+	análisis anterior no es una coincidencia. Es consecuencia directa de la
+	estructura bloque-diagonal de $A_{LTI\text{-}a}$: los bloques $i_{ds}^r$ y
+	$T_s^\circ$ están simultáneamente desacoplados del vector $B$ (incontrolables)
+	y de la salida $C$ (inobservables). Esta simetría implica que el subsistema de
+	orden 3 es una realización mínima del sistema: es simultáneamente completamente
+	controlable y completamente observable, condición suficiente para la aplicación
+	del Principio de Separación en el diseño conjunto de controlador y observador.}
 
 \subsubsection*{5.1.6. Simulación dinámica en Lazo Abierto (Matlab/Simulink)}
 \addcontentsline{toc}{subsubsection}{5.1.6. Simulación dinámica en Lazo Abierto (Matlab/Simulink)}
