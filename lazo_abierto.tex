@@ -1069,4 +1069,300 @@ de polos sobre el subsistema de orden 3.
 	del Principio de Separación en el diseño conjunto de controlador y observador.}
 
 \subsubsection*{5.1.6. Simulación dinámica en Lazo Abierto (Matlab/Simulink)}
-\addcontentsline{toc}{subsubsection}{5.1.6. Simulación dinámica en Lazo Abierto (Matlab/Simulink)}
+
+Se procede a comparar en el tiempo al modelo LTI equivalente aumentado contra el modelo No Lineal desacoplado por retroalimentación de estados con Ley mínima de control y ley complementaria de control. 
+
+Para esta comparación se utiliza un pulso como consigna de tensión en el eje q tal que $V_{qs}^r = 19.596 V$ desde $t = 0.1s$ hasta $t=0.7$. Adicionalmente se aplica a los $t=0.3s$  un torque de carga inicialmente positivo de $T_l = 6.28 N\cdot m$ que luego invierte su magnitud (es decir $T_l=-6.28N\cdot m$) a los $t=0.5s$ para finalmente volver a cero a los $t=0.9s$. Dadas estas consignas de entradas, se realizó la simulación durante un tiempo de un segundo. Se muestran las señales de entrada a continuación.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\linewidth]{Imagenes/5.1.6/V_qs.png}
+	\caption{Tensión $V_{qs}^r$ de consigna.}
+	\label{fig:V_qs_consigna}
+\end{figure}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\linewidth]{Imagenes/5.1.6/T_l.png}
+	\caption{Entrada de perturbación $T_l$ de consigna.}
+	\label{fig:T_l_consigna}
+\end{figure}
+
+Además se considera que la temperatura abiente es de 20°C. Cabe mencionar que la condición inicial de temperatura también es de 20°C, la cual se utiliza para determinar el valor variable de la resistencia del bobinado en el sistema NL.
+
+Inicialmente se considera que la corriente en el eje directo en el primer instante es nula, es decir, $i_{ds}^r (0) = 0$.\\
+
+\textbf{Corriente $i_{qs}$}\\\\
+A continuación se muestra la comparación entre las corrientes $i_{qs}^r$ en ambos modelos frente a las entradas establecidas. 
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\linewidth]{Imagenes/5.1.6/i_qs_LTI_vs_NL.png}
+	\caption{Corriente $i_{qs}$ de ambos modelos.}
+	\label{fig:i_qs_LTI_vs_NL}
+\end{figure}
+Se puede observar que ambos modelos tienen la misma respuesta de la corriente analizada. Esto se debe principalmente a que la corriente $i_{ds}(0) = 0$  y se mantiene en dicho valor durante la simulación en el sistema NL, por lo que coincide su condición con la hipótesis asumida en el modelado del sistema LTI (esta es $i_{ds} \equiv 0$). 
+
+Como se verá luego en el apartado $c$ de este inciso, la corriente $i_{qs}$ de ambos modelos difiere si la ley de control complementaria no se considera y además $i_{ds}(0) \neq 0$ (asumiendo obviamente que $\omega(0) \neq 0$).
+
+Además se observan picos en $t = 0.1s$ y $t = 0.7s$ correspondientes a los cambios consigna de tensión, los cuales producen la aceleración y desaceleración respectivamente del motor.\\
+
+\textbf{Corriente $i_{ds}$}\\\\
+
+La corriente correspondiente al eje directo es \textbf{nula} en el modelo LTI equivalente aumentado ya que sobre esta hipótesis se basó el diseño del sistema. En cambio en el modelo NL se considera la dinámica residual de la corriente $i_{ds}$, pero como \textbf{su valor inicial es nulo}, se mantiene en ese valor durante toda la simulación. La diferencia que se observa es puramente debida a el método de cálculo utilizado en MATLAB, notar que la escala de la gráfica es $\times10^{-13}$.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\linewidth]{Imagenes/5.1.6/i_ds_LTI_vs_NL.png}
+	\caption{Corriente $i_{ds}$ de ambos modelos.}
+	\label{fig:i_ds_LTI_vs_NL}
+\end{figure}
+
+\textbf{Corrientes $i_{abc}(t)$ }\\\\
+
+A continuación se muestran las corrientes $i_{abc} (t)$ obtenidas durante la simulación para el sistema NL. Se puede observar que los "picos" transitorios se encuentran durante los cambios de la consigna de tensión $V_{qs}$.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\linewidth]{Imagenes/5.1.6/i_a_LTI_vs_NL.png}
+	\caption{Corriente $i_{a}$ de ambos modelos.}
+	\label{fig:i_a_LTI_vs_NL}
+\end{figure}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\linewidth]{Imagenes/5.1.6/i_b_LTI_vs_NL.png}
+	\caption{Corriente $i_{b}$ de ambos modelos.}
+	\label{fig:i_b_LTI_vs_NL}
+\end{figure}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\linewidth]{Imagenes/5.1.6/i_c_LTI_vs_NL.png}
+	\caption{Corriente $i_{c}$ de ambos modelos.}
+	\label{fig:i_c_LTI_vs_NL}
+\end{figure}
+
+
+\textbf{Explicación para nosotros}\\ \\
+
+\textbf{Gráfica de $i_{qs}^r(t)$ — Corriente de eje en cuadratura}\\ \\
+
+\textbf{Lo que se observa:} Las dos señales (roja LTI y azul punteada NL) son prácticamente indistinguibles durante toda la simulación. Se observan cuatro eventos transitorios bien marcados, correlacionados con los escalones de entrada especificados en la consigna.
+
+\textbf{Identificación de los cuatro transitorios:}
+\begin{itemize}
+	\item En $t = 0.1$~s se aplica $v_{qs}^{r*} = V_{qs\,\text{nom}}^r = +19.596$~V. La corriente sube rápidamente hasta un pico de aproximadamente $+11$~A (aceleración del motor) y luego decae a un valor de régimen permanente pequeño y positivo, coherente con el par necesario para vencer la fricción viscosa a velocidad de régimen.
+	
+	\item En $t = 0.3$~s se aplica el escalón de torque de carga $T_l = +6.28$~N$\cdot$m. La corriente experimenta un transitorio negativo leve y luego se estabiliza en un valor ligeramente mayor (negativo), dado que el motor ahora debe suministrar más par para resistir la carga.
+	
+	\item En $t = 0.5$~s el torque de carga pasa a $-6.28$~N$\cdot$m (frenado regenerativo). La corriente vuelve a hacer un transitorio y se estabiliza en un valor de cuadratura negativo aún mayor en módulo.
+	
+	\item En $t = 0.7$~s se retira $v_{qs}^{r*}$ (vuelve a $0$~V). Aparece el transitorio más pronunciado, con un pico negativo de aproximadamente $-11$~A, simétrico al de arranque, seguido de una oscilación amortiguada. Esto corresponde a la deceleración natural del motor (el sistema frena por fricción).
+\end{itemize}
+
+\textbf{Relación con la física del motor:} $i_{qs}^r$ es proporcional al par electromagnético ($T_m = \frac{3}{2}P_p\lambda'_{mr} i_{qs}^r$ bajo campo orientado), por lo que esta gráfica es esencialmente la gráfica del par motor escalada. Los picos son los pares de aceleración/deceleración, y los valores de régimen son los pares de carga y fricción.
+
+\textbf{Coincidencia LTI vs NL:} El excelente acuerdo entre ambos modelos a lo largo de toda la simulación confirma que, bajo la hipótesis $i_{ds}^r(0) = 0$, la linealización por retroalimentación NL es exacta (no aproximada), y el modelo LTI equivalente aumentado captura fielmente la dinámica del sistema no lineal completo. Esto es precisamente lo que se esperaba teóricamente de la sección 5.1.2.c de tu informe.
+\textbf{Fin de Explicación para nosotros}\\ 
+
+\textbf{Tensiones}\\\\
+
+A continuación se muestra la tensión de desacople $V_{ds}$ aplicada por el controlador parcial en el modelo No lineal para emplear la ley de control mínima anteriormente diseñada. No se muestra la del LTI debido a que se perdió acceso a dicha entrada como ya se demostró en el apartado de controlabilidad.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.1.6/vds_NL.png}
+	\caption{Tensión $v_ds$ del modelo no lineal}
+	\label{fig:vds_NL}
+\end{figure}
+
+Se muestra la comparación temporal de las tensiones $v_{qs}$ entre el modelo LTI y NL
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.1.6/vqs_LTI_vqs_NL.png}
+	\caption{Comparación de tensión $v_qs$ entre LTI y NL}
+	\label{fig:vqs_LTI_vqs_NL}
+\end{figure}
+
+se observa una coincidencia exacta entre ambos modelos, esto se debe a que las condiciones de velocidad w y corriente ids son nulas, esto hace que el controlador parcial de NL no tenga que entregar tensión adicional para hacer cumplir la ley de control minima anteriormente diseñada
+
+A continuación se presentan las tensiones $v_{as}$, $v_{bs}$ y $v_{cs}$ extraídas del modelo NL
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.1.6/va_vb_vc.png}
+	\caption{Comparación de tensión $v_a, v_b y v_c$ entre LTI y NL}
+	\label{fig:va_vb_vc}
+\end{figure}
+
+Se puede observar una discrepancia importante entre los 2 modelos, esto nace directamente de la diferencia en las tensiones aplicadas en las leyes de control. 
+En el modelo LTI no tenemos variaciones de vds debido a que dicha entrada se anula al tener la ley de control mínima, en cambio, en el caso del modelo NL si existe una entrada de vds diferente de cero que proviene de la ley de control mínima. Adicionalmente la ley de control complementaria mínima no se aplica en el modelo LTI por lo que tampoco estarán presentes las variaciones en la tensión vqs debido a dicha ley, (igualmente no es visible en ninguno de los modelos dado que las condiciones iniciales son de ids = 0 y w=0)
+
+\textbf{Comportamiento mecánico} $\theta_m$, $\omega_m$ y $T_m$
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.1.6/theta_LTI_NL.png}
+	\caption{Comparación de  $\theta_m$ entre LTI y NL}
+	\label{fig:theta_LTI_NL.png}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.1.6/omega_LTI_NL.png}
+	\caption{Comparación de  $\omega_m$ entre LTI y NL}
+	\label{fig:omega_LTI_NL.png}
+\end{figure}
+
+Como se observa, las respuestas de ambos modelos son casi idénticas a pesar de las diferencias que se evidenciaron anteriormente en las tensiones. Esto demuestra que la elevada inercia del sistema mecánico determina una dinámica mucho más lenta que la del sistema eléctrico y funciona como un filtro pasabajos. Todas aquellas rápidas variaciones eléctricas no logran sostenerse el tiempo suficiente como para vencer la inercia del sistema mecánico y reflejar efectivamente sus efectos sobre el mismo.
+
+Esto valida dos aspectos. Por un lado, la eficacia del control vectorial por campo orientado, donde, al aplicar las leyes que fuerzan $i_{ds}^r = 0$, tenemos un torque que se rige casi por completo por $i_{qs}^r$. Por otro lado, confirma que el modelo LTI equivalente aumentado representa una excelente alternativa para realizar las simulaciones del sistema, dado que nuestro enfoque de control no es sobre las corrientes, sino sobre la mecánica del sistema.
+		
+		
+\textbf{Temperatura $T_s(t)$}\\ \\
+
+La temperatura del estator $T_s$ presenta una respuesta prácticamente idéntica en ambos modelos (difercencia menor a 0.01°C). Esto se debe a que el término de pérdidas por efecto Joule ( $P_c(t) = i_{qs}^2(t) + i_{ds}^2(t)$) fue incorporado en el modelo LTI como una entrada de perturbación, sin linealizarlo. Es decir, ambos modelos comparten la misma señal de excitación térmica $P_c(t)$. La coincidencia de la temperatura $T_s$ entre los dos modelos es consecuencia directa de la igualdad de cada una de las corrientes $i_{qs}$ e $i_{ds}$ en ambos modelos.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\linewidth]{Imagenes/5.1.6/T_s_LTI_vs_NL.png}
+	\caption{Temperatura $T_{s}$ de ambos modelos.}
+	\label{fig:T_s_LTI_vs_NL}
+\end{figure}
+
+%%%%%%%%%%%  PARAMÉTRICA %%%%%%%%%%%%%%%%%
+
+\paragraph{Interpretación de la curva paramétrica $T_m$ vs $\omega_m$ y cuadrantes de operación}~\\
+
+La curva paramétrica de la figura \ref{fig:param_Tm_wm} representa la
+\textbf{trayectoria de operación} del accionamiento durante la maniobra completa:
+cada punto corresponde al par par-velocidad $\big(\omega_m(t),\,T_m(t)\big)$ en un
+instante dado. Es importante remarcar que \emph{no} se trata de la característica
+cuasi-estacionaria del motor (lugar de los puntos de equilibrio), sino del
+recorrido dinámico real que impone la secuencia de consignas. Por ello su forma
+refleja el carácter subamortiguado del sistema y no una relación algebraica
+par-velocidad fija.
+
+El plano $T_m$--$\omega_m$ queda dividido en cuatro cuadrantes según el signo de la
+\textbf{potencia mecánica} $P=T_m\,\omega_m$. Siguiendo el criterio de la guía
+(signos iguales $\Rightarrow$ motorización; signos opuestos $\Rightarrow$ frenado
+regenerativo):
+
+\begin{itemize}
+	\item \textbf{Cuadrante I} ($\omega_m>0,\ T_m>0,\ P>0$): motorización en sentido
+	positivo. La máquina entrega potencia al eje.
+	\item \textbf{Cuadrante II} ($\omega_m<0,\ T_m>0,\ P<0$): frenado regenerativo en
+	sentido inverso. La máquina opera como generador (potencia mecánica
+	$\rightarrow$ eléctrica).
+	\item \textbf{Cuadrante III} ($\omega_m<0,\ T_m<0,\ P>0$): motorización en sentido
+	inverso.
+	\item \textbf{Cuadrante IV} ($\omega_m>0,\ T_m<0,\ P<0$): frenado regenerativo en
+	sentido positivo.
+\end{itemize}
+
+Dado que la maniobra es esencialmente unidireccional ($\omega_m>0$ durante todo el
+movimiento útil), la trayectoria vive principalmente en los cuadrantes \textbf{I}
+(aceleración y sostén) y \textbf{IV} (frenado). Los cuadrantes II y III se visitan
+solo de forma transitoria en el subimpulso final, lo que evidencia gráficamente la
+\textbf{capacidad de operación en los cuatro cuadrantes} del accionamiento.
+
+\vspace{0.3cm}
+\textbf{Mecanismo físico de fondo.}
+Toda la evolución se explica por dos efectos acoplados, sin intervención de ningún
+controlador externo (lazo abierto). Por un lado, de la ecuación mecánica de
+\eqref{eq:sistema_mecanico_electrico} se desprende que lo que acelera o frena al
+sistema es el \emph{excedente} de par sobre la carga:
+$J_{eq}\,\dot{\omega}_m = T_m - b_{eq}\,\omega_m - T_l/r$. Por otro, en la ecuación
+eléctrica de \eqref{eq:sistema_mecanico_electrico} el término de \textbf{fuerza
+	contraelectromotriz} $P_p\,\lambda'_{mr}\,\omega_m$ crece con la velocidad y se opone
+a $v_{qs}^r$, constituyendo una \textbf{realimentación interna natural} de la
+máquina. Como $T_m=\tfrac{3}{2}P_p\,\lambda'_{mr}\,i_{qs}^r$, la corriente $i_{qs}^r$
+(y por ende $T_m$) se autorregula ante cualquier cambio de $\omega_m$, aunque
+$v_{qs}^r$ permanezca constante.
+
+\vspace{0.3cm}
+\textbf{Análisis etapa por etapa.}
+Correlacionando la curva paramétrica con las respuestas temporales de
+$\omega_m(t)$ (fig. \ref{fig:wm_tiempo}) y $T_m(t)$ (fig. \ref{fig:Tm_tiempo}):
+
+\begin{enumerate}
+	\item \textbf{Reposo ($t<0{,}1$ s):} $T_m=0$, $\omega_m=0$. La trayectoria
+	permanece en el origen.
+	
+	\item \textbf{Arranque --- escalón de $v_{qs}^r$ ($t\approx0{,}1$ s, Cuadrante I):}
+	al aplicar el escalón de tensión, con $\omega_m\approx0$ la fcem es nula y la
+	totalidad de $v_{qs}^r$ impulsa $i_{qs}^r$, produciendo un pico de par
+	($T_m\approx0{,}76$ N$\cdot$m) dominado por la inercia
+	($T_m\approx J_{eq}\,\dot{\omega}_m$). Es el gran arco superior que asciende y
+	barre hacia la derecha mientras $\omega_m$ trepa hasta $\sim$400 rad/s. El par
+	cae a medida que sube la velocidad porque la fcem crece y, sobre todo, porque
+	ya no se requiere acelerar: el esfuerzo elevado es solo para vencer la inercia
+	en el arranque, no para mantener la marcha.
+	
+	\item \textbf{Sobrepaso de velocidad (lazo Q1$\rightarrow$Q2$\rightarrow$Q1):}
+	por su carácter subamortiguado, $\omega_m$ supera el valor de régimen
+	($\sim$470 rad/s). Al pasarse, la fcem supera momentáneamente a $v_{qs}^r$,
+	$i_{qs}^r$ se invierte y $T_m$ se hace transitoriamente negativo
+	(\textbf{Cuadrante IV}), lo que desacelera el exceso hasta asentarse. Es el
+	pequeño lazo superior derecho.
+	
+	\item \textbf{Régimen y rechazo de carga --- escalones de $T_l$ ($t=0{,}3$ y
+		$t=0{,}5$ s):} en crucero $\dot{\omega}_m\approx0$, luego $T_m\simeq T_l/r$.
+	Como la carga reflejada está dividida por $r=120$, el par necesario es muy
+	pequeño y los puntos se agrupan cerca de $T_m\approx0$ sobre la derecha
+	(instantes $t=0{,}2$, $0{,}4$, $0{,}6$). Cada escalón de $T_l$ desplaza el punto
+	de equilibrio: el signo de la respuesta es la huella del tipo de cambio. En
+	$t=0{,}3$ se observa $\omega_m\!\downarrow$ con $T_m\!\uparrow$ (la carga aumenta:
+	la frena, cae la fcem, sube $i_{qs}^r$ y por ende $T_m$ hasta reequilibrar). En
+	$t=0{,}5$ se observa $\omega_m\!\uparrow$ con $T_m\!\downarrow$ (la carga
+	disminuye y pasa a colaborar con el giro). En este último tramo $T_m$ se asienta
+	en un valor \textbf{levemente negativo} (Cuadrante IV de régimen): la carga
+	ayuda al movimiento y el motor debe oponerse de forma sostenida para no
+	embalarse. La transición hacia ese punto exhibe además una excursión negativa
+	transitoria adicional (``panza'') por el mismo sobrepaso inercial del ítem~3.
+	
+	\item \textbf{Frenado regenerativo --- retiro de $v_{qs}^r$ ($t\approx0{,}7$ s,
+		Cuadrante IV):} con $v_{qs}^r=0$ pero el rotor aún girando a $\sim$420 rad/s, la
+	fcem (elevada) impulsa por sí sola una corriente $i_{qs}^r$ fuertemente negativa
+	y un par de frenado de gran magnitud ($T_m\approx-0{,}8$ N$\cdot$m). La máquina
+	actúa como \textbf{generador}: la energía cinética almacenada en $J_{eq}$ se
+	devuelve al lado eléctrico. Es el gran arco inferior, que barre desde la derecha
+	($\omega_m$ alta) hacia el origen. Aquí se justifica plenamente la necesidad de
+	un convertidor de 4 cuadrantes.
+	
+	\item \textbf{Subimpulso (Cuadrante II) y retorno al origen --- $T_l\to0$
+		($t\approx0{,}9$ s):} por el frenado violento y subamortiguado, $\omega_m$ se
+	pasa de cero (subimpulso a $\sim-50$ rad/s); con $\omega_m<0$ y $T_m>0$ se toca
+	brevemente el \textbf{Cuadrante II} (única incursión a velocidad negativa).
+	Mientras subsiste $T_l$ (con $v_{qs}^r=0$) el sistema se sostiene en un
+	equilibrio de baja velocidad positiva ($\sim$+15 rad/s, instante $t=0{,}8$),
+	donde el frenado generado equilibra a la carga que aún empuja. Al anularse
+	$T_l$ en $t=0{,}9$ desaparece todo aporte externo: el residuo de velocidad se
+	extingue, $T_m\to0$ y la trayectoria espirala hasta el origen $(0,0)$,
+	quedando el sistema en reposo en la posición final del brazo.
+\end{enumerate}
+
+% ---------------------------------------------------------------------
+%  FIGURAS (ajustar rutas/ancho según corresponda)
+% ---------------------------------------------------------------------
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.1.6/Tm_vs_wm.png}
+	\caption{Curva paramétrica $T_m$ vs $\omega_m$ con marcas temporales. Se
+		distinguen el arco superior de aceleración (Q I), el racimo de régimen, el arco
+		inferior de frenado regenerativo (Q IV) y el subimpulso (Q II).}
+	\label{fig:Tm_vs_wm}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.1.6/w_m_vs_t.png}
+	\caption{Respuesta temporal de la velocidad mecánica $\omega_m(t)$.}
+	\label{fig:w_m_vs_t}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.1.6/Tm_vs_t.png}
+	\caption{Respuesta temporal del par electromagnético $T_m(t)$.}
+	\label{fig:Tm_vs_t}
+\end{figure}
