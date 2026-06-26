@@ -1215,10 +1215,10 @@ En el modelo LTI no tenemos variaciones de vds debido a que dicha entrada se anu
 
 Como se observa, las respuestas de ambos modelos son casi idénticas a pesar de las diferencias que se evidenciaron anteriormente en las tensiones. Esto demuestra que la elevada inercia del sistema mecánico determina una dinámica mucho más lenta que la del sistema eléctrico y funciona como un filtro pasabajos. Todas aquellas rápidas variaciones eléctricas no logran sostenerse el tiempo suficiente como para vencer la inercia del sistema mecánico y reflejar efectivamente sus efectos sobre el mismo.
 
-Esto valida dos aspectos. Por un lado, la eficacia del control vectorial por campo orientado, donde, al aplicar las leyes que fuerzan $i_{ds}^r = 0$, tenemos un torque que se rige casi por completo por $i_{qs}^r$. Por otro lado, confirma que el modelo LTI equivalente aumentado representa una excelente alternativa para realizar las simulaciones del sistema, dado que nuestro enfoque de control no es sobre las corrientes, sino sobre la mecánica del sistema.
+Esto valida dos aspectos. Por un lado, la eficacia del control vectorial por campo orientado, donde, al aplicar las leyes que fuerzan $i_{ds}^r = 0$, tenemos un torque que se rige casi por completo por $i_{qs}^r$. Por otro lado, confirma que el modelo LTI equivalente aumentado representa una excelente alternativa para realizar las simulaciones del sistema, dado que nuestro enfoque de control no es sobre las corrientes, sino sobre la mecánica del sistema.\\
 		
 		
-\textbf{Temperatura $T_s(t)$}\\ \\
+\textbf{Temperatura $T_s(t)$}\\
 
 La temperatura del estator $T_s$ presenta una respuesta prácticamente idéntica en ambos modelos (difercencia menor a 0.01°C). Esto se debe a que el término de pérdidas por efecto Joule ( $P_c(t) = i_{qs}^2(t) + i_{ds}^2(t)$) fue incorporado en el modelo LTI como una entrada de perturbación, sin linealizarlo. Es decir, ambos modelos comparten la misma señal de excitación térmica $P_c(t)$. La coincidencia de la temperatura $T_s$ entre los dos modelos es consecuencia directa de la igualdad de cada una de las corrientes $i_{qs}$ e $i_{ds}$ en ambos modelos.
 
@@ -1366,3 +1366,172 @@ $\omega_m(t)$ (fig. \ref{fig:wm_tiempo}) y $T_m(t)$ (fig. \ref{fig:Tm_tiempo}):
 	\caption{Respuesta temporal del par electromagnético $T_m(t)$.}
 	\label{fig:Tm_vs_t}
 \end{figure}
+\textbf{Evolución del ángulo de torque del rotor $\delta(t)$} \\
+
+El ángulo de torque del rotor $\delta(t)$ cuantifica el desfasaje angular
+eléctrico instantáneo entre el campo magnético rodante sintetizado por el estator
+y el eje magnético del rotor. Constituye el acoplamiento ``elástico'' equivalente
+entre ambos campos: su signo y magnitud determinan el sentido y la intensidad de
+la conversión electromecánica de energía. Este ángulo de torque del rotor se define como:
+\begin{equation}
+	\delta(t) = \theta_{ev}(t) - \theta_r(t)
+	\label{eq:delta_definicion}
+\end{equation}
+donde $\theta_r(t) = P_p\,\theta_m(t)$ es la posición eléctrica del rotor (disponible
+directamente del modelo) y $\theta_{ev}(t)$ es la posición angular del vector de
+tensión de estator en el marco de referencia estacionario $\alpha\beta$  (considerando la transformarción de Clarke).\\
+
+\textbf{I) Deducción del ángulo $\delta(t)$ a partir de las variables del modelo} \\
+El modelo de simulación provee las tensiones en coordenadas del rotor $v_{qs}^r(t)$ y
+$v_{ds}^r(t)$, pero no $\theta_{ev}(t)$ de forma directa. Considerando la transformada inversa de Park y recordando que $v_{0s} = 0$ se tiene:
+\begin{equation}
+	v_a(t) = v_{qs}^r (t)\cos \theta_r (t)+ v_{ds}^r(t) \sin \theta_r(t)
+\end{equation}
+Según la guía de consignas, se puede definir además la tensión $v_a (t)$ como:
+
+\begin{equation}
+	v_{as}(t) = V_m \cos(\theta_{ev})
+\end{equation}
+Como ambas ecuaciones describen exactamente lo mismo (es decir $v_a$), se pueden igualar:
+\begin{equation}
+	V_m \cos(\theta_{ev}) = v_{qs}^r \cos \theta_r + v_{ds}^r \sin \theta_r
+\end{equation}
+Recordando la definición del ángulo de desfasaje $\delta(t) = \theta_{ev}(t)-\theta_r(t)$ se puede despejar:
+\begin{equation}
+	\theta_{ev} = \delta + \theta_r
+\end{equation}
+Sustituyendo $\theta_{ev}$ en la expresión anterior se tiene:
+
+\begin{equation}
+	V_m \cos(\delta + \theta_r) = v_{qs}^r \cos \theta_r + v_{ds}^r \sin \theta_r
+\end{equation}
+Que mediante la utilización trigonometrica se obtiene:
+\begin{equation}
+	V_m(\cos \delta \cos \theta_r - \sin \delta \sin \theta_r) = v_{qs}^r \cos \theta_r + v_{ds}^r \sin \theta_r
+\end{equation}
+\begin{equation}
+		(V_m \cos \delta) \cos \theta_r - (V_m \sin \delta) \sin \theta_r = v_{qs}^r \cos \theta_r + v_{ds}^r \sin \theta_r
+\end{equation}
+Igualando los términos con $\cos\theta_r $ y $\sin \theta_r$ respectivamente se expresa:
+\begin{equation}
+	v_{qs}^r = V_m \cos \delta
+\end{equation}
+\begin{equation}
+		v_{ds}^r = -V_m \sin \delta \implies -v_{ds}^r = V_m \sin \delta
+\end{equation}
+Para obtener $\delta$ se plantea el siguiente cociente:
+\begin{equation}
+	\frac{V_m \sin \delta}{V_m \cos \delta} = \frac{-v_{ds}^r}{v_{qs}^r}
+\end{equation}
+\begin{equation}
+		\tan \delta = \frac{-v_{ds}^r}{v_{qs}^r}
+\end{equation}
+Finalmente se tiene:
+\begin{equation}
+	\delta(t) = \operatorname{atan2}(-v_{ds}^r(t), v_{qs}^r(t))
+	\label{eq:delta_calculo}
+\end{equation}
+Se utiliza $atan2()$ para mantener la información correcta del cuadrante. 
+
+\textbf{II) Interpretación física del signo de $\delta(t)$} \\
+Recordando la Ley de Control mínima \eqref{eq:Ley_control_minima}, la tensión de eje
+directo queda forzada a $v_{ds}^r(t) = -P_p L_q\,\omega_m(t)\,i_{qs}^r(t)$, por lo que
+el signo de $\delta$ queda determinado por el producto $\omega_m \cdot i_{qs}^r$:
+\begin{itemize}
+	\item \textbf{$\delta(t) > 0$ (rotor en atraso):} el campo del estator se adelanta
+	espacialmente al rotor y lo ``arrastra'', desarrollando torque motor.
+	Corresponde a \textbf{motorización}.
+	\item \textbf{$\delta(t) < 0$ (rotor en adelanto):} el rotor se adelanta al campo
+	del estator, entregando energía mecánica que se realimenta al sistema eléctrico.
+	Corresponde a \textbf{frenado regenerativo}.
+\end{itemize}
+La verificación numérica confirma una correspondencia perfecta entre el signo de
+$\delta(t)$ y el signo de $i_{qs}^r(t)$ (y por ende del torque electromagnético), ya que la $\omega_m$ es siempre positiva, en
+el $100\%$ de las muestras con $v_{qs}^r \neq 0$, validando la consistencia física
+del cálculo implementado.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\linewidth]{Imagenes/5.1.6/delta_angulo_torque.png}
+	\caption{Evolución temporal del ángulo de torque del rotor $\delta(t)$ -- Modelo Global NL desacoplado.}
+	\label{fig:delta_angulo_torque}
+\end{figure}
+
+\textbf{III) Análisis del transitorio de arranque ($t \approx 0.10$ a $0.14$\,s)} \\
+El escalón de tensión $v_{qs}^{r*}$ en $t_{step1}=0.1$\,s genera una respuesta
+subamortiguada característica, reflejada en $\delta(t)$ como una oscilación de torque (positivo, negativo, positivo) antes de alcanzar el régimen permanente:
+
+\begin{itemize}
+	\item \textbf{Pico positivo $\delta \approx +1.188$\,rad ($\approx 68^\circ$) en $t\approx 0.1105$\,s
+		-- Cuadrante I, Motorización directa:} durante la aceleración del arranque el motor
+	desarrolla su torque máximo ($T_m \approx +0.76$\,N$\cdot$m, $i_{qs}^r \approx +10.5$\,A)
+	para vencer la inercia, llevando al rotor desde el reposo hasta su velocidad máxima
+	($\omega_m \approx 468$\,rad/s en $t\approx 0.1205$\,s). El crecimiento del producto
+	$\omega_m \cdot i_{qs}^r$ hace que $|v_{ds}^r|$ alcance $\approx 48.6$\,V, muy superior
+	a $v_{qs}^r = 19.596$\,V, maximizando el desfasaje. Este pico representa la máxima
+	deformación del acoplamiento magnético: el campo del estator se adelanta fuertemente
+	al rotor para arrastrarlo. Operación en \textbf{Cuadrante I (motorización directa)}.
+	
+	\item \textbf{Pico negativo $\delta \approx -0.527$\,rad ($\approx -30^\circ$) en $t\approx 0.1275$\,s
+		-- Cuadrante IV, Frenado regenerativo directo:} al no existir carga útil, la velocidad
+	alcanzada en el arranque supera a la velocidad de equilibrio que el sistema puede
+	sostener, produciendo un sobrepaso (\textit{overshoot}). El motor reacciona invirtiendo
+	el torque ($T_m \approx -0.11$\,N$\cdot$m, $i_{qs}^r \approx -1.48$\,A) para frenar el
+	rotor mientras éste mantiene velocidad positiva ($\omega_m \approx 442$\,rad/s). El rotor
+	se adelanta al campo del estator, invirtiendo el signo de $\delta$. Operación en
+	\textbf{Cuadrante IV (frenado regenerativo directo)}: la energía cinética excedente se
+	reintegra al sistema.
+	
+	\item \textbf{Asentamiento ($t \gtrsim 0.14$\,s):} tras el transitorio, $\delta$ se
+	estabiliza en un valor positivo pequeño ($\approx +0.045$\,rad), retornando a
+	\textbf{Cuadrante I} con el torque mínimo necesario para vencer la fricción viscosa
+	a velocidad de régimen.
+\end{itemize}
+
+El comportamiento oscilatorio de $\delta(t)$ es el reflejo directo de la respuesta
+subamortiguada de la velocidad: aceleración, sobrepaso y asentamiento. Resulta
+proporcional en signo a la corriente $i_{qs}^r(t)$, dado que ambos quedan vinculados
+a través de la tensión forzada $v_{ds}^r(t)$.
+
+\textbf{IV) Análisis en régimen cuasi-estacionario} \\
+La Tabla \ref{tab:delta_regimen} resume el valor estacionario de $\delta$ en cada
+intervalo de excitación, junto con el cuadrante y régimen de operación asociados.
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{|c|c|c|c|c|c|}
+		\hline
+		\textbf{Intervalo [s]} & \textbf{Excitación} & $\boldsymbol{\omega_m}$ \textbf{[rad/s]} & $\boldsymbol{T_m}$ \textbf{[N$\cdot$m]} & $\boldsymbol{\delta}$ \textbf{[rad]} & \textbf{Cuadrante / Régimen} \\ \hline
+		$0.10$--$0.30$ & $v_{qs}^{r*}$ ON, $T_l=0$ & $+406$ & $+0.009$ & $+0.045$ & I / Motorización directa \\ \hline
+		$0.30$--$0.50$ & $T_l = +6.28$ & $+390$ & $+0.061$ & $+0.285$ & I / Motorización (cargada) \\ \hline
+		$0.50$--$0.70$ & $T_l = -6.28$ & $+421$ & $-0.043$ & $-0.220$ & IV / Frenado regenerativo \\ \hline
+		$0.70$--$1.00$ & $v_{qs}^{r*}$ OFF & $\to 0$ & $\approx 0$ & $\pm\pi/2$ & Indeterminado (ver V) \\ \hline
+	\end{tabular}
+	\caption{Ángulo de torque $\delta$ en régimen cuasi-estacionario por intervalo de operación.}
+	\label{tab:delta_regimen}
+\end{table}
+
+Se observa una progresión físicamente coherente: en motorización sin carga el desfasaje
+es mínimo ($+0.045$\,rad); al aplicar el torque resistente $T_l=+6.28$\,N$\cdot$m, el
+ángulo crece a $+0.285$\,rad, reproduciendo el comportamiento clásico de la máquina
+síncrona donde una mayor demanda de torque exige un mayor ángulo de carga (rotor más
+atrasado). Al invertir la carga a $T_l=-6.28$\,N$\cdot$m, ésta pasa a impulsar el rotor,
+forzando al motor a frenar: el ángulo se vuelve negativo ($-0.220$\,rad, rotor adelantado),
+ingresando en frenado regenerativo. La magnitud reducida de los ángulos en régimen
+($2^\circ$ a $16^\circ$) es consistente con un accionamiento operando muy por debajo de
+su capacidad nominal de torque en este ensayo a lazo abierto.
+
+
+\textbf{V) Indeterminación de $\delta(t)$ para $t > 0.70$\,s} \\
+Al anularse la consigna de tensión en $t_{step4}=0.7$\,s ($v_{qs}^r = 0$), la expresión
+\eqref{eq:delta_calculo} degenera:
+\begin{equation}
+	\delta(t) = \operatorname{atan2}\!\big(-v_{ds}^r(t),\; 0\big) = \pm\frac{\pi}{2}
+\end{equation}
+tomando exclusivamente los valores $+\pi/2$ o $-\pi/2$ según el signo instantáneo de
+$i_{qs}^r(t)$ durante la desaceleración. Este comportamiento no representa un fenómeno
+físico ni un error de cálculo, sino la degeneración matemática de la definición de
+$\delta$ cuando el módulo del vector de tensión de estator
+$|\mathbf{v}_s| = \sqrt{(v_{qs}^r)^2 + (v_{ds}^r)^2}$ tiende a cero: al no existir
+tensión aplicada apreciable, el ``ángulo del vector de tensión'' carece de significado
+físico definido.
