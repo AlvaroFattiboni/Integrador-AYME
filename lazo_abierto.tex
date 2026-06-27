@@ -1535,3 +1535,188 @@ $\delta$ cuando el módulo del vector de tensión de estator
 $|\mathbf{v}_s| = \sqrt{(v_{qs}^r)^2 + (v_{ds}^r)^2}$ tiende a cero: al no existir
 tensión aplicada apreciable, el ``ángulo del vector de tensión'' carece de significado
 físico definido.
+
+% =====================================================================
+%  BLOQUE 5.1.6 b) - Cuantificacion de transitorios (valores finales,
+%  tiempos de crecimiento, establecimiento, sobrepico) e influencia
+%  relativa de las dos acciones externas.
+%
+%  Valores numericos obtenidos del script metricas_516b.m sobre los
+%  datos exportados de Simulink. Listo para copiar-pegar.
+%  Convenciones compatibles con el preambulo (babel espanol):
+%    - el signo \% y las unidades van SIEMPRE en modo texto;
+%    - dentro de math se usa \, (no ~) para espaciar.
+%  Referencias usadas:
+%    \eqref{eq:sistema_mecanico_electrico}, \ref{fig:omega_LTI_NL.png},
+%    \ref{fig:i_qs_LTI_vs_NL}
+% =====================================================================
+
+\paragraph{Cuantificacion de los transitorios e influencia relativa de las acciones externas}~\\
+
+A partir de las respuestas temporales se cuantifican, para cada transitorio, los
+indicadores de desempeno solicitados. Sea $y_0$ el valor inicial (ultimo punto antes
+del escalon), $y_\infty$ el valor final de regimen y $y_{\text{pico}}$ la excursion
+extrema de la senal; se define entonces:
+\begin{itemize}
+	\item \textbf{Valor final de establecimiento $y_\infty$:} valor de regimen al que
+	tiende la senal una vez extinguido el transitorio. Se estima como el promedio de la
+	senal en el ultimo $10$\% de la ventana, antes del siguiente escalon.
+	
+	\item \textbf{Tiempo de crecimiento $t_r$ (10--90\%):} tiempo que tarda la senal en
+	recorrer del $10$\% al $90$\% de la variacion total $y_\infty-y_0$, es decir
+	$t_r=t_{90\%}-t_{10\%}$. Mide la rapidez de la respuesta.
+	
+	\item \textbf{Tiempo de establecimiento $t_s$ ($\pm$1\%):} instante a partir del
+	cual la senal permanece, sin volver a salir, dentro de una banda de $\pm1$\% de la
+	amplitud del escalon $\lvert y_\infty-y_0\rvert$ alrededor de $y_\infty$. Mide
+	cuanto demora en quedar practicamente asentada.
+	
+	\item \textbf{Sobrepico porcentual $M_p$:} maxima excursion de la senal mas alla de
+	su valor final, relativa a la amplitud del escalon,
+	\begin{equation*}
+		M_p=\frac{\lvert\, y_{\text{pico}}-y_\infty\,\rvert}{\lvert\, y_\infty-y_0\,\rvert}\times 100,
+	\end{equation*}
+	normalizada por $\lvert y_\infty-y_0\rvert$ (y no por $y_\infty$) para que conserve
+	sentido cuando el transitorio no parte de cero, como ocurre en los escalones de
+	carga. Cuantifica el caracter subamortiguado de la respuesta.
+\end{itemize}
+
+El analisis se concentra en las dos variables que fija la consigna: la
+\textbf{velocidad mecanica} $\omega_m(t)$ (fig.~\ref{fig:omega_LTI_NL.png}) y la
+\textbf{corriente de cuadratura} $i_{qs}^r(t)$ (fig.~\ref{fig:i_qs_LTI_vs_NL}), esta
+ultima proporcional al par electromagnetico mediante
+$T_m=\tfrac{3}{2}P_p\lambda'_{mr}\,i_{qs}^r=0{,}072\,i_{qs}^r$.
+
+\vspace{0.3cm}
+\textbf{Caracterizacion dinamica de fondo.}
+Bajo control vectorial con $i_{ds}^r\equiv0$, el sistema fisico se reduce a un modelo
+electromecanico de segundo orden en los estados $\{i_{qs}^r,\ \omega_m\}$, gobernado
+por \eqref{eq:sistema_mecanico_electrico}. Linealizando alrededor del punto de
+operacion, los autovalores dominantes resultan
+\begin{equation}
+	\omega_n \approx 174\,\mathrm{rad/s}, \qquad
+	\zeta \approx 0{,}51,
+	\label{eq:polos_electromec_516b}
+\end{equation}
+es decir un par de polos complejos conjugados \textbf{subamortiguados}, coherente con
+el sobrepico medido y con los tiempos de crecimiento y establecimiento de las tablas
+siguientes.
+
+\vspace{0.3cm}
+\textbf{Velocidad mecanica $\omega_m$.}
+La Tabla~\ref{tab:metricas_wm_516b} resume los indicadores por tramo. La velocidad de
+regimen del arranque ($\omega_{m,\infty}\approx 405{,}6$ rad/s) coincide con la que
+predice el balance estacionario (con $T_l=0$, $\dot\omega_m=\dot i_{qs}=0$):
+\begin{equation}
+	v_{qs}^r = R_s\,i_{qs}^r + P_p\lambda'_{mr}\,\omega_m,
+	\qquad
+	T_m = b_{eq}\,\omega_m
+	\;\;\Rightarrow\;\; \omega_{m,\infty}\approx 406\,\mathrm{rad/s}.
+	\label{eq:balance_estacionario_516b}
+\end{equation}
+Esta velocidad esta acotada por la \emph{velocidad de vacio electrica}
+$\omega_m^{\max}=v_{qs}^r/(P_p\lambda'_{mr})=19{,}596/0{,}048\approx 408\,\mathrm{rad/s}$
+(corriente y par nulos): el sistema no puede establecerse por encima de ese limite.
+El pico de $\sim$470 rad/s que se observa durante el arranque es, por lo tanto, el
+\textbf{sobrepico transitorio} ($M_p\approx15$\%), no el valor de regimen.
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{|l|c|c|c|c|c|}
+		\hline
+		\textbf{Evento (instante)} & $\boldsymbol{\omega_{m,\infty}}$ \textbf{[rad/s]}
+		& $\boldsymbol{M_p}$ \textbf{[\%]} & $\boldsymbol{t_r}$ \textbf{(10--90\%)}
+		& $\boldsymbol{t_s}$ \textbf{($\pm$1\%)} & \textbf{Cuad.} \\ \hline
+		Arranque, $v_{qs}^r{=}{+}19{,}596$ V ($t{=}0{,}1$ s)
+		& $405{,}6$ & $15{,}2$ & $9{,}6$ ms & $51{,}5$ ms & I \\ \hline
+		Escalon $T_l{=}{+}6{,}28$ N$\cdot$m ($t{=}0{,}3$ s)
+		& $390{,}1$ & $28{,}3$ & $5{,}7$ ms & $64{,}9$ ms & I \\ \hline
+		Escalon $T_l{=}{-}6{,}28$ N$\cdot$m ($t{=}0{,}5$ s)
+		& $421{,}1$ & $27{,}9$ & $5{,}7$ ms & $47{,}9$ ms & I \\ \hline
+		Retiro $v_{qs}^r{\to}0$ ($t{=}0{,}7$ s)
+		& $15{,}6$ & $15{,}0$ & $9{,}6$ ms & $51{,}5$ ms & IV$\!\to\!$II \\ \hline
+		Retiro $T_l{\to}0$ ($t{=}0{,}9$ s)
+		& $\approx 0$ & $26{,}7^{\dagger}$ & $5{,}8$ ms & $81{,}9^{\dagger}$ ms & II$\!\to\!$0 \\ \hline
+	\end{tabular}
+	\caption{Indicadores de desempeno de la velocidad $\omega_m(t)$ por transitorio.
+		$^{\dagger}$El valor final tiende a cero, por lo que la banda $\pm1$\% se vuelve muy
+		estrecha y el $t_s$ (y el $M_p$ relativo) quedan sobreestimados; el establecimiento
+		fisico es del mismo orden ($\sim$50 ms) que el resto.}
+	\label{tab:metricas_wm_516b}
+\end{table}
+
+Se destacan dos observaciones. Primero, \textbf{los escalones de carga modifican la
+	velocidad muy poco} ($\Delta\omega_m\approx\mp16\,\mathrm{rad/s}$, apenas un $4$\%): la
+carga reflejada al eje del motor aparece dividida por $r=120$ (su inercia por $r^2$),
+de modo que su efecto sobre la mecanica del motor es marginal. Segundo, el
+\textbf{sobrepico difiere segun la accion}: los eventos de \emph{tension} (arranque y
+retiro) presentan $M_p\approx15$\%, mientras que los de \emph{carga} llegan a cerca del
+$28$\%. Esto no es ruido numerico: los polos del sistema son los mismos en todos los
+casos (misma matriz dinamica), pero las transferencias entrada--salida
+$v_{qs}^r\!\to\!\omega_m$ y $T_l\!\to\!\omega_m$ poseen \textbf{ceros distintos}, y es
+el cero quien fija el sobrepico de un sistema de segundo orden. La perturbacion de
+carga excita el modo subamortiguado con menor amortiguamiento aparente.
+
+\vspace{0.3cm}
+\textbf{Corriente de cuadratura $i_{qs}^r$ (par motor $T_m$).}
+La corriente exhibe dos comportamientos cualitativamente distintos segun la accion que
+la excita (Tabla~\ref{tab:metricas_iqs_516b}). Ante los escalones de \textbf{tension}
+(arranque y retiro) la corriente es un \textbf{pulso}: salta a un pico de $\pm11$ A ---
+el par inercial $T_m\approx J_{eq}\dot\omega_m$ necesario para acelerar o frenar la
+inercia equivalente --- y retorna a un valor de regimen casi nulo; por eso en estos
+eventos se caracteriza por el \emph{pico} y no tiene sentido un $M_p$ o un $t_s$ de
+tipo escalon. Ante los escalones de \textbf{carga}, en cambio, la corriente si describe
+un escalon limpio entre dos niveles de regimen, con $M_p\approx15$\% coherente con los
+mismos polos electromecanicos.
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{|l|c|c|c|c|c|}
+		\hline
+		\textbf{Evento (instante)} & $\boldsymbol{i_{qs,\text{pico}}^r}$ \textbf{[A]}
+		& $\boldsymbol{i_{qs,\infty}^r}$ \textbf{[A]} & $\boldsymbol{T_{m,\infty}}$ \textbf{[N$\cdot$m]}
+		& $\boldsymbol{M_p}$ \textbf{[\%]} & \textbf{Origen} \\ \hline
+		Arranque ($t{=}0{,}1$ s)        & $+10{,}56$ & $+0{,}123$ & $+0{,}0089$ & --- & Escalon $v_{qs}^r$ (pulso) \\ \hline
+		$T_l{=}{+}6{,}28$ ($t{=}0{,}3$ s) & $+0{,}96$  & $+0{,}844$ & $+0{,}0608$ & $16{,}2$ & Escalon de carga \\ \hline
+		$T_l{=}{-}6{,}28$ ($t{=}0{,}5$ s) & $-0{,}82$  & $-0{,}598$ & $-0{,}0431$ & $15{,}3$ & Escalon de carga \\ \hline
+		Retiro $v_{qs}^r$ ($t{=}0{,}7$ s) & $-11{,}09$ & $-0{,}722$ & $-0{,}0520$ & --- & Escalon $v_{qs}^r$ (pulso) \\ \hline
+		Retiro $T_l$ ($t{=}0{,}9$ s)     & $+0{,}11$  & $\approx 0$ & $\approx 0$ & $15{,}2$ & Escalon de carga \\ \hline
+	\end{tabular}
+	\caption{Indicadores de la corriente de cuadratura $i_{qs}^r(t)$ y par motor
+		asociado $T_m=0{,}072\,i_{qs}^r$. En los eventos de tension la corriente es un pulso
+		y se caracteriza por su pico; en los de carga es un escalon entre niveles de
+		regimen.}
+	\label{tab:metricas_iqs_516b}
+\end{table}
+
+Los picos de $\pm11$ A del arranque y el frenado son \textbf{simetricos} y de gran
+magnitud frente a los valores de regimen ($<1$ A): corresponden al esfuerzo inercial,
+no a la carga. Los escalones de $T_l$, por el contrario, casi no generan pico pero
+\textbf{desplazan el valor de regimen} de $i_{qs}^r$ (y su signo), porque en crucero el
+par motor debe igualar al par de carga reflejado $T_l/r$: $+0{,}84$ A para sostener la
+carga positiva, $-0{,}60$ A cuando la carga colabora con el giro (Cuadrante IV de
+regimen).
+
+\vspace{0.3cm}
+\textbf{Influencia relativa de las dos acciones externas.}
+La comparacion de ambas tablas responde la pregunta del item~b):
+\begin{itemize}
+	\item La \textbf{consigna de tension} $v_{qs}^{r*}$ es la accion \textbf{dominante
+		sobre la velocidad}: define el punto de operacion ($\omega_m\approx406$ rad/s) y
+	produce los picos de corriente/par mas violentos ($\pm11$ A en arranque y frenado).
+	La respuesta en velocidad se correlaciona uno a uno con el escalon de tension.
+	\item La \textbf{consigna de torque de carga} $T_l$ es la accion \textbf{dominante
+		sobre la corriente/par de regimen}: practicamente no altera la velocidad (un $4$\%,
+	efecto atenuado por $1/r$), pero fija el valor estacionario y el signo de
+	$i_{qs}^r$ en cada tramo. La respuesta en corriente/par motor se correlaciona con el
+	escalon de carga.
+\end{itemize}
+La razon de fondo es la \textbf{reduccion $r=120$}: refleja la carga al eje del motor
+dividida por $r$ (par) y por $r^2$ (inercia), volviendo su influencia mecanica marginal
+frente a la dinamica electrica de la maquina. Asi, la velocidad queda gobernada por el
+balance tension--fcem \eqref{eq:balance_estacionario_516b}, mientras que las pequenas
+correcciones de $i_{qs}^r$ alcanzan para absorber la carga reflejada. La excelente
+coincidencia entre los valores finales medidos y los predichos analiticamente valida,
+ademas, la simulacion. Esto confirma la \textbf{nota de la consigna}: correlacionar la
+respuesta en velocidad con el escalon de tension, y la respuesta en corriente/par motor
+con el escalon de torque de carga.
