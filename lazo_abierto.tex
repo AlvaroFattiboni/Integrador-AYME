@@ -1567,9 +1567,12 @@ extrema de la senal; se define entonces:
 	$t_r=t_{90\%}-t_{10\%}$. Mide la rapidez de la respuesta.
 	
 	\item \textbf{Tiempo de establecimiento $t_s$ ($\pm$1\%):} instante a partir del
-	cual la senal permanece, sin volver a salir, dentro de una banda de $\pm1$\% de la
-	amplitud del escalon $\lvert y_\infty-y_0\rvert$ alrededor de $y_\infty$. Mide
-	cuanto demora en quedar practicamente asentada.
+	cual la senal permanece, sin volver a salir, dentro de una banda de $\pm1$\% del
+	valor final $y_\infty$ (definicion estandar de la respuesta al escalon). Mide cuanto
+	demora en quedar practicamente asentada. En los transitorios cuyo valor final tiende
+	a cero la banda se referencia, excepcionalmente, a la amplitud del escalon
+	$\lvert y_\infty-y_0\rvert$, pues $\pm1$\% de $y_\infty\!\to\!0$ no esta bien
+	definido.
 	
 	\item \textbf{Sobrepico porcentual $M_p$:} maxima excursion de la senal mas alla de
 	su valor final, relativa a la amplitud del escalon,
@@ -1628,20 +1631,22 @@ El pico de $\sim$470 rad/s que se observa durante el arranque es, por lo tanto, 
 		& $\boldsymbol{M_p}$ \textbf{[\%]} & $\boldsymbol{t_r}$ \textbf{(10--90\%)}
 		& $\boldsymbol{t_s}$ \textbf{($\pm$1\%)} & \textbf{Cuad.} \\ \hline
 		Arranque, $v_{qs}^r{=}{+}19{,}596$ V ($t{=}0{,}1$ s)
-		& $405{,}6$ & $15{,}2$ & $9{,}6$ ms & $51{,}5$ ms & I \\ \hline
+		& $405{,}6$ & $15{,}2$ & $9{,}6$ ms & $52$ ms & I \\ \hline
 		Escalon $T_l{=}{+}6{,}28$ N$\cdot$m ($t{=}0{,}3$ s)
-		& $390{,}1$ & $28{,}3$ & $5{,}7$ ms & $64{,}9$ ms & I \\ \hline
+		& $390{,}1$ & $28{,}3$ & $5{,}7$ ms & $18$ ms & I \\ \hline
 		Escalon $T_l{=}{-}6{,}28$ N$\cdot$m ($t{=}0{,}5$ s)
-		& $421{,}1$ & $27{,}9$ & $5{,}7$ ms & $47{,}9$ ms & I \\ \hline
+		& $421{,}1$ & $27{,}9$ & $5{,}7$ ms & $23$ ms & I \\ \hline
 		Retiro $v_{qs}^r{\to}0$ ($t{=}0{,}7$ s)
-		& $15{,}6$ & $15{,}0$ & $9{,}6$ ms & $51{,}5$ ms & IV$\!\to\!$II \\ \hline
+		& $15{,}6$ & $15{,}0$ & $9{,}6$ ms & $75$ ms & IV$\!\to\!$II \\ \hline
 		Retiro $T_l{\to}0$ ($t{=}0{,}9$ s)
-		& $\approx 0$ & $26{,}7^{\dagger}$ & $5{,}8$ ms & $81{,}9^{\dagger}$ ms & II$\!\to\!$0 \\ \hline
+		& $\approx 0$ & $26{,}7^{\dagger}$ & $5{,}8$ ms & $82^{\dagger}$ ms & II$\!\to\!$0 \\ \hline
 	\end{tabular}
 	\caption{Indicadores de desempeno de la velocidad $\omega_m(t)$ por transitorio.
-		$^{\dagger}$El valor final tiende a cero, por lo que la banda $\pm1$\% se vuelve muy
-		estrecha y el $t_s$ (y el $M_p$ relativo) quedan sobreestimados; el establecimiento
-		fisico es del mismo orden ($\sim$50 ms) que el resto.}
+		El $t_s$ usa banda $\pm1$\% del valor final $y_\infty$. $^{\dagger}$En este evento
+		$y_\infty\!\to\!0$ y $\pm1$\% de $y_\infty$ no esta definido, por lo que la banda se
+		referencia a la amplitud del escalon; el $M_p$ relativo queda sobreestimado por la
+		misma razon. El $t_s$ resultante ($82$ ms) es comparable al del retiro de $v_{qs}^r$,
+		coherente con que ambos son frenados de gran amplitud.}
 	\label{tab:metricas_wm_516b}
 \end{table}
 
