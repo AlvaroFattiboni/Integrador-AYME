@@ -1645,8 +1645,7 @@ El pico de $\sim$470 rad/s que se observa durante el arranque es, por lo tanto, 
 		El $t_s$ usa banda $\pm1$\% del valor final $y_\infty$. $^{\dagger}$En este evento
 		$y_\infty\!\to\!0$ y $\pm1$\% de $y_\infty$ no esta definido, por lo que la banda se
 		referencia a la amplitud del escalon; el $M_p$ relativo queda sobreestimado por la
-		misma razon. El $t_s$ resultante ($82$ ms) es comparable al del retiro de $v_{qs}^r$,
-\frac{núm}{den}		coherente con que ambos son frenados de gran amplitud.}
+		misma razon. El $t_s$ resultante ($82$ ms) es comparable al del retiro de $v_{qs}^r$, coherente con que ambos son frenados de gran amplitud.}
 	\label{tab:metricas_wm_516b}
 \end{table}
 
@@ -1725,3 +1724,104 @@ coincidencia entre los valores finales medidos y los predichos analiticamente va
 ademas, la simulacion. Esto confirma la \textbf{nota de la consigna}: correlacionar la
 respuesta en velocidad con el escalon de tension, y la respuesta en corriente/par motor
 con el escalon de torque de carga.
+
+\subsubsection*{5.1.6.C Análisis para diferentes $i_{ds}(0)\neq0$}
+
+
+
+\textbf{Comportamiento de $i_{ds}^r(t)$ en ambos modelos.}\\
+En la figura \ref{fig:i_ds_05} se presentan las respuestas de
+$i_{ds}^r(t)$ para los dos casos de condición inicial evaluados:
+$i_{ds}^r(0)=+0{,}5\,\text{A}$, $i_{ds}^r(0)=-0{,}5\,\text{A}$ 
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.95\textwidth]{Imagenes/5.1.6/C/i_ds_05.png}
+	\includegraphics[width=0.95\textwidth]{Imagenes/5.1.6/C/i_ds_-05.png}
+	\caption{Respuesta de $i_{ds}^r(t)$ para distintas condiciones iniciales.
+		Modelo LTI (línea continua) vs.\ modelo NL (línea punteada).}
+	\label{fig:i_ds_05}
+\end{figure}
+
+El resultado más destacado es que las curvas del modelo LTI y del modelo NL
+\textbf{coinciden exactamente} para los dos casos.
+En ambos modelos, $i_{ds}^r(t)$ evoluciona como un sistema autónomo de primer
+orden, es decir, decae exponencialmente hacia cero cuando la condición inicial es no nula.
+Este comportamiento es independiente de las entradas externas
+$v_{qs}^{r*}(t)$ y $T_l(t)$, dado que en ambos modelos la dinámica del eje $d$
+quedó aislada del resto del sistema al aplicar la ley de control mínima.
+La constante de tiempo del decaimiento es
+$\tau_d = L_d/R_{sREF} \approx 6{,}5\,\text{ms}$,
+de modo que la corriente $i_{ds}^r$ se extingue prácticamente por completo
+en los primeros $25$--$30\,\text{ms}$ de simulación.
+
+\textbf{Ausencia de efecto sobre el resto del sistema.}\\
+Teóricamente, en el modelo NL y en ausencia de la ley de control complementaria,
+una condición inicial $i_{ds}^r(0)\neq 0$ debería introducir un disturbio
+transitorio en $i_{qs}^r(t)$, y por propagación en $\omega_m(t)$,
+$\theta_m(t)$ y $T_m(t)$.
+Sin embargo, este efecto \textbf{no se observa} en el escenario de simulación
+propuesto, y la razón es estrictamente temporal:
+
+el transitorio de $i_{ds}^r$ se extingue con $\tau_d \approx 6{,}5\,\text{ms}$,
+mientras que el primer escalón de tensión que excita al motor ocurre en
+$t_{step1}=0{,}1\,\text{s}$ — más de diez constantes de tiempo después.
+Durante los primeros $\sim 30\,\text{ms}$ en que $i_{ds}^r \neq 0$, todas las
+demás variables de estado valen cero: $\omega_m=0$, $i_{qs}^r=0$,
+$\theta_m=0$, $T_m=0$.
+El término de acoplamiento que conecta el eje $d$ con el eje $q$ en el modelo
+NL es proporcional al producto $\omega_m(t)\cdot i_{ds}^r(t)$; al ser
+$\omega_m\equiv 0$ durante toda la ventana en que $i_{ds}^r$ es apreciable,
+dicho producto es idénticamente nulo y el acoplamiento no se activa.
+
+\textbf{Naturaleza del desacoplamiento en cada modelo.}\\
+Esta coincidencia entre ambos modelos no debe interpretarse como que son
+equivalentes desde el punto de vista estructural: el mecanismo por el cual
+$i_{ds}^r$ no afecta al resto del sistema es cualitativamente distinto en cada
+caso.
+
+En el \textbf{modelo LTI}, el desacoplamiento es \emph{estructural}: la matriz
+de sistema $A_{LTI\text{-}a}$ tiene ceros en toda la columna correspondiente a
+$i_{ds}^r$, por lo que ese estado no puede influir sobre los demás
+\emph{por construcción del modelo}, independientemente de cualquier condición
+inicial o entrada externa.
+
+En el \textbf{modelo NL}, el desacoplamiento es \emph{circunstancial}: la
+ecuación del eje $q$ sí contiene el término de acoplamiento, pero en este
+escenario particular resulta numéricamente nulo porque $\omega_m=0$ mientras
+$i_{ds}^r$ es no nula.
+Si no estuviera incorporada le ley de control complementaria y se repitiese el experimento con $\omega_m(0)\neq 0$, el modelo NL mostraría
+un transitorio apreciable en $i_{qs}^r$ (y por extensión en las variables
+mecánicas), mientras que el modelo LTI permanecería inalterado: esa sería la
+situación en que ambos modelos divergirían entre sí.
+
+\textbf{Imposibilidad de observar el efecto de la ley de control complementaria.}\\
+Una de las motivaciones del inciso es comparar el comportamiento con y sin ley
+de control complementaria en el eje $q$.
+Dicha ley fue diseñada precisamente para cancelar el término
+$\omega_m(t)\cdot i_{ds}^r(t)$ en la ecuación de $i_{qs}^r$, evitando que una
+condición inicial no nula de $i_{ds}^r$ perturbe la dinámica del eje $q$.
+Su efecto sería observable en la gráfica de $i_{qs}^r(t)$ como una diferencia
+entre el modelo NL con y sin ley complementaria.
+
+Sin embargo, en el escenario actual esto no es posible de apreciar: dado que
+$\omega_m=0$ cuando $i_{ds}^r\neq 0$, el término que la ley complementaria
+cancela es nulo de por sí. La ley complementaria resulta entonces innecesaria —no porque sea redundante
+en general, sino porque las condiciones del experimento (arranque desde reposo
+con excitación diferida) impiden que el acoplamiento se active.
+
+Para observar su efecto genuinamente sería necesario un escenario con
+$\omega_m(0)\neq 0$. Esto se realiza a continuación para observar el efecto de la presencia de la ley complementaria, para el caso de $i_{ds}(0)=0.5 A$. Para ello se utiliza una condición inicial de $\omega_m(0) = 200\ rad/s$. 
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.95\textwidth]{Imagenes/5.1.6/C/Iq_comp.png}
+	\caption{Respuesta de $i_{qs}(t)$ sin ley complementaria (línea continua) vs.\ Con ley complementaria (línea punteada).}
+\end{figure}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.95\textwidth]{Imagenes/5.1.6/C/omega_comp.png}
+	\caption{Respuesta de $omega_m(t)$ sin ley complementaria (línea continua) vs.\ Con ley complementaria (línea punteada).}
+\end{figure}
+
+Se puede observar que durante los primeros instantes no coinciden las respuestas de estas variables de estado debido a la dinámica residual presente cuando no se contempla la ley complementaria mínima.
