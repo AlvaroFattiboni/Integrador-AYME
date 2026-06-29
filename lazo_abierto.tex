@@ -124,7 +124,7 @@ Este bloque gobierna la dinámica eléctrica de las fases del estator expresadas
 
 Despejando las derivadas de primer orden de las ecuaciones de bornes del estator \eqref{eq:guia_estator_vq}, \eqref{eq:guia_estator_vd} y \eqref{eq:guia_estator_v0}, y recordando que la velocidad eléctrica es $\omega_r(t) = P_p \omega_m(t)$, se obtienen las siguientes tres ecuaciones diferenciales de estado:
 \begin{equation}
-	\frac{di_{qs}^r(t)}{dt} =\frac{1}{L_q} [v_{qs}^r(t)-R_s(T_s^\circ) i_{qs}^r(t) - P_p \omega_m(t) ( \lambda'_{mr}  - L_d i_{ds}^r(t) )  ]
+	\frac{di_{qs}^r(t)}{dt} =\frac{1}{L_q} [v_{qs}^r(t)-R_s(T_s^\circ) i_{qs}^r(t) - P_p \omega_m(t) ( \lambda'_{mr}  + L_d i_{ds}^r(t) )  ]
 	\label{eq:nl_dot_iq}
 \end{equation}
 \begin{equation}
@@ -204,7 +204,7 @@ El campo vectorial no lineal de acoplamiento interno $A'(x(t))$ unifica las expr
 	A'(x(t)) = \begin{bmatrix}
 		\omega_m(t) \\\\
 		\frac{1}{J_{eq}}\left[\frac{3}{2}P_p i_{qs}^r(t)( \lambda'_{mr} + (L_d - L_q) i_{ds}^r(t)) - b_{eq} \omega_m(t) \right]\\\\
-		\frac{1}{L_q} [v_{qs}^r(t)-R_s(T_s^\circ) i_{qs}^r(t) - P_p \omega_m(t) ( \lambda'_{mr}  - L_d i_{ds}^r(t) )  ] \\\\
+		\frac{1}{L_q} [v_{qs}^r(t)-R_s(T_s^\circ) i_{qs}^r(t) - P_p \omega_m(t) ( \lambda'_{mr}  + L_d i_{ds}^r(t) )  ] \\\\
 		\frac{1}{L_d}[-R_s(T_s^\circ) i_{ds}^r(t) + P_p L_q \omega_m(t) i_{qs}^r(t) + v_{ds}^r(t)] \\\\
 		\frac{1}{L_0}[ v_{0s}(t) -R_s(T_s^\circ) i_{0s}(t)] \\\\
 		\frac{1}{C_{ts}} \left[ \frac{3 R_s(T_s^\circ)}{2} \left( (i_{qs}^r(t))^2 + (i_{ds}^r(t))^2 + 2(i_{0s}(t))^2 \right) - \frac{T_s^\circ(t)}{R_{ts-amb}} \right]
