@@ -12,61 +12,61 @@ El diseño se realiza en tiempo continuo asumiendo disponibilidad inicial de los
 Para obtener el modelo matemático equivalente de 1 grado de libertad referido al eje del motor, se parte del desdoblamiento del sistema en sus ecuaciones dinámicas fundamentales y las relaciones cinemáticas de la transmisión.
 
 \begin{enumerate}
-    \item \textbf{Ecuaciones de los subsistemas:} \\
-    La dinámica del rotor del motor está dada por la ecuación \eqref{eq:guia_motor_dinamica}, donde $T_d(t)$ es el torque resistente que presenta el eje de entrada a la caja reductora. Por otro lado, la dinámica de la carga mecánica se expresa según la ecuación \eqref{eq:guia_carga_dinamica}.
-
-    \begin{figure}[htbp]
-        \centering
-        \includegraphics[width=0.85\textwidth]{Imagenes/5.1.1/Esq_mecanico.jpg}
-        \caption{Esquema mecánico del sistema.}
-        \label{fig:esq_mecanico}
-    \end{figure}
-
-    \item \textbf{Relaciones del tren de transmisión:} \\
-    La caja reductora vincula las velocidades y torques de ambos subsistemas mediante la relación de reducción $r$ detalladas en \eqref{eq:guia_trans_vel} y \eqref{eq:guia_trans_torque}. A partir de la primera, también se deduce la relación de aceleraciones:
-    \begin{equation}
-        \frac{d\omega_l(t)}{dt} = \frac{1}{r} \frac{d\omega_m(t)}{dt}
-        \label{eq:relacion_aceleracion}
-    \end{equation}
+	\item \textbf{Ecuaciones de los subsistemas:} \\
+	La dinámica del rotor del motor está dada por la ecuación \eqref{eq:guia_motor_dinamica}, donde $T_d(t)$ es el torque resistente que presenta el eje de entrada a la caja reductora. Por otro lado, la dinámica de la carga mecánica se expresa según la ecuación \eqref{eq:guia_carga_dinamica}.
+	
+	\begin{figure}[htbp]
+		\centering
+		\includegraphics[width=0.85\textwidth]{Imagenes/5.1.1/Esq_mecanico.jpg}
+		\caption{Esquema mecánico del sistema.}
+		\label{fig:esq_mecanico}
+	\end{figure}
+	
+	\item \textbf{Relaciones del tren de transmisión:} \\
+	La caja reductora vincula las velocidades y torques de ambos subsistemas mediante la relación de reducción $r$ detalladas en \eqref{eq:guia_trans_vel} y \eqref{eq:guia_trans_torque}. A partir de la primera, también se deduce la relación de aceleraciones:
+	\begin{equation}
+		\frac{d\omega_l(t)}{dt} = \frac{1}{r} \frac{d\omega_m(t)}{dt}
+		\label{eq:relacion_aceleracion}
+	\end{equation}
 \end{enumerate}
 
-\textbf{3. Desarrollo algebraico y sustitución:} \\
+\textbf{3. Desarrollo algebraico y sustitución:}\\
 Despejando el torque de salida $T_q(t)$ de \eqref{eq:guia_carga_dinamica} y reemplazando las relaciones de transmisión para referir las variables cinemáticas al eje del motor ($\omega_m$):
 \begin{equation}
-    T_q(t) = J_l \left( \frac{1}{r} \frac{d\omega_m(t)}{dt} \right) + b_l \left( \frac{1}{r} \omega_m(t) \right) + T_l(t)
-    \label{eq:tq_despejado}
+	T_q(t) = J_l \left( \frac{1}{r} \frac{d\omega_m(t)}{dt} \right) + b_l \left( \frac{1}{r} \omega_m(t) \right) + T_l(t)
+	\label{eq:tq_despejado}
 \end{equation}
 Sabiendo por \eqref{eq:guia_trans_torque} que $T_d(t) = \frac{T_q(t)}{r}$, dividimos toda la expresión anterior por $r$:
 \begin{equation}
-    T_d(t) = \frac{J_l}{r^2} \frac{d\omega_m(t)}{dt} + \frac{b_l}{r^2} \omega_m(t) + \frac{T_l(t)}{r}
-    \label{eq:td_reflejado}
+	T_d(t) = \frac{J_l}{r^2} \frac{d\omega_m(t)}{dt} + \frac{b_l}{r^2} \omega_m(t) + \frac{T_l(t)}{r}
+	\label{eq:td_reflejado}
 \end{equation}
 
 Sustituimos esta expresión de $T_d(t)$ en la ecuación diferencial del rotor del motor \eqref{eq:guia_motor_dinamica}:
 \begin{equation}
-    J_m \frac{d\omega_m(t)}{dt} = T_m(t) - b_m \omega_m(t) - \left[ \frac{J_l}{r^2} \frac{d\omega_m(t)}{dt} + \frac{b_l}{r^2} \omega_m(t) + \frac{T_l(t)}{r} \right]
-    \label{eq:sustitucion_global}
+	J_m \frac{d\omega_m(t)}{dt} = T_m(t) - b_m \omega_m(t) - \left[ \frac{J_l}{r^2} \frac{d\omega_m(t)}{dt} + \frac{b_l}{r^2} \omega_m(t) + \frac{T_l(t)}{r} \right]
+	\label{eq:sustitucion_global}
 \end{equation}
 
 Agrupando los términos correspondientes a la aceleración y a la velocidad, obtenemos la ecuación final del sistema mecánico compactado:
 \begin{equation}
-    \left[ J_m + \frac{J_l}{r^2} \right] \frac{d\omega_m(t)}{dt} = T_m(t) - \left[ b_m + \frac{b_l}{r^2} \right] \omega_m(t) - \frac{T_l(t)}{r}
-    \label{eq:mecanico_agrupado}
+	\left[ J_m + \frac{J_l}{r^2} \right] \frac{d\omega_m(t)}{dt} = T_m(t) - \left[ b_m + \frac{b_l}{r^2} \right] \omega_m(t) - \frac{T_l(t)}{r}
+	\label{eq:mecanico_agrupado}
 \end{equation}
 
 A partir de esta ecuación, se definen la inercia equivalente ($J_{eq}$) y el coeficiente de fricción viscosa equivalente ($b_{eq}$) referidos al eje del motor:
 \begin{equation}
-    J_{eq} \frac{d\omega_m(t)}{dt} = T_m(t) - b_{eq} \omega_m(t) - \frac{T_l(t)}{r}
-    \label{eq:modelo_mecanico_final}
+	J_{eq} \frac{d\omega_m(t)}{dt} = T_m(t) - b_{eq} \omega_m(t) - \frac{T_l(t)}{r}
+	\label{eq:modelo_mecanico_final}
 \end{equation}
 Donde $J_{eq} = J_m + \frac{J_l}{r^2}$ y $b_{eq} = b_m + \frac{b_l}{r^2}$.
 La ecuación \ref{eq:modelo_mecanico_final} describe la dinámica rotacional equivalente del sistema mecánico referida al eje del motor. 
 La figura \ref{fig:DB_Subs_mecanico} muestra el diagrama de bloques resultante.
 \begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.95\linewidth]{Imagenes//5.1.1/Subs_Mecanico_simplificado.png}
-    \caption{Diagrama de bloques del subsistema mecánico referido al eje del motor}
-    \label{fig:DB_Subs_mecanico}
+	\centering
+	\includegraphics[width=0.95\linewidth]{Imagenes//5.1.1/Subs_Mecanico_simplificado.png}
+	\caption{Diagrama de bloques del subsistema mecánico referido al eje del motor}
+	\label{fig:DB_Subs_mecanico}
 \end{figure}
 
 \vspace{0.5cm}
@@ -77,166 +77,166 @@ Esta reducción a un modelo equivalente de 1 grado de libertad es físicamente v
 \subsubsection*{5.1.2. Modelo dinámico del sistema físico completo}
 \addcontentsline{toc}{subsubsection}{5.1.2. Modelo dinámico del sistema físico completo}
 
-\paragraph{a) Modelo global no lineal (NL), para $i_{ds}^r(t) \neq 0$ (caso general):}
+\paragraph{a) Modelo global no lineal (NL), para $i_{ds}^r(t) \neq 0$ (caso general):}~\\
 
-\textbf{I) Ecuaciones vectoriales NL de estado y de salida} \\
+\subparagraph{I) Ecuaciones vectoriales NL de estado y de salida}~\\
 Para formular el modelo dinámico no lineal completo en el espacio de estados, se analizan de forma independiente los tres subsistemas físicos constitutivos de la planta mecatrónica. Aislándose la derivada de primer orden de cada variable de estado, se modela su comportamiento dinámico y se establece su representación gráfica en diagrama de bloques.
 
 \vspace{0.3cm}
-\textbf{1. Subsistema Mecánico Completo} \\
+\textbf{1. Subsistema Mecánico Completo}\\
 El comportamiento puramente mecánico del sistema quedó consolidado en la ecuación \eqref{eq:modelo_mecanico_final} del ítem anterior, la cual condensa la inercia y fricción de la carga y el rotor referidas al eje de entrada de la transmisión. Las variables de estado elegidas para este bloque son la posición angular del motor $\theta_m(t)$ y su velocidad angular mecánica $\omega_m(t)$.
 
 La velocidad se define como:
 \begin{equation}
-    \frac{d\theta_m(t)}{dt} = \omega_m(t)
-    \label{eq:nl_dot_theta}
+	\frac{d\theta_m(t)}{dt} = \omega_m(t)
+	\label{eq:nl_dot_theta}
 \end{equation}
 
 Por otra parte, despejando la derivada de la velocidad angular de la ecuación \eqref{eq:modelo_mecanico_final} se obtiene:
 \begin{equation}
-    \frac{d\omega_m(t)}{dt} = \frac{1}{J_{eq}} T_m(t) - \frac{b_{eq}}{J_{eq}} \omega_m(t) - \frac{1}{r J_{eq}} T_l(t)
+	\frac{d\omega_m(t)}{dt} = \frac{1}{J_{eq}} T_m(t) - \frac{b_{eq}}{J_{eq}} \omega_m(t) - \frac{1}{r J_{eq}} T_l(t)
 \end{equation}
 
 Sustituyendo la expresión del torque electromagnético $T_m(t)$ provista en el marco teórico mediante la ecuación \eqref{eq:guia_motor_torque}, se determina la ecuación diferencial de estado para la velocidad mecánica:
 \begin{equation}
-    \frac{d\omega_m(t)}{dt} = \frac{1}{J_{eq}}\left[\frac{3}{2}P_p i_{qs}^r(t)( \lambda'_{mr} + (L_d - L_q) i_{ds}^r(t)) - b_{eq} \omega_m(t) - \frac{1}{r} T_l(t)
-    \label{eq:nl_dot_omega}\right]
+	\frac{d\omega_m(t)}{dt} = \frac{1}{J_{eq}}\left[\frac{3}{2}P_p i_{qs}^r(t)( \lambda'_{mr} + (L_d - L_q) i_{ds}^r(t)) - b_{eq} \omega_m(t) - \frac{1}{r} T_l(t)
+	\label{eq:nl_dot_omega}\right]
 \end{equation}
 Donde el segundo término de la ecuación \eqref{eq:nl_dot_omega} evidencia la primer no linealidad del sistema, dada por el producto cruzado entre las corrientes de estado $i_{ds}^r(t)$ e $i_{qs}^r(t)$ (torque de reluctancia).
 
 \begin{figure}[htbp]
-    \centering
-    \includegraphics[width=1\linewidth]{Imagenes//DB_Subsistemas/DB_SS_Mecanico_completo.png}
-    \caption{Diagrama de bloques del subsistema mecánico equivalente}
-    \label{fig:DB_SS_Mecanico_completo}
+	\centering
+	\includegraphics[width=1\linewidth]{Imagenes//DB_Subsistemas/DB_SS_Mecanico_completo.png}
+	\caption{Diagrama de bloques del subsistema mecánico equivalente}
+	\label{fig:DB_SS_Mecanico_completo}
 \end{figure}
 
 \begin{figure}[htbp]
-    \centering
-    \includegraphics[width=1\linewidth]{Imagenes//DB_Subsistemas/DB_SS_Mecanico_Tl_simplificado.png}
-    \caption{Diagrama de bloques del subsistema mecánico equivalente con Tl compactado como perturbación}
-    \label{fig:DB_SS_Mecanico_Tl_simplificado}
+	\centering
+	\includegraphics[width=1\linewidth]{Imagenes//DB_Subsistemas/DB_SS_Mecanico_Tl_simplificado.png}
+	\caption{Diagrama de bloques del subsistema mecánico equivalente con Tl compactado como perturbación}
+	\label{fig:DB_SS_Mecanico_Tl_simplificado}
 \end{figure}
 
 \vspace{0.3cm}
-\textbf{2. Subsistema Electromagnético} \\
+\textbf{2. Subsistema Electromagnético}\\
 Este bloque gobierna la dinámica eléctrica de las fases del estator expresadas en el marco de referencia rotativo síncrono $qd0^r$. Las variables de estado corresponden a las corrientes virtuales de cuadratura $i_{qs}^r(t)$, directa $i_{ds}^r(t)$ y homopolar $i_{0s}(t)$. 
 
 Despejando las derivadas de primer orden de las ecuaciones de bornes del estator \eqref{eq:guia_estator_vq}, \eqref{eq:guia_estator_vd} y \eqref{eq:guia_estator_v0}, y recordando que la velocidad eléctrica es $\omega_r(t) = P_p \omega_m(t)$, se obtienen las siguientes tres ecuaciones diferenciales de estado:
 \begin{equation}
-    \frac{di_{qs}^r(t)}{dt} =\frac{1}{L_q} [v_{qs}^r(t)-R_s(T_s^\circ) i_{qs}^r(t) - P_p \omega_m(t) ( \lambda'_{mr}  - L_d i_{ds}^r(t) )  ]
-    \label{eq:nl_dot_iq}
+	\frac{di_{qs}^r(t)}{dt} =\frac{1}{L_q} [v_{qs}^r(t)-R_s(T_s^\circ) i_{qs}^r(t) - P_p \omega_m(t) ( \lambda'_{mr}  - L_d i_{ds}^r(t) )  ]
+	\label{eq:nl_dot_iq}
 \end{equation}
 \begin{equation}
-    \frac{di_{ds}^r(t)}{dt} = \frac{1}{L_d}[-R_s(T_s^\circ) i_{ds}^r(t) + P_p L_q \omega_m(t) i_{qs}^r(t) + v_{ds}^r(t)]
-    \label{eq:nl_dot_id}
+	\frac{di_{ds}^r(t)}{dt} = \frac{1}{L_d}[-R_s(T_s^\circ) i_{ds}^r(t) + P_p L_q \omega_m(t) i_{qs}^r(t) + v_{ds}^r(t)]
+	\label{eq:nl_dot_id}
 \end{equation}
 \begin{equation}
-    \frac{di_{0s}(t)}{dt} = \frac{1}{L_0}[ v_{0s}(t) -R_s(T_s^\circ) i_{0s}(t)]
-    \label{eq:nl_dot_i0}
+	\frac{di_{0s}(t)}{dt} = \frac{1}{L_0}[ v_{0s}(t) -R_s(T_s^\circ) i_{0s}(t)]
+	\label{eq:nl_dot_i0}
 \end{equation}
 
 
 En las ecuaciones \eqref{eq:nl_dot_iq} y \eqref{eq:nl_dot_id} se aprecian los acoplamientos no lineales de fuerza contraelectromotriz y caídas inductivas cruzadas, representados por los productos entre la velocidad mecánica $\omega_m(t)$ y las corrientes de estado.
 
 \begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Imagenes//DB_Subsistemas/DB_SS_Ids.png}
-    \caption{Diagrama de bloques del Eje directo del subsistema electromagnético}
-    \label{fig:DB_SS_Ids}
+	\centering
+	\includegraphics[width=0.9\linewidth]{Imagenes//DB_Subsistemas/DB_SS_Ids.png}
+	\caption{Diagrama de bloques del Eje directo del subsistema electromagnético}
+	\label{fig:DB_SS_Ids}
 \end{figure}
 \begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Imagenes//DB_Subsistemas/DB_SS_Iqs.png}
-    \caption{Diagrama de bloques del eje en cuadratura del subsistema electromagnético}
-    \label{fig:DB_SS_Iqs}
+	\centering
+	\includegraphics[width=0.9\linewidth]{Imagenes//DB_Subsistemas/DB_SS_Iqs.png}
+	\caption{Diagrama de bloques del eje en cuadratura del subsistema electromagnético}
+	\label{fig:DB_SS_Iqs}
 \end{figure}
 \begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.9\linewidth]{Imagenes//DB_Subsistemas/DB_SS_I0s.png}
-    \caption{Diagrama de bloques del eje homopolar del subsistema electromagnético}
-    \label{fig:DB_SS_I0s}
+	\centering
+	\includegraphics[width=0.9\linewidth]{Imagenes//DB_Subsistemas/DB_SS_I0s.png}
+	\caption{Diagrama de bloques del eje homopolar del subsistema electromagnético}
+	\label{fig:DB_SS_I0s}
 \end{figure}
 
 La interconexión de los diagramas mostrados anteriormente resulta en el modelo electromágnético cuyo diagrama simplificado se muestra a continuación:\\ 
 \begin{figure}[H]
-    \centering
-    \includegraphics[width=0.6\linewidth]{Imagenes//DB_Subsistemas/DM_SS_Electromagnetico.png}
-    \caption{Diagrama de Modelo del subsistema electromagnético}
-    \label{fig:DM_SS_Electromagnetico}
+	\centering
+	\includegraphics[width=0.6\linewidth]{Imagenes//DB_Subsistemas/DM_SS_Electromagnetico.png}
+	\caption{Diagrama de Modelo del subsistema electromagnético}
+	\label{fig:DM_SS_Electromagnetico}
 \end{figure}
 \vspace{0.3cm}
-\textbf{3. Subsistema Térmico} \\
+\textbf{3. Subsistema Térmico}\\
 El comportamiento térmico modela la elevación de temperatura en los bobinados del estator $T_s^\circ(t)$ (variable de estado) debido a la disipación de potencia por efecto Joule. Partiendo del balance de energía térmica establecido en la ecuación \eqref{eq:guia_termico_balance}, se aisla la derivada de la temperatura:
 \begin{equation}
-    \frac{dT_s^\circ(t)}{dt} = \frac{1}{C_{ts}} P_s^{perd}(t) - \frac{1}{R_{ts-amb}C_{ts}} T_s^\circ(t) + \frac{1}{R_{ts-amb}C_{ts}} T_{amb}^\circ(t)
+	\frac{dT_s^\circ(t)}{dt} = \frac{1}{C_{ts}} P_s^{perd}(t) - \frac{1}{R_{ts-amb}C_{ts}} T_s^\circ(t) + \frac{1}{R_{ts-amb}C_{ts}} T_{amb}^\circ(t)
 \end{equation}
 
 Sustituyendo la expresión de pérdidas óhmicas virtuales $qd0$ de la ecuación \eqref{eq:guia_termico_perdidas}, se formula la última ecuación diferencial de estado del sistema:\\
 \begin{equation}
-    \frac{dT_s^\circ(t)}{dt} = \frac{1}{C_{ts}} \left[ \frac{3 R_s(T_s^\circ)}{2} \left( (i_{qs}^r(t))^2 + (i_{ds}^r(t))^2 + 2(i_{0s}(t))^2 \right) - \frac{1}{R_{ts-amb}} (T_s^\circ(t) - T_{amb}^\circ(t)) \right]
-    \label{eq:nl_dot_temp}
+	\frac{dT_s^\circ(t)}{dt} = \frac{1}{C_{ts}} \left[ \frac{3 R_s(T_s^\circ)}{2} \left( (i_{qs}^r(t))^2 + (i_{ds}^r(t))^2 + 2(i_{0s}(t))^2 \right) - \frac{1}{R_{ts-amb}} (T_s^\circ(t) - T_{amb}^\circ(t)) \right]
+	\label{eq:nl_dot_temp}
 \end{equation}
 Esta ecuación introduce términos no lineales cuadráticos respecto a las corrientes y acopla de manera dinámica la temperatura con la resistencia óhmica variable $R_s(T_s^\circ)$, la cual se define como:\\
 \begin{equation} R_s(T_s^\circ)=R_{sREF} (1+\alpha_{cu}(T_s(t)-T_{sREF}))
 \end{equation}\\
 A continuación se muestra el diagrama de bloques del subsistema térmico.\\ 
 \begin{figure}[H]
-    \centering
-    \includegraphics[width=0.95\linewidth]{Imagenes//DB_Subsistemas/DB_SS_Termico.png}
-    \caption{Diagrama de bloques del subsistema térmico de primer orden}
-    \label{fig:DB_SS_Termico}
+	\centering
+	\includegraphics[width=0.95\linewidth]{Imagenes//DB_Subsistemas/DB_SS_Termico.png}
+	\caption{Diagrama de bloques del subsistema térmico de primer orden}
+	\label{fig:DB_SS_Termico}
 \end{figure}
 
 \vspace{0.5cm}
-\textbf{4. Ensamblaje del Modelo de Estado Global Matricial No Lineal} \\
+\textbf{4. Ensamblaje del Modelo de Estado Global Matricial No Lineal}\\
 Una vez deducidas las componentes individuales, se define el vector de estados global compuesto por seis variables correlativas: \\
 $$x(t) = \begin{bmatrix} \theta_m(t) & \omega_m(t) & i_{qs}^r(t) & i_{ds}^r(t) & i_{0s}(t) & T_s^\circ(t) \end{bmatrix}^T$$
 El modelo dinámico global de la planta se estructura de forma matricial compacta mediante la expresión:
 \begin{equation}
-    \dot{x}(t) = A'(x(t)) + B_c \cdot u_c(t) + B_d \cdot u_d(t)
-    \label{eq:estado_nl_matricial}
+	\dot{x}(t) = A'(x(t)) + B_c \cdot u_c(t) + B_d \cdot u_d(t)
+	\label{eq:estado_nl_matricial}
 \end{equation}
 Donde las entradas vectoriales de control y de perturbación externa corresponden a $$u_c(t) = \begin{bmatrix} v_{qs}^r(t) & v_{ds}^r(t) & v_{0s}(t) \end{bmatrix}^T$$ y $$u_d(t) = \begin{bmatrix} T_l(t) & T_{amb}^\circ(t) \end{bmatrix}^T$$, respectivamente.\\
 
 El campo vectorial no lineal de acoplamiento interno $A'(x(t))$ unifica las expresiones \eqref{eq:nl_dot_theta}, \eqref{eq:nl_dot_omega}, \eqref{eq:nl_dot_iq}, \eqref{eq:nl_dot_id}, \eqref{eq:nl_dot_i0} y \eqref{eq:nl_dot_temp}:\\
 \begin{equation}
-    A'(x(t)) = \begin{bmatrix}
-        \omega_m(t) \\\\
-        \frac{1}{J_{eq}}\left[\frac{3}{2}P_p i_{qs}^r(t)( \lambda'_{mr} + (L_d - L_q) i_{ds}^r(t)) - b_{eq} \omega_m(t) \right]\\\\
-        \frac{1}{L_q} [v_{qs}^r(t)-R_s(T_s^\circ) i_{qs}^r(t) - P_p \omega_m(t) ( \lambda'_{mr}  - L_d i_{ds}^r(t) )  ] \\\\
-        \frac{1}{L_d}[-R_s(T_s^\circ) i_{ds}^r(t) + P_p L_q \omega_m(t) i_{qs}^r(t) + v_{ds}^r(t)] \\\\
-        \frac{1}{L_0}[ v_{0s}(t) -R_s(T_s^\circ) i_{0s}(t)] \\\\
-        \frac{1}{C_{ts}} \left[ \frac{3 R_s(T_s^\circ)}{2} \left( (i_{qs}^r(t))^2 + (i_{ds}^r(t))^2 + 2(i_{0s}(t))^2 \right) - \frac{T_s^\circ(t)}{R_{ts-amb}} \right]
-    \end{bmatrix}
+	A'(x(t)) = \begin{bmatrix}
+		\omega_m(t) \\\\
+		\frac{1}{J_{eq}}\left[\frac{3}{2}P_p i_{qs}^r(t)( \lambda'_{mr} + (L_d - L_q) i_{ds}^r(t)) - b_{eq} \omega_m(t) \right]\\\\
+		\frac{1}{L_q} [v_{qs}^r(t)-R_s(T_s^\circ) i_{qs}^r(t) - P_p \omega_m(t) ( \lambda'_{mr}  - L_d i_{ds}^r(t) )  ] \\\\
+		\frac{1}{L_d}[-R_s(T_s^\circ) i_{ds}^r(t) + P_p L_q \omega_m(t) i_{qs}^r(t) + v_{ds}^r(t)] \\\\
+		\frac{1}{L_0}[ v_{0s}(t) -R_s(T_s^\circ) i_{0s}(t)] \\\\
+		\frac{1}{C_{ts}} \left[ \frac{3 R_s(T_s^\circ)}{2} \left( (i_{qs}^r(t))^2 + (i_{ds}^r(t))^2 + 2(i_{0s}(t))^2 \right) - \frac{T_s^\circ(t)}{R_{ts-amb}} \right]
+	\end{bmatrix}
 \end{equation}
 
 Las matrices constantes de influencia de las entradas toman la forma de:
 \begin{equation}
-    B_c = \begin{bmatrix}
-        0 & 0 & 0 \\ 0 & 0 & 0 \\ \frac{1}{L_q} & 0 & 0 \\ 0 & \frac{1}{L_d} & 0 \\ 0 & 0 & \frac{1}{L_{0}} \\ 0 & 0 & 0
-    \end{bmatrix}, \quad
-    B_d = \begin{bmatrix}
-        0 & 0 \\ -\frac{1}{r J_{eq}} & 0 \\ 0 & 0 \\ 0 & 0 \\ 0 & 0 \\ 0 & \frac{1}{R_{ts-amb}C_{ts}}
-    \end{bmatrix}
+	B_c = \begin{bmatrix}
+		0 & 0 & 0 \\ 0 & 0 & 0 \\ \frac{1}{L_q} & 0 & 0 \\ 0 & \frac{1}{L_d} & 0 \\ 0 & 0 & \frac{1}{L_{0}} \\ 0 & 0 & 0
+	\end{bmatrix}, \quad
+	B_d = \begin{bmatrix}
+		0 & 0 \\ -\frac{1}{r J_{eq}} & 0 \\ 0 & 0 \\ 0 & 0 \\ 0 & 0 \\ 0 & \frac{1}{R_{ts-amb}C_{ts}}
+	\end{bmatrix}
 \end{equation}
 
 Finalmente, considerando que la variable controlada es la coordenada articular del brazo robótico ($y(t) = \theta_l(t)$), la ecuación de salida del espacio de estados se formula mediante el vector de paso lineal $C$:
 \begin{equation}
-    y(t) = C \cdot x(t) = \begin{bmatrix} \frac{1}{r} & 0 & 0 & 0 & 0 & 0 \end{bmatrix} \cdot x(t)
-    \label{eq:salida_nl_matricial}
+	y(t) = C \cdot x(t) = \begin{bmatrix} \frac{1}{r} & 0 & 0 & 0 & 0 & 0 \end{bmatrix} \cdot x(t)
+	\label{eq:salida_nl_matricial}
 \end{equation}
 
 \vspace{0.5cm}
-\textbf{II) Diagrama de bloques de estado (forma desagregada o escalar)} \\
+\subparagraph{II) Diagrama de bloques de estado (forma desagregada o escalar)}~\\
 Para facilitar la lectura e interpretación, este diagrama se realizó relacionando los modelos ya creados de cada subsistema y cuya composición interna se detalló en los apartados anteriores.\\
 Para el caso del subsistema mecánico se utilizó el modelo expuesto en la figura \ref{fig:DB_SS_Mecanico_Tl_simplificado} donde todas las perturbaciones se compactan en el término $T_l$
 
 \begin{figure}[H]
-    \centering
-    \includegraphics[width=0.95\linewidth]{Imagenes//DB_Subsistemas/DB_SistemaCompleto.png}
-    \caption{Diagrama de bloques general del modelo de estado no lineal unificado}
-    \label{fig:DB_SistemaCompleto}
+	\centering
+	\includegraphics[width=0.95\linewidth]{Imagenes//DB_Subsistemas/DB_SistemaCompleto.png}
+	\caption{Diagrama de bloques general del modelo de estado no lineal unificado}
+	\label{fig:DB_SistemaCompleto}
 \end{figure}
 
 \paragraph{b) Linealización Jacobiana (Modelo LPV):}~\\
@@ -244,7 +244,7 @@ Para el caso del subsistema mecánico se utilizó el modelo expuesto en la figur
 El modelo matemático global puede expresarse mediante el principio de superposición de dos componentes fundamentales: una \textbf{parte no lineal cuasi-estacionaria} (que define el espacio de operación global en equilibrio) y un \textbf{modelo dinámico LPV} (que aproxima linealmente las pequeñas variaciones locales alrededor de dicho punto).
 
 \vspace{0.3cm}
-\textbf{I) Espacio de operación global NL (cuasi-estacionario)} \\
+\subparagraph{I) Espacio de operación global NL (cuasi-estacionario)}~\\
 El primer paso para la linealización consiste en definir el punto de equilibrio estático del sistema, correspondiente a los valores constantes que toman las variables cuando su tendencia al cambio es nula ($\dot{x}(t) = 0$).\\
 Evaluando simbólicamente el sistema de ecuaciones diferenciales en el punto de operación $x_0 = \begin{bmatrix} \theta_{m0} & \omega_{m0} & I_{qs0} & I_{ds0} & I_{0s0} & T_{s0}^\circ \end{bmatrix}^T$, excitado por las entradas constantes $u_{c0}$ y $u_{d0}$, se obtiene el siguiente sistema algebraico:
 \begin{equation}
@@ -261,7 +261,7 @@ Evaluando simbólicamente el sistema de ecuaciones diferenciales en el punto de 
 Este sistema permite despejar los valores de las excitaciones necesarias para sostener de forma permanente cualquier estado de equilibrio deseado.
 
 \vspace{0.3cm}
-\textbf{II) Modelo dinámico LPV (pequeñas variaciones locales)} \\
+\subparagraph{II) Modelo dinámico LPV (pequeñas variaciones locales)}~\\
 Alrededor del punto de equilibrio, la dinámica se aproxima mediante una serie de Taylor de primer orden. Las variables reales se redefinen como $x(t) = x_0 + \Delta x(t)$ (análogamente para $u(t)$ y $u_d(t)$), quedando la dinámica de las variaciones locales descrita por:
 \begin{equation}
 	\Delta \dot{x}(t) = A_{LPV}\big|_{x_0} \cdot \Delta x(t) + B_c \cdot \Delta u_c(t) + B_d \cdot \Delta u_d(t)
@@ -302,9 +302,9 @@ Calculando las derivadas parciales, los términos no nulos en función de las va
 \end{align*}
 
 
-\paragraph{c) Linealización por Retroalimentación NL y Campo Orientado:}
+\paragraph{c) Linealización por Retroalimentación NL y Campo Orientado:}~\\
 
-\textbf{Simplificaciones Previas del Modelo} \\
+\subparagraph{Simplificaciones Previas del Modelo}~\\
 Para proceder con la linealización algebraica exacta, se aplican tres simplificaciones físicas fundamentales justificadas sobre el modelo no lineal general:
 \begin{itemize}
 	\item \textbf{Corriente homopolar nula:} Al poseer el estator una conexión estrella con neutro flotante, se cumple por leyes de Kirchhoff que $i_a + i_b + i_c = 0$. Aplicando la transformada de Park, esto garantiza que la componente homopolar sea estrictamente nula en todo instante ($i_{0s}(t) \equiv 0$), eliminando su ecuación diferencial del sistema.
@@ -315,7 +315,7 @@ Para proceder con la linealización algebraica exacta, se aplican tres simplific
 \end{itemize}
 
 \vspace{0.3cm}
-\textbf{I) Modelo simplificado LTI (imponiendo $i_{ds}^r \equiv 0$)} \\
+\subparagraph{I) Modelo simplificado LTI (imponiendo $i_{ds}^r \equiv 0$)}~\\
 Si se asume idealmente la estrategia de Control Vectorial con campo orientado donde la corriente de magnetización es nula ($i_{ds}^r(t) = 0 \implies \frac{di_{ds}^r}{dt} = 0$), los términos no lineales de acoplamiento cruzado desaparecen de forma natural. Evaluando esta condición en el sistema de ecuaciones diferenciales no lineales, el modelo se simplifica de la siguiente manera:
 
 \begin{equation}
@@ -348,7 +348,7 @@ La ecuación diferencial de la temperatura, desacoplada del sistema y analizada 
 	\frac{dT_s^\circ(t)}{dt}=\frac{1}{C_{ts}}\left[\frac{3R_{sREF}}{2}i_{qs}^2(t)-\frac{1}{R_{ts amb}}(T_s^\circ(t)-T_{amb(t)})\right]
 \end{equation}
 \vspace{0.3cm}
-\textbf{II) Diagrama de bloques de estado LTI}
+\subparagraph{II) Diagrama de bloques de estado LTI}~\\
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.95\textwidth]{Imagenes/DB_SistemaLTI/DB_SistemaLTI_Termico.png}
@@ -357,7 +357,7 @@ La ecuación diferencial de la temperatura, desacoplada del sistema y analizada 
 \end{figure}
 
 \vspace{0.3cm}
-\textbf{III) Ley de Control Mínima (Eje d) e Hipótesis Inicial} \\
+\subparagraph{III) Ley de Control Mínima (Eje d) e Hipótesis Inicial}~\\
 El modelo LTI equivalente de la figura \ref{fig:diagrama_LTI_basico} es el resultado del caso ideal donde se anula la dinámica del eje directo, esto implica que $i_{ds}(t)=0$ y que dicha nulidad se mantenga en el tiempo ($\frac{di_{ds}^r(t)}{dt}=0$). Se procede ahora a forzar físicamente dicho comportamiento en la planta.\\ 
 Observando la ecuación original del eje $d$, tenemos:
 \begin{equation}
@@ -379,16 +379,16 @@ La ecuación \ref{eq:Ley_control_minima} se define como la \textbf{Ley de contro
 \textbf{Hipótesis asumida:} La trampa matemática de esta ley es que garantiza que la derivada sea dependiente solo de la propia corriente. Para que se cumpla la especificación $i_{ds}^r(t) \equiv 0$ en todo instante $t$, la hipótesis fundamental es que \textbf{el estado inicial debe ser estrictamente cero} ($i_{ds}^r(0) = 0$).
 
 \vspace{0.3cm}
-\textbf{IV) Implementación del Controlador Parcial NL}
+\subparagraph{IV) Implementación del Controlador Parcial NL}~\\
 \begin{figure}[H]
 	\centering
-	 \includegraphics[width=0.9\textwidth]{Imagenes/DB_SistemaLTI/DB_NL_Desacoplado_Ley_de_control_minima.png}
+	\includegraphics[width=0.9\textwidth]{Imagenes/DB_SistemaLTI/DB_NL_Desacoplado_Ley_de_control_minima.png}
 	\caption{Implementación de la ley de control NL de desacoplamiento acoplada a la planta física.}
 	\label{fig:diagrama_control_parcial}
 \end{figure}
 
 \vspace{0.3cm}
-\textbf{V) Dinámica residual para $i_{ds}^r(t)$} \\
+\subparagraph{V) Dinámica residual para $i_{ds}^r(t)$}~\\
 Si la hipótesis inicial falla ($i_{ds}^r(0) \neq 0$), la aplicación de la ley \eqref{eq:Ley_control_minima} sobre la ecuación \eqref{eq:Eje_q_control_minimo} genera una dinámica residual que resulta en $\frac{di_{ds}^r(t)}{dt} = -\frac{R_{sREF}}{L_d} i_{ds}^r(t)$. La solución de esta ecuación diferencial da por resultado: 
 \begin{equation}
 	i_{ds}^r(t)=i_{ds}^r(0)\cdot e^{(-R_{sREF}/L_d)\cdot t}
@@ -400,7 +400,7 @@ Esta es la respuesta de un sistema lineal invariante autónomo, que decae expone
 El acoplamiento residual no lineal aparece en la ecuación del eje $q$ mediante el término $\left[ -\frac{P_p L_d}{L_q} \omega_m(t) i_{ds}^r(t) \right]$. Dado que $i_{ds}^r(t)$ decae rápidamente a cero de forma natural, este efecto cruzado es un transitorio efímero que desaparece en régimen forzado, permitiendo despreciarlo sin error significativo en el análisis estacionario.
 
 \vspace{0.3cm}
-\textbf{VI) Ley de Control Complementaria y Modelo LTI Aumentado} \\
+\subparagraph{VI) Ley de Control Complementaria y Modelo LTI Aumentado}~\\
 Si no se cumple la nulidad de la corriente $i_{ds}^r$ en el instante inicial, tendremos un transitorio con acoplamiento no lineal en el eje q, el cual se muestra resaltado en la siguiente ecuación:
 \begin{equation}
 	\frac{di_{qs}^r(t)}{dt} = -\frac{R_{sREF}}{L_q} i_{qs}^r(t) - \frac{P_p \lambda'_{mr}}{L_q} \omega_m(t) + \frac{1}{L_q} v_{qs}^r(t)- \boldsymbol{L_dP_p\omega_m(t)i_{ds}^r(t)} 
@@ -421,6 +421,8 @@ al aplicar simultáneamente las leyes \eqref{eq:Ley_control_minima} y \eqref{eq:
 	\caption{Diagrama de Bloques del sistema no lineal desacoplado con ley de control no lineal mínima y mínima complementaria}
 	\label{fig:DB_NL_desacoplado_ley_q_y_d}
 \end{figure}
+
+\subparagraph{Definición del modelo LTI Equivalente Aumentado}~\\
 
 Formaremos el modelo LTI equivalente aumentado considerando la dinámica residual del eje d, lo que implica considerar el término resaltado en la siguiente ecuación:
 
@@ -514,8 +516,9 @@ donde $P_c (t)$ representa las perturbaciones por efecto Joule y vale:
 	P_c (t) = i_{qs}^r (t)^2 + i_{ds}^r (t)^2
 \end{equation}
 
-Para dar cumplimiento a la comparativa requerida en este inciso, el análisis se divide en tres etapas fundamentales: la validación del modelo linealizado bajo la estrategia de campo orientado ($I_{ds}^r \equiv 0$), la evaluación de regímenes de debilitamiento y reforzamiento de campo ($I_{ds}^r \neq 0$), y la demostración matemática de la migración de propiedades en el plano complejo.
+El análisis se divide en dos etapas fundamentales: la validación del modelo linealizado bajo la estrategia de campo orientado ($I_{ds}^r \equiv 0$) y la evaluación de regímenes de debilitamiento y reforzamiento de campo ($I_{ds}^r \neq 0$)
 
+\subparagraph{Sistema LPV: Selección de variables del punto de operación}~\\
 Procedemos a la elección arbitraria de las siguientes variables de operación para el sistema LPV:
 
 \begin{itemize}
@@ -581,12 +584,13 @@ A continuación se presenta el resumen de los vectores de entrada en el punto de
 		25 &[^\circ C]
 	\end{bmatrix}
 \end{equation}
-\subparagraph{1. Validación del modelo LTI bajo restricción $I_{ds0}^r \equiv 0$}
-Se simulan en paralelo el modelo LTI equivalente aumentado y el modelo global LPV con la restricción $i_{ds0}^r=0$.\\ 
+
+\textbf{1. Validación del modelo LTI bajo restricción $I_{ds0}^r \equiv 0$}\\
+Se simulan en paralelo el modelo LTI equivalente aumentado y el modelo global LPV con la restricción $i_{ds0}^r=0$.\\
 
 El análisis se divide en 2 partes. Una desplazando las condiciones de funcionamiento por encima del punto de equilibrio y otra por debajo del mismo.
 
------ Insertar subtítulo - por encima del punto de equilibrio
+\textbf{Caso 1: desplazamiento por encima del punto de equilibrio}\\
 
 A continuación se muestra el grafico temporal de las consignas aplicadas.
 
@@ -621,9 +625,9 @@ Como se aprecia en la imagen, se aplica un aumento del 5\% en el valor de $T_{ld
 \end{figure}
 
 Como se observa en las figuras anteriores, todas las curvas presentan una superposición casi perfecta a excepción de la corriente $i_{ds}$ dado que en el sistema LTI cuenta implícitamente con la ley mínima de control que evita que tome valores diferente de cero.\\
-En cuanto al comportamiento del sistema, se puede notar como el aumento de la carga $T_{ld}$ vence al par generado por el motor llevando al brazo a un nuevo punto de equilibrio $\theta_l$ que ronda los 75°, valor en el cual el par motor logra igualar nuevamente al par resistente como resultado de la disminución de la componente gravitacional del torque de carga $T_{l}$ a medida que $\theta$ se hace más pequeño. (ACLARAR QUE ACÁ EL MODELO LPV ANDA BIEN XQ ES CHICO EL DELTA)
+En cuanto al comportamiento del sistema, se puede notar como el aumento de la carga $T_{ld}$ vence al par generado por el motor llevando al brazo a un nuevo punto de equilibrio $\theta_l$ que ronda los 75°, valor en el cual el par motor logra igualar nuevamente al par resistente como resultado de la disminución de la componente gravitacional del torque de carga $T_{l}$ a medida que $\theta$ se hace más pequeño. Esta gran similitud entre ambos modelos se debe en gran medida a que el salto generado por las señales que ingresaron al sistema respecto al punto de equilibrio fue lo suficientemente pequeño como para que el LPV linealizado a dicho punto aún resulte representativo para el nuevo punto de trabajo. 
 
------ Insertar subtítulo - por debajo del punto de equilibrio
+\textbf{Caso 2: desplazamiento por debajo del punto de equilibrio}\\
 
 \begin{figure}[H]
 	\centering
@@ -662,70 +666,91 @@ Este movimiento genera puntos de trabajo demasiado alejados del punto de equilib
 
 El caso más evidente es el de omega que alcanza valores muy alejados de su nulidad en el punto de equilibrio arruinando el comportamiento del LPV. (si w0 hubiese sido diferente de cero tendríamos también una mayor participación de los comportamientos no lineales debido a los acoplamientos que presenta el sistema, lo que habría contribuido también a la divergencia entre ambos comportamientos LTI vs LPV).
 
-.Nuevamente la gráfica de $i_{ds}$ es la que mayor diferencia presenta ya que en el LTI se fuerza algebraicamente su nulidad. Si bien, en el punto de equilibrio $i_ds0=0$, el sistema LPV contempla el acoplamiento de esta corriente en el comportamiento de $\omega_m$ debido al término: $\frac{3 P_p (L_d - L_q) I_{qs0}}{2 J_{eq}} \cdot \Delta i_{ds}$ lo que contribuye a la divergencia en el comportamiento de ambos modelos debido a que el LTI no contempla dichos acoplamientos.
+Nuevamente la gráfica de $i_{ds}$ es la que mayor diferencia presenta ya que en el LTI se fuerza algebraicamente su nulidad. Si bien, en el punto de equilibrio $i_ds0=0$, el sistema LPV contempla el acoplamiento de esta corriente en el comportamiento de $\omega_m$ debido al término: $\frac{3 P_p (L_d - L_q) I_{qs0}}{2 J_{eq}} \cdot \Delta i_{ds}$ lo que contribuye a la divergencia en el comportamiento de ambos modelos debido a que el LTI no contempla dichos acoplamientos.
 
 Finalmente, se observa una divergencia bastante marcada durante ciertos periodos de tiempo en el comportamiento térmico de ambos sistemas, mayormente cuando más alejados estamos del punto de equilibrio. Además vemos temperaturas inferiores en el LPV debido al truncamiento de la serie de taylor que hace que la potencia disipada toma la forma: $P = P_equilibrio + A(6,3)*\delta i_{qs}$, donde, si $\delta i_{qs}$ se hace negativo y el producto con A(6,3) (pendiente) logra superar al $P_{equilibrio}$, puede llegar a darse la situación matemática donde tengamos una potencia disipada negativa, lo cual sería como enfriar al sistema.
 
+Dado que las curvas de velocidad y corriente de ambos modelos resultan idénticas y se superponen a la perfección. Se demuestra así que, bajo la estricta aplicación de la ley de control por campo orientado que garantiza $I_{ds}^r = 0$, el modelo lineal invariante (LTI) aproxima con total exactitud la dinámica del sistema global no lineal, justificando su uso para el diseño del controlador.
 
-% ACA INSERTAS LA CAPTURA DE SIMULINK DONDE LAS CURVAS DEL LTI Y LPV SE SUPERPONEN PERFECTAMENTE
-\begin{figure}[H]
-	\centering
-	% \includegraphics[width=0.8\textwidth]{TU_IMAGEN_COMPARATIVA_LTI_LPV.png} 
-	\caption{Respuesta temporal de velocidad y corriente: Comparación LTI vs LPV con $I_{ds}^r = 0$.}
-	\label{fig:lti_vs_lpv_ids0}
-\end{figure}
-
-Como se observa en la Figura \ref{fig:lti_vs_lpv_ids0}, las curvas de velocidad y corriente de ambos modelos resultan idénticas y se superponen a la perfección. Se demuestra así que, bajo la estricta aplicación de la ley de control por campo orientado que garantiza $I_{ds}^r = 0$, el modelo lineal invariante (LTI) aproxima con total exactitud la dinámica del sistema global no lineal, justificando su uso para el diseño del controlador.
-
-\subparagraph{2. Evaluación del modelo LPV para $I_{ds}^r \neq 0$ (Debilitamiento y Reforzamiento)}
+\textbf{2. Evaluación del modelo LPV para $I_{ds}^r \neq 0$ (Debilitamiento y Reforzamiento)}\\
 Para evaluar el comportamiento del motor fuera de la zona ideal de campo orientado, se utiliza exclusivamente el modelo LPV (ya que el modelo LTI es ciego a la variación de flujo en el eje $d$). Se modifica el punto de operación aplicando comandos de tensión $v_{ds}$ que induzcan corrientes de magnetización negativas y positivas.
 
-% ACA INSERTAS LA CAPTURA DE SIMULINK COMPARANDO LAS 3 CURVAS DE VELOCIDAD/TORQUE DEL LPV
+A continuación, se muestran las consignas y respectivas respuestas ante un refuerzo de campo en el modelo LPV.
+
 \begin{figure}[H]
 	\centering
-	% \includegraphics[width=0.8\textwidth]{TU_IMAGEN_DEBILITAMIENTO_REFORZAMIENTO.png} 
-	\caption{Respuesta de la velocidad $\omega_m(t)$ ante debilitamiento ($I_{ds}^r < 0$) y reforzamiento ($I_{ds}^r > 0$) de campo.}
-	\label{fig:field_weakening_forcing}
+	\includegraphics[width=1\linewidth]{Imagenes/5.1.2.D/LPV_refuerzo_consignas.png}
+	\caption{Consignas aplicadas: refuerzo de campo}
+	\label{fig:refuerzo_consignas.png}
+\end{figure}
+
+Como se aprecia en la imagen, se aplica una tensión $v_ds = 0.5V$ a los 50 segundos.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\linewidth]{Imagenes/5.1.2.D/LPV_refuerzo_corrientes.png}
+	\caption{Respuesta temporal de corriente: Refuerzo de campo}
+	\label{fig:LPV_refuerzo_corrientes.png}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\linewidth]{Imagenes/5.1.2.D/LPV_refuerzo_omega_theta.png}
+	\caption{Respuesta temporal de posición y velocidad angular del motor: Refuerzo de campo }
+	\label{fig:LPV_refuerzo_omega_theta.png}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\linewidth]{Imagenes/5.1.2.D/LPV_refuerzo_Ts.png}
+	\caption{Respuesta temporal de Temperatura: refuerzo de campo}
+	\label{fig:LPV_refuerzo_Ts.png}
+\end{figure}
+
+
+A continuación, se muestran las consignas y respectivas respuestas ante un refuerzo de campo en el modelo LPV.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\linewidth]{Imagenes/5.1.2.D/LPV_decaimiento_consignas.png}
+	\caption{Consignas aplicadas: decaimiento de campo}
+	\label{fig:decaimiento_consignas.png}
+\end{figure}
+
+Como se aprecia en la imagen, se aplica una tensión $v_ds = 0.5V$ a los 50 segundos.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\linewidth]{Imagenes/5.1.2.D/LPV_decaimiento_corrientes.png}
+	\caption{Respuesta temporal de corriente: decaimiento de campo}
+	\label{fig:LPV_decaimiento_corrientes.png}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\linewidth]{Imagenes/5.1.2.D/LPV_decaimiento_omega_theta.png}
+	\caption{Respuesta temporal de posición y velocidad angular del motor: decaimiento de campo }
+	\label{fig:LPV_decaimiento_omega_theta.png}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\linewidth]{Imagenes/5.1.2.D/LPV_decaimiento_Ts.png}
+	\caption{Respuesta temporal de Temperatura: decaimiento de campo}
+	\label{fig:LPV_decaimiento_Ts.png}
 \end{figure}
 
 Al inyectar una corriente $I_{ds}^r < 0$ (debilitamiento de campo), el flujo generado por el estator contrarresta el flujo de los imanes permanentes ($\lambda'_{mr}$). Esto disminuye la fuerza contraelectromotriz del motor, permitiendo alcanzar velocidades de régimen permanente sustancialmente mayores, a expensas de una pérdida en la capacidad máxima de producción de torque.
 Por el contrario, al inyectar $I_{ds}^r > 0$ (reforzamiento de campo), el flujo total se incrementa. Como resultado, la capacidad de torque del motor aumenta, pero su velocidad máxima se ve drásticamente limitada por el rápido incremento de la fuerza contraelectromotriz.
 
-\subparagraph{3. Migración de Propiedades (Análisis de autovalores del LPV)}
-La alteración del comportamiento observada en el régimen transitorio se fundamenta matemáticamente en la estructura del modelo Lineal de Parámetros Variantes (LPV). Al evaluar la matriz Jacobiana del sistema en distintos puntos de operación (variando $I_{ds0}$), se observa que los autovalores de la matriz de estado cambian de valor y posición en el plano complejo.
+\textbf{3. Migración de Propiedades (Análisis de autovalores del LPV)}\\
+Ver en One note
 
-% ACA INSERTAS LA TABLA CON LOS POLOS CALCULADOS EN MATLAB MEDIANTE eig(A_num)
-\begin{table}[H]
-	\centering
-	\begin{tabular}{|c|c|c|}
-		\hline
-		\textbf{Punto de Operación} & \textbf{Condición} & \textbf{Autovalores Dominantes (Polos)} \\ \hline
-		$I_{ds0} = -2$ A & Debilitamiento & % Pone acá los polos % \\ \hline
-		$I_{ds0} = 0$ A  Nominal  % Pone acá los polos % \\ \hline
-		$I_{ds0} = +2$ A Reforzamiento\label{key} % Pone acá los polos % \\ \hline
-	\end{tabular}
-	\caption{Migración de los polos del sistema LPV ante variaciones en la magnetización del eje d.}
-	\label{tab:polos_lpv}
-\end{table}
-
-% OPCIONAL: SI HACES EL GRAFICO CON LAS CRUCES EN MATLAB, LO PONES ACÁ. SI NO, BORRÁ ESTE BLOQUE
-\begin{figure}[H]
-	\centering
-	% \includegraphics[width=0.7\textwidth]{TU_MAPA_DE_POLOS.png} 
-	\caption{Desplazamiento (migración) de las raíces en el plano complejo S según el punto de operación.}
-	\label{fig:root_locus_lpv}
-\end{figure}
-
-A diferencia del modelo LTI, donde las raíces son invariantes, la Tabla \ref{tab:polos_lpv} demuestra matemáticamente que las propiedades dinámicas (constantes de tiempo y ganancias, definidas por la posición de los polos) migran al variar la corriente $I_{ds}^r$. Esto comprueba de forma analítica que el sistema modifica estructuralmente su comportamiento mecánico en respuesta a la alteración del flujo magnético, evidenciando el límite del modelo LTI y la robustez del análisis LPV para regímenes extendidos.
-
-\paragraph{e) Funciones de Transferencia para el modelo LTI equivalente aumentado:}
+\paragraph{e) Funciones de Transferencia para el modelo LTI equivalente aumentado:}~\\
 
 
 \subsubsection*{5.1.3. Análisis de Estabilidad a lazo abierto para el modelo LTI}
 \addcontentsline{toc}{subsubsection}{5.1.3. Análisis de Estabilidad a lazo abierto para el modelo LTI}
-
-\subsubsection*{5.1.4. Análisis de Observabilidad completa de estado}
-\addcontentsline{toc}{subsubsection}{5.1.4. Análisis de Observabilidad completa de estado}
 
 \subsubsection*{5.1.4. Análisis de Observabilidad completa de estado}
 \addcontentsline{toc}{subsubsection}{5.1.4. Análisis de Observabilidad completa de estado}
@@ -742,7 +767,7 @@ El análisis se estructura en cuatro pasos, que permiten no solo obtener la
 conclusión sino justificar con rigor la estrategia de diseño del observador.
 
 \vspace{0.3cm}
-\textbf{Paso 1 — Sistema completo de orden $n = 5$: verificación de observabilidad}\\
+\paragraph{Paso 1 — Sistema completo de orden $n = 5$: verificación de observabilidad}~\\
 El criterio de Kalman exige que el rango de la matriz de observabilidad iguale 
 el orden del sistema:
 \begin{equation}
@@ -784,7 +809,7 @@ valor de los parámetros del sistema, por lo que:
 \textbf{no es completamente observable} desde $\theta_m(t)$.
 
 \vspace{0.3cm}
-\textbf{Paso 2 — Descomposición de Kalman: identificación de subespacios}\\
+\paragraph{Paso 2 — Descomposición de Kalman: identificación de subespacios}~\\
 La nulidad de las columnas 4 y 5 de $\mathcal{O}$ permite descomponer el espacio 
 de estados en dos subespacios invariantes:
 \begin{itemize}
@@ -804,7 +829,7 @@ desacoplamiento térmico cortó la única retroalimentación que $T_s^\circ$ ten
 hacia la dinámica eléctrica.
 
 \vspace{0.3cm}
-\textbf{Paso 3 — Tratamiento de los estados inobservables}\\
+\paragraph{Paso 3 — Tratamiento de los estados inobservables}~\\
 Los estados del subespacio inobservable no requieren ser estimados mediante un 
 observador dinámico, por las siguientes razones:
 \begin{itemize}
@@ -822,7 +847,7 @@ En consecuencia, el análisis de observabilidad relevante para el diseño del
 observador queda reducido al subsistema observable de orden 3.
 
 \vspace{0.3cm}
-\textbf{Paso 4 — Observabilidad completa del subsistema observable ($n = 3$)}\\
+\paragraph{Paso 4 — Observabilidad completa del subsistema observable ($n = 3$)}~\\
 El subsistema observable queda definido por el bloque mecánico-eléctrico de 
 $A_{LTI-a}$:
 \begin{equation}
@@ -857,7 +882,7 @@ dado que todos los parámetros físicos del motor son estrictamente positivos pa
 cualquier punto de operación dentro del rango nominal.
 
 \vspace{0.3cm}
-\textbf{Conclusión general}\\
+\paragraph{Conclusión general}~\\
 El sistema LTI equivalente aumentado de orden 5 \textbf{no es completamente 
 	observable} desde $\theta_m(t)$. Sin embargo, el subespacio observable de orden 3 
 $\{\theta_m,\,\omega_m,\,i_{qs}^r\}$ \textbf{sí es completamente observable}, 
@@ -899,7 +924,7 @@ conclusión sino identificar los subespacios controlable e incontrolable, verifi
 la propiedad de estabilizabilidad y evaluar la necesidad de entradas adicionales.
 
 \vspace{0.3cm}
-\textbf{Paso 1 — Sistema completo de orden $n = 5$: verificación de controlabilidad}\\
+\paragraph{Paso 1 — Sistema completo de orden $n = 5$: verificación de controlabilidad}~\\
 El criterio de Kalman exige que el rango de la matriz de controlabilidad iguale
 el orden del sistema:
 \begin{equation}
@@ -943,7 +968,7 @@ los parámetros del sistema, por lo que:
 \textbf{no es completamente controlable} desde $v_{qs}^r(t)$.
 
 \vspace{0.3cm}
-\textbf{Paso 2 — Descomposición de Kalman: identificación de subespacios}\\
+\paragraph{Paso 2 — Descomposición de Kalman: identificación de subespacios}~\\
 La nulidad de las filas 4 y 5 de $\mathcal{C}$ permite descomponer el espacio
 de estados en dos subespacios invariantes:
 \begin{itemize}
@@ -963,7 +988,7 @@ control disponible; y el desacoplamiento térmico vuelve a $T_s^\circ$ inaccesib
 desde la única tensión de entrada $v_{qs}^r(t)$.
 
 \vspace{0.3cm}
-\textbf{Paso 3 — Controlabilidad completa del subsistema controlable ($n = 3$)}\\
+\paragraph{Paso 3 — Controlabilidad completa del subsistema controlable ($n = 3$)}~\\
 El subsistema controlable queda definido por el bloque mecánico-eléctrico de
 $A_{LTI\text{-}a}$:
 \begin{equation}
@@ -1002,7 +1027,7 @@ dado que todos los parámetros físicos del motor son estrictamente positivos pa
 cualquier punto de operación dentro del rango nominal.
 
 \vspace{0.3cm}
-\textbf{Paso 4 — Modos incontrolables y estabilizabilidad}\\
+\paragraph{Paso 4 — Modos incontrolables y estabilizabilidad}~\\
 Los estados del subespacio incontrolable poseen dinámicas autónomas
 asintóticamente estables:
 \begin{itemize}
@@ -1023,7 +1048,7 @@ lazo cerrado, aunque no pueda arbitrar libremente la dinámica de $i_{ds}^r$ ni 
 $T_s^\circ$.
 
 \vspace{0.3cm}
-\textbf{Conclusión general}\\
+\paragraph{Conclusión general}~\\
 El sistema LTI equivalente aumentado de orden 5 \textbf{no es completamente
 	controlable} desde $v_{qs}^r(t)$. Los estados incontrolables son $i_{ds}^r(t)$ y
 $T_s^\circ(t)$, exactamente el mismo subespacio que resultó inobservable en el
@@ -1036,7 +1061,7 @@ habilita el diseño de un controlador de realimentación de estado por asignaci�
 de polos sobre el subsistema de orden 3.
 
 \vspace{0.3cm}
-\textbf{¿Podría controlarse $i_{ds}^r(t)$ o $T_s^\circ(t)$ con entradas adicionales?}\\
+\paragraph{¿Podría controlarse $i_{ds}^r(t)$ o $T_s^\circ(t)$ con entradas adicionales?}~\\
 \begin{itemize}
 	\item \textbf{$i_{ds}^r(t)$ — sí, mediante $v_{ds}^r(t)$:} al reincorporar la
 	tensión de eje directo como segunda entrada de control (liberándola de la ley
@@ -1069,7 +1094,8 @@ de polos sobre el subsistema de orden 3.
 	del Principio de Separación en el diseño conjunto de controlador y observador.}
 
 \subsubsection*{5.1.6. Simulación dinámica en Lazo Abierto (Matlab/Simulink)}
-
+\addcontentsline{toc}{subsubsection}{5.1.6. Simulación dinámica en Lazo Abierto (Matlab/Simulink)}
+\paragraph{A) Respuestas de estado interno y curvas}~\\
 Se procede a comparar en el tiempo al modelo LTI equivalente aumentado contra el modelo No Lineal desacoplado por retroalimentación de estados con Ley mínima de control y ley complementaria de control. 
 
 Para esta comparación se utiliza un pulso como consigna de tensión en el eje q tal que $V_{qs}^r = 19.596 V$ desde $t = 0.1s$ hasta $t=0.7$. Adicionalmente se aplica a los $t=0.3s$  un torque de carga inicialmente positivo de $T_l = 6.28 N\cdot m$ que luego invierte su magnitud (es decir $T_l=-6.28N\cdot m$) a los $t=0.5s$ para finalmente volver a cero a los $t=0.9s$. Dadas estas consignas de entradas, se realizó la simulación durante un tiempo de un segundo. Se muestran las señales de entrada a continuación.
@@ -1091,7 +1117,7 @@ Además se considera que la temperatura abiente es de 20°C. Cabe mencionar que 
 
 Inicialmente se considera que la corriente en el eje directo en el primer instante es nula, es decir, $i_{ds}^r (0) = 0$.\\
 
-\textbf{Corriente $i_{qs}$}\\\\
+\paragraph{Corriente $i_{qs}$}~\\
 A continuación se muestra la comparación entre las corrientes $i_{qs}^r$ en ambos modelos frente a las entradas establecidas. 
 
 \begin{figure}[H]
@@ -1106,7 +1132,7 @@ Como se verá luego en el apartado $c$ de este inciso, la corriente $i_{qs}$ de 
 
 Además se observan picos en $t = 0.1s$ y $t = 0.7s$ correspondientes a los cambios consigna de tensión, los cuales producen la aceleración y desaceleración respectivamente del motor.\\
 
-\textbf{Corriente $i_{ds}$}\\\\
+\paragraph{Corriente $i_{ds}$}~\\
 
 La corriente correspondiente al eje directo es \textbf{nula} en el modelo LTI equivalente aumentado ya que sobre esta hipótesis se basó el diseño del sistema. En cambio en el modelo NL se considera la dinámica residual de la corriente $i_{ds}$, pero como \textbf{su valor inicial es nulo}, se mantiene en ese valor durante toda la simulación. La diferencia que se observa es puramente debida a el método de cálculo utilizado en MATLAB, notar que la escala de la gráfica es $\times10^{-13}$.
 
@@ -1117,7 +1143,7 @@ La corriente correspondiente al eje directo es \textbf{nula} en el modelo LTI eq
 	\label{fig:i_ds_LTI_vs_NL}
 \end{figure}
 
-\textbf{Corrientes $i_{abc}(t)$ }\\\\
+\paragraph{Corrientes $i_{abc}(t)$}~\\
 
 A continuación se muestran las corrientes $i_{abc} (t)$ obtenidas durante la simulación para el sistema NL. Se puede observar que los "picos" transitorios se encuentran durante los cambios de la consigna de tensión $V_{qs}$.
 
@@ -1163,7 +1189,7 @@ A continuación se muestran las corrientes $i_{abc} (t)$ obtenidas durante la si
 \textbf{Coincidencia LTI vs NL:} El excelente acuerdo entre ambos modelos a lo largo de toda la simulación confirma que, bajo la hipótesis $i_{ds}^r(0) = 0$, la linealización por retroalimentación NL es exacta (no aproximada), y el modelo LTI equivalente aumentado captura fielmente la dinámica del sistema no lineal completo. Esto es precisamente lo que se esperaba teóricamente de la sección 5.1.2.c de tu informe.
 \textbf{Fin de Explicación para nosotros}\\ 
 
-\textbf{Tensiones}\\\\
+\paragraph{Tensiones}~\\
 
 A continuación se muestra la tensión de desacople $V_{ds}$ aplicada por el controlador parcial en el modelo No lineal para emplear la ley de control mínima anteriormente diseñada. No se muestra la del LTI debido a que se perdió acceso a dicha entrada como ya se demostró en el apartado de controlabilidad.
 
@@ -1197,7 +1223,7 @@ A continuación se presentan las tensiones $v_{as}$, $v_{bs}$ y $v_{cs}$ extraí
 Se puede observar una discrepancia importante entre los 2 modelos, esto nace directamente de la diferencia en las tensiones aplicadas en las leyes de control. 
 En el modelo LTI no tenemos variaciones de vds debido a que dicha entrada se anula al tener la ley de control mínima, en cambio, en el caso del modelo NL si existe una entrada de vds diferente de cero que proviene de la ley de control mínima. Adicionalmente la ley de control complementaria mínima no se aplica en el modelo LTI por lo que tampoco estarán presentes las variaciones en la tensión vqs debido a dicha ley, (igualmente no es visible en ninguno de los modelos dado que las condiciones iniciales son de ids = 0 y w=0)
 
-\textbf{Comportamiento mecánico} $\theta_m$, $\omega_m$ y $T_m$
+\paragraph{Comportamiento mecánico $\theta_m$, $\omega_m$ y $T_m$}~\\
 
 \begin{figure}[H]
 	\centering
@@ -1216,9 +1242,9 @@ En el modelo LTI no tenemos variaciones de vds debido a que dicha entrada se anu
 Como se observa, las respuestas de ambos modelos son casi idénticas a pesar de las diferencias que se evidenciaron anteriormente en las tensiones. Esto demuestra que la elevada inercia del sistema mecánico determina una dinámica mucho más lenta que la del sistema eléctrico y funciona como un filtro pasabajos. Todas aquellas rápidas variaciones eléctricas no logran sostenerse el tiempo suficiente como para vencer la inercia del sistema mecánico y reflejar efectivamente sus efectos sobre el mismo.
 
 Esto valida dos aspectos. Por un lado, la eficacia del control vectorial por campo orientado, donde, al aplicar las leyes que fuerzan $i_{ds}^r = 0$, tenemos un torque que se rige casi por completo por $i_{qs}^r$. Por otro lado, confirma que el modelo LTI equivalente aumentado representa una excelente alternativa para realizar las simulaciones del sistema, dado que nuestro enfoque de control no es sobre las corrientes, sino sobre la mecánica del sistema.\\
-		
-		
-\textbf{Temperatura $T_s(t)$}\\
+
+
+\paragraph{Temperatura $T_s(t)$}~\\
 
 La temperatura del estator $T_s$ presenta una respuesta prácticamente idéntica en ambos modelos (difercencia menor a 0.01°C). Esto se debe a que el término de pérdidas por efecto Joule ( $P_c(t) = i_{qs}^2(t) + i_{ds}^2(t)$) fue incorporado en el modelo LTI como una entrada de perturbación, sin linealizarlo. Es decir, ambos modelos comparten la misma señal de excitación térmica $P_c(t)$. La coincidencia de la temperatura $T_s$ entre los dos modelos es consecuencia directa de la igualdad de cada una de las corrientes $i_{qs}$ e $i_{ds}$ en ambos modelos.
 
@@ -1282,7 +1308,7 @@ $v_{qs}^r$ permanezca constante.
 \vspace{0.3cm}
 \textbf{Análisis etapa por etapa.}
 Correlacionando la curva paramétrica con las respuestas temporales de
-$\omega_m(t)$ (fig. \ref{fig:wm_tiempo}) y $T_m(t)$ (fig. \ref{fig:Tm_tiempo}):
+$\omega_m(t)$ (fig. \ref{fig:w_m_vs_t}) y $T_m(t)$ (fig. \ref{fig:Tm_vs_t}):
 
 \begin{enumerate}
 	\item \textbf{Reposo ($t<0{,}1$ s):} $T_m=0$, $\omega_m=0$. La trayectoria
@@ -1366,7 +1392,7 @@ $\omega_m(t)$ (fig. \ref{fig:wm_tiempo}) y $T_m(t)$ (fig. \ref{fig:Tm_tiempo}):
 	\caption{Respuesta temporal del par electromagnético $T_m(t)$.}
 	\label{fig:Tm_vs_t}
 \end{figure}
-\textbf{Evolución del ángulo de torque del rotor $\delta(t)$} \\
+\paragraph{Evolución del ángulo de torque del rotor $\delta(t)$}~\\
 
 El ángulo de torque del rotor $\delta(t)$ cuantifica el desfasaje angular
 eléctrico instantáneo entre el campo magnético rodante sintetizado por el estator
@@ -1381,7 +1407,7 @@ donde $\theta_r(t) = P_p\,\theta_m(t)$ es la posición eléctrica del rotor (dis
 directamente del modelo) y $\theta_{ev}(t)$ es la posición angular del vector de
 tensión de estator en el marco de referencia estacionario $\alpha\beta$  (considerando la transformarción de Clarke).\\
 
-\textbf{I) Deducción del ángulo $\delta(t)$ a partir de las variables del modelo} \\
+\subparagraph{I) Deducción del ángulo $\delta(t)$ a partir de las variables del modelo}~\\
 El modelo de simulación provee las tensiones en coordenadas del rotor $v_{qs}^r(t)$ y
 $v_{ds}^r(t)$, pero no $\theta_{ev}(t)$ de forma directa. Considerando la transformada inversa de Park y recordando que $v_{0s} = 0$ se tiene:
 \begin{equation}
@@ -1410,21 +1436,21 @@ Que mediante la utilización trigonometrica se obtiene:
 	V_m(\cos \delta \cos \theta_r - \sin \delta \sin \theta_r) = v_{qs}^r \cos \theta_r + v_{ds}^r \sin \theta_r
 \end{equation}
 \begin{equation}
-		(V_m \cos \delta) \cos \theta_r - (V_m \sin \delta) \sin \theta_r = v_{qs}^r \cos \theta_r + v_{ds}^r \sin \theta_r
+	(V_m \cos \delta) \cos \theta_r - (V_m \sin \delta) \sin \theta_r = v_{qs}^r \cos \theta_r + v_{ds}^r \sin \theta_r
 \end{equation}
 Igualando los términos con $\cos\theta_r $ y $\sin \theta_r$ respectivamente se expresa:
 \begin{equation}
 	v_{qs}^r = V_m \cos \delta
 \end{equation}
 \begin{equation}
-		v_{ds}^r = -V_m \sin \delta \implies -v_{ds}^r = V_m \sin \delta
+	v_{ds}^r = -V_m \sin \delta \implies -v_{ds}^r = V_m \sin \delta
 \end{equation}
 Para obtener $\delta$ se plantea el siguiente cociente:
 \begin{equation}
 	\frac{V_m \sin \delta}{V_m \cos \delta} = \frac{-v_{ds}^r}{v_{qs}^r}
 \end{equation}
 \begin{equation}
-		\tan \delta = \frac{-v_{ds}^r}{v_{qs}^r}
+	\tan \delta = \frac{-v_{ds}^r}{v_{qs}^r}
 \end{equation}
 Finalmente se tiene:
 \begin{equation}
@@ -1433,7 +1459,7 @@ Finalmente se tiene:
 \end{equation}
 Se utiliza $atan2()$ para mantener la información correcta del cuadrante. 
 
-\textbf{II) Interpretación física del signo de $\delta(t)$} \\
+\subparagraph{II) Interpretación física del signo de $\delta(t)$}~\\
 Recordando la Ley de Control mínima \eqref{eq:Ley_control_minima}, la tensión de eje
 directo queda forzada a $v_{ds}^r(t) = -P_p L_q\,\omega_m(t)\,i_{qs}^r(t)$, por lo que
 el signo de $\delta$ queda determinado por el producto $\omega_m \cdot i_{qs}^r$:
@@ -1457,7 +1483,7 @@ del cálculo implementado.
 	\label{fig:delta_angulo_torque}
 \end{figure}
 
-\textbf{III) Análisis del transitorio de arranque ($t \approx 0.10$ a $0.14$\,s)} \\
+\subparagraph{III) Análisis del transitorio de arranque ($t \approx 0.10$ a $0.14$\,s)}~\\
 El escalón de tensión $v_{qs}^{r*}$ en $t_{step1}=0.1$\,s genera una respuesta
 subamortiguada característica, reflejada en $\delta(t)$ como una oscilación de torque (positivo, negativo, positivo) antes de alcanzar el régimen permanente:
 
@@ -1493,7 +1519,7 @@ subamortiguada de la velocidad: aceleración, sobrepaso y asentamiento. Resulta
 proporcional en signo a la corriente $i_{qs}^r(t)$, dado que ambos quedan vinculados
 a través de la tensión forzada $v_{ds}^r(t)$.
 
-\textbf{IV) Análisis en régimen cuasi-estacionario} \\
+\subparagraph{IV) Análisis en régimen cuasi-estacionario}~\\
 La Tabla \ref{tab:delta_regimen} resume el valor estacionario de $\delta$ en cada
 intervalo de excitación, junto con el cuadrante y régimen de operación asociados.
 
@@ -1522,7 +1548,7 @@ ingresando en frenado regenerativo. La magnitud reducida de los ángulos en rég
 su capacidad nominal de torque en este ensayo a lazo abierto.
 
 
-\textbf{V) Indeterminación de $\delta(t)$ para $t > 0.70$\,s} \\
+\subparagraph{V) Indeterminación de $\delta(t)$ para $t > 0.70$\,s}~\\
 Al anularse la consigna de tensión en $t_{step4}=0.7$\,s ($v_{qs}^r = 0$), la expresión
 \eqref{eq:delta_calculo} degenera:
 \begin{equation}
@@ -1551,7 +1577,7 @@ físico definido.
 %    \ref{fig:i_qs_LTI_vs_NL}
 % =====================================================================
 
-\paragraph{Cuantificacion de los transitorios e influencia relativa de las acciones externas}~\\
+\paragraph{B) Cuantificación de los transitorios e influencia relativa de las acciones externas}~\\
 
 A partir de las respuestas temporales se cuantifican, para cada transitorio, los
 indicadores de desempeno solicitados. Sea $y_0$ el valor inicial (ultimo punto antes
@@ -1725,11 +1751,8 @@ ademas, la simulacion. Esto confirma la \textbf{nota de la consigna}: correlacio
 respuesta en velocidad con el escalon de tension, y la respuesta en corriente/par motor
 con el escalon de torque de carga.
 
-\subsubsection*{5.1.6.C Análisis para diferentes $i_{ds}(0)\neq0$}
+\paragraph{C) Análisis para diferentes $i_{ds}(0)\neq0$}~\\
 
-
-
-\textbf{Comportamiento de $i_{ds}^r(t)$ en ambos modelos.}\\
 En la figura \ref{fig:i_ds_05} se presentan las respuestas de
 $i_{ds}^r(t)$ para los dos casos de condición inicial evaluados:
 $i_{ds}^r(0)=+0{,}5\,\text{A}$, $i_{ds}^r(0)=-0{,}5\,\text{A}$ 
@@ -1755,7 +1778,7 @@ $\tau_d = L_d/R_{sREF} \approx 6{,}5\,\text{ms}$,
 de modo que la corriente $i_{ds}^r$ se extingue prácticamente por completo
 en los primeros $25$--$30\,\text{ms}$ de simulación.
 
-\textbf{Ausencia de efecto sobre el resto del sistema.}\\
+\subparagraph{Ausencia de efecto sobre el resto del sistema}~\\
 Teóricamente, en el modelo NL y en ausencia de la ley de control complementaria,
 una condición inicial $i_{ds}^r(0)\neq 0$ debería introducir un disturbio
 transitorio en $i_{qs}^r(t)$, y por propagación en $\omega_m(t)$,
@@ -1774,7 +1797,7 @@ NL es proporcional al producto $\omega_m(t)\cdot i_{ds}^r(t)$; al ser
 $\omega_m\equiv 0$ durante toda la ventana en que $i_{ds}^r$ es apreciable,
 dicho producto es idénticamente nulo y el acoplamiento no se activa.
 
-\textbf{Naturaleza del desacoplamiento en cada modelo.}\\
+\subparagraph{Naturaleza del desacoplamiento en cada modelo}~\\
 Esta coincidencia entre ambos modelos no debe interpretarse como que son
 equivalentes desde el punto de vista estructural: el mecanismo por el cual
 $i_{ds}^r$ no afecta al resto del sistema es cualitativamente distinto en cada
@@ -1795,7 +1818,7 @@ un transitorio apreciable en $i_{qs}^r$ (y por extensión en las variables
 mecánicas), mientras que el modelo LTI permanecería inalterado: esa sería la
 situación en que ambos modelos divergirían entre sí.
 
-\textbf{Imposibilidad de observar el efecto de la ley de control complementaria.}\\
+\subparagraph{Imposibilidad de observar el efecto de la ley de control complementaria}~\\
 Una de las motivaciones del inciso es comparar el comportamiento con y sin ley
 de control complementaria en el eje $q$.
 Dicha ley fue diseñada precisamente para cancelar el término
@@ -1825,3 +1848,161 @@ $\omega_m(0)\neq 0$. Esto se realiza a continuación para observar el efecto de 
 \end{figure}
 
 Se puede observar que durante los primeros instantes no coinciden las respuestas de estas variables de estado debido a la dinámica residual presente cuando no se contempla la ley complementaria mínima.
+
+\paragraph{D) Consigna de tensión en eje d (\emph{field forcing/weakening} a lazo abierto)}~\\
+
+Para evaluar deliberadamente el efecto de una corriente de magnetización no nula
+se agrega una consigna de tensión sobre el eje directo $v_{ds,\text{ext}}^{r*}(t)$,
+materializada como un escalón de amplitud $\pm V_{qs\,nom\,cc}/10 = \pm 1{,}9596$~V
+aplicado en $t=0{,}5$~s. Esta consigna \textbf{no reemplaza} a la ley de control
+mínima \eqref{eq:Ley_control_minima}, sino que se le \textbf{suma}, de modo que la
+tensión total efectivamente impuesta sobre el eje d resulta:
+\begin{equation}
+	v_{ds}^r(t) = \underbrace{-P_p L_q\,\omega_m(t)\,i_{qs}^r(t)}_{\text{ley de control mínima}}
+	\;+\; v_{ds,\text{ext}}^{r*}(t)
+	\label{eq:vds_suma}
+\end{equation}
+
+\textbf{Reincorporación de la entrada al modelo LTI.}
+Si bien al dejar implícita la ley de control mínima se había perdido el acceso a la
+entrada $v_{ds}^r$, dicha ley sólo cancela el término cruzado dependiente del estado,
+no un comando externo aditivo. Sustituyendo \eqref{eq:vds_suma} en la ecuación
+original del eje d \eqref{eq:Eje_q_control_minimo}, el acoplamiento no lineal
+$\frac{P_pL_q}{L_d}\omega_m i_{qs}^r$ se anula exactamente y queda un subsistema de
+primer orden estrictamente lineal, ahora excitado por la nueva consigna:
+\begin{equation}
+	\frac{di_{ds}^r(t)}{dt} = -\frac{R_{sREF}}{L_d}\,i_{ds}^r(t)
+	+ \frac{1}{L_d}\,v_{ds,\text{ext}}^{r*}(t)
+	\label{eq:dids_forzado}
+\end{equation}
+
+De esta forma se recupera la entrada sobre el modelo LTI aumentado de
+\eqref{eq:sistema_mecanico_electrico} agregando una columna a la matriz de entradas
+que actúa sobre la fila de $i_{ds}^r$:
+\begin{equation}
+	B_{c_{LTI\text{-}a}} = \begin{bmatrix}
+		0 & 0 \\ 0 & 0 \\ 1/L_q & 0 \\ 0 & 1/L_d \\ 0 & 0
+	\end{bmatrix},
+	\qquad
+	u_c(t) = \begin{bmatrix} v_{qs}^r(t) \\ v_{ds,\text{ext}}^{r*}(t) \end{bmatrix}
+	\label{eq:B_vds_forcing}
+\end{equation}
+
+La dinámica \eqref{eq:dids_forzado} lleva a $i_{ds}^r$ a un nuevo régimen lineal
+$I_{ds\infty}^r = v_{ds,\text{ext}}^{r*}/R_{sREF} = \pm1{,}9596/1{,}02 \approx \pm1{,}92$~A,
+con una constante de tiempo $\tau_d = L_d/R_{sREF} \approx 6{,}5$~ms (transitorio
+prácticamente instantáneo respecto de la escala mecánica).
+
+\vspace{0.3cm}
+\textbf{Efecto sobre cada modelo.}
+La diferencia entre ambos modelos no está en la dinámica de $i_{ds}^r$ (idéntica en
+los dos por \eqref{eq:dids_forzado}), sino en \emph{cómo} ese $i_{ds}^r\neq0$
+repercute sobre el resto del sistema:
+
+\begin{itemize}
+	\item \textbf{Modelo LTI aumentado:} la fila de $i_{ds}^r$ está desacoplada
+	(estructura bloque-diagonal) y no realimenta a $\theta_m$, $\omega_m$ ni
+	$i_{qs}^r$. Por lo tanto $v_{ds,\text{ext}}^{r*}$ \textbf{no altera} la respuesta
+	mecánica: las curvas de $\omega_m$ y $T_m$ para $V_{ds}^*>0$, $V_{ds}^*=0$ y
+	$V_{ds}^*<0$ resultan exactamente superpuestas. El único efecto del comando es
+	térmico, vía el término de pérdidas $P_c = i_{qs}^{r\,2}+i_{ds}^{r\,2}$: como
+	sólo interviene $i_{ds}^{r\,2}$, ambos signos producen idéntico calentamiento
+	adicional. El LTI es, en consecuencia, \emph{ciego} al flujo del eje d.
+	
+	\item \textbf{Modelo NL/LPV:} el $i_{ds}^r\neq0$ reactiva los dos acoplamientos
+	que el LTI desprecia. Por un lado, el \textbf{par de reluctancia} en
+	\eqref{eq:nl_dot_omega}, $T_m = \tfrac{3}{2}P_p\,i_{qs}^r[\lambda'_{mr} +
+	(L_d-L_q)i_{ds}^r]$: con $L_d-L_q = +0{,}8$~mH, la corriente impuesta modifica el
+	flujo efectivo en $(L_d-L_q)I_{ds\infty}^r \approx \pm1{,}5\times10^{-3}$~Wb, es
+	decir $\approx\pm9{,}6\%$ de $\lambda'_{mr}$. Por otro, la \textbf{fcem cruzada}
+	$-\tfrac{P_pL_d}{L_q}\omega_m i_{ds}^r$ en el eje q. Por eso, sólo en este modelo,
+	$\omega_m$ y $T_m$ acusan el comando.
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{Lectura de los resultados de simulación (modelo NL).}
+A escala completa (figuras de respuesta global) las curvas de $\omega_m$ y $T_m$ de
+los tres casos se superponen, lo que confirma el carácter de segundo orden del efecto
+mecánico. El detalle se aprecia en las vistas ampliadas:
+
+\begin{itemize}
+	\item \textbf{Velocidad (\ref{fig:NL_omega_vds.png}):} el debilitamiento
+	($V_{ds}^*<0\Rightarrow I_{ds}^r<0$) reduce el flujo efectivo y la fcem,
+	permitiendo una velocidad de régimen levemente \emph{mayor}
+	($\sim$422,5 rad/s frente a 421 rad/s del caso nominal). El reforzamiento
+	($V_{ds}^*>0\Rightarrow I_{ds}^r>0$) hace lo contrario, asentándose algo por
+	\emph{debajo} ($\sim$420 rad/s). La excursión es del orden de $\pm1{,}5$~rad/s
+	($\sim0{,}4\%$).
+	
+	\item \textbf{Par motor (\ref{fig:NL_T_m_vds.png}):} en el frenado regenerativo de
+	$t=0{,}7$~s el reforzamiento ($V_{ds}^*>0$) entrega el mayor par de frenado en
+	magnitud ($\approx-0{,}85$~N$\cdot$m) por el aumento del flujo efectivo, mientras
+	que el debilitamiento lo reduce ($\approx-0{,}74$~N$\cdot$m); el caso nominal
+	queda en medio ($\approx-0{,}80$~N$\cdot$m). Es la verificación directa de la
+	variación de la capacidad de par con $i_{ds}^r$.
+	
+	\item \textbf{Temperatura (\ref{fig:NL_T_s_vds.png}):} es el efecto dominante y el
+	único visible a escala completa. A partir de $t=0{,}5$~s, la corriente
+	$I_{ds\infty}^r\approx\pm1{,}92$~A agrega una pérdida por efecto Joule
+	$\tfrac{3}{2}R_{sREF}\,i_{ds}^{r\,2}\approx5{,}6$~W (muy superior a los
+	$\sim0{,}4$~W asociados a $i_{qs}^r$), elevando $T_s^\circ$ por encima del caso
+	$V_{ds}^*=0$. La leve asimetría entre $V_{ds}^*<0$ y $V_{ds}^*>0$ (el
+	debilitamiento calienta un poco más) se debe a que, al diferir los puntos de
+	operación, la corriente $i_{qs}^r$ requerida no es idéntica en ambos casos: un
+	matiz que sólo el modelo NL reproduce, ya que en el LTI ambos signos darían
+	exactamente la misma $T_s^\circ$.
+\end{itemize}
+
+\textbf{Conclusión del inciso.} La consigna de eje d confirma que el modelo LTI
+aumentado es una aproximación válida únicamente en la franja $i_{ds}^r\equiv0$:
+reproduce correctamente el sobrecalentamiento (efecto cuadrático en las pérdidas),
+pero es incapaz de capturar la modulación de flujo —y por ende de velocidad y par—
+que sí evidencia el modelo NL/LPV. El \emph{field forcing/weakening} es, en
+definitiva, un grado de libertad que vive enteramente en la dinámica no lineal del
+eje d.
+
+% ---------------------------------------------------------------------
+%  FIGURAS (ajustar rutas/ancho segun corresponda)
+% ---------------------------------------------------------------------
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.95\linewidth]{Imagenes/5.1.6/D/LTI_omega.png}
+	\caption{Sistema LTI: $\omega_m$}
+	\label{fig:LTI_omega_vds.png}
+\end{figure}
+
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.95\linewidth]{Imagenes/5.1.6/D/LTI_T_m.png}
+	\caption{Sistema LTI: Par electromagnético}
+	\label{fig:LTI_T_m_vds.png}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.95\linewidth]{Imagenes/5.1.6/D/LTI_T_s.png}
+	\caption{Sistema LTI: Temperatura del estator}
+	\label{fig:LTI_T_s_vds.png}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.95\linewidth]{Imagenes/5.1.6/D/NL_omega.png}
+	\caption{Sistema NL: $\omega_m$}
+	\label{fig:NL_omega_vds.png}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.95\linewidth]{Imagenes/5.1.6/D/NL_T_m.png}
+	\caption{Sistema NL: Par electromagnético}
+	\label{fig:NL_T_m_vds.png}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.95\linewidth]{Imagenes/5.1.6/D/NL_T_s.png}
+	\caption{Sistema NL: Temperatura del estator}
+	\label{fig:NL_T_s_vds.png}
+\end{figure}
