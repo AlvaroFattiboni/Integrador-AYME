@@ -1,7 +1,234 @@
 \subsection{Diseño, Análisis y Simulación con CONTROLADOR de Movimiento en Cascada con Modulador de Torque equivalente}
 
 \subsubsection*{5.2.1. Modulador de Torque equivalente (Controlador interno de corriente)}
-\addcontentsline{toc}{subsubsection}{5.2.1. Modulador de Torque equivalente (Controlador interno de corriente)}
+\subsubsection*{5.2.1. Modulador de Torque equivalente (Controlador interno vectorial de corriente/torque)}
+\addcontentsline{toc}{subsubsection}{5.2.1. Modulador de Torque equivalente}
+
+\paragraph{a) Compensación de todas las retroalimentaciones físicas naturales de estado}~\\
+
+\subparagraph{Planteo: del desacoplamiento parcial al desacoplamiento completo}~\\
+
+En el ítem 5.1.2.c.VI se diseñaron las leyes de control mínima
+\eqref{eq:Ley_control_minima} y complementaria \eqref{eq:ley_control_q}, cuyo
+único objetivo era cancelar los \emph{acoplamientos cruzados} entre los ejes $d$
+y $q$. Como resultado, la dinámica eléctrica propia de cada corriente quedó
+intacta: el eje $q$ conservó su polo natural $-R_{sREF}/L_q$ y siguió
+``viendo'' la fuerza contraelectromotriz del imán
+$\tfrac{P_p\lambda'_{mr}}{L_q}\omega_m(t)$ como una perturbación interna.
+
+El Modulador de Torque del ítem 5.2.1 persigue un objetivo más ambicioso:
+compensar \textbf{la totalidad} de las retroalimentaciones naturales de estado
+hacia la entrada. Partiendo de las ecuaciones de estado no lineales del
+subsistema electromagnético \eqref{eq:nl_dot_iq} y \eqref{eq:nl_dot_id}, se
+identifican tres clases de términos que el controlador debe cancelar:
+la caída resistiva $R_s(T_s^\circ)\,i_{qd}^r$, la fcem del imán
+$P_p\lambda'_{mr}\omega_m$ (sólo en el eje $q$) y los acoplamientos cruzados
+$P_p L_{d,q}\,\omega_m\,i_{dq}^r$.
+
+\subparagraph{Ley de desacoplamiento completo}~\\
+
+Para imponer una dinámica de corriente arbitraria mediante señales auxiliares
+$v_{qs,aux}^r(t)$ y $v_{ds,aux}^r(t)$, el controlador genera las tensiones de
+comando hacia el inversor según:
+\begin{align}
+	v_{qs}^r(t) &= R_{s,ctrl}\,i_{qs}^r(t)
+	+ P_p\lambda'_{mr}\,\omega_m(t)
+	+ P_p L_d\,\omega_m(t)\,i_{ds}^r(t)
+	+ L_q\,v_{qs,aux}^r(t)
+	\label{eq:desacople_completo_q} \\[4pt]
+	v_{ds}^r(t) &= R_{s,ctrl}\,i_{ds}^r(t)
+	- P_p L_q\,\omega_m(t)\,i_{qs}^r(t)
+	+ L_d\,v_{ds,aux}^r(t)
+	\label{eq:desacople_completo_d}
+\end{align}
+donde $R_{s,ctrl}$ es el valor de resistencia que el controlador
+\emph{estima} y utiliza para la compensación, y constituye el objeto de estudio
+de este inciso. Sustituyendo \eqref{eq:desacople_completo_q} y
+\eqref{eq:desacople_completo_d} en las ecuaciones de planta \eqref{eq:nl_dot_iq}
+y \eqref{eq:nl_dot_id}, los términos de fcem y acoplamiento cruzado se cancelan
+exactamente y resulta:
+\begin{equation}
+	\frac{di_{qd}^r(t)}{dt} = v_{qd,aux}^r(t)
+	- \frac{\Delta R_s(t)}{L_{q,d}}\,i_{qd}^r(t),
+	\qquad
+	\Delta R_s(t) \equiv R_s(T_s^\circ(t)) - R_{s,ctrl}
+	\label{eq:residuo_Rs}
+\end{equation}
+
+La ecuación \eqref{eq:residuo_Rs} es la clave de todo el análisis. Si la
+compensación resistiva es \textbf{exacta} ($\Delta R_s \equiv 0$), cada eje de
+corriente se reduce a un \textbf{integrador puro} $\dot{i}_{qd}^r =
+v_{qd,aux}^r$: una dinámica sin polo y sin régimen permanente propio. Esta es la
+diferencia esencial respecto del ítem 5.1.2.c.VI, donde cada corriente era un
+sistema de primer orden con retardo. Cualquier desajuste resistivo
+($\Delta R_s \neq 0$) reintroduce un término de fuga que degrada el
+integrador ideal.
+
+\subparagraph{Estrategia de estimación de $R_s$: dos modelos de controlador}~\\
+
+Dado que la planta física \emph{siempre} presenta la dependencia térmica
+$R_s(T_s^\circ(t)) = R_{sREF}\left[1 + \alpha_{Cu}(T_s^\circ(t) - T_{sREF}^\circ)\right]$
+descrita en \eqref{eq:nl_dot_temp}, se evalúan dos implementaciones del bloque de
+compensación:
+
+\begin{itemize}
+	\item \textbf{Controlador con $R_s$ fijo (nominal):} utiliza el valor
+	constante $R_{s,ctrl} = R_{sREF} = 1{,}02\,\Omega$. A medida que el motor se
+	calienta, $\Delta R_s(t) = R_s(T_s^\circ) - R_{sREF} > 0$ crece, y la
+	compensación se vuelve progresivamente deficiente.
+	\item \textbf{Controlador con $R_s$ variable (estimado):} emplea
+	$R_{s,ctrl} = R_s(T_s^\circ(t))$, reconstruido en tiempo real a partir de la
+	temperatura estimada del subsistema térmico. Se logra $\Delta R_s \equiv 0$ y,
+	con ello, la linealización por retroalimentación NL completa exacta.
+\end{itemize}
+
+El diagrama de bloques completo del Modulador de Torque sobre el modelo NL,
+separando planta de controlador e indicando las variables medidas
+($i_{qs}^r,\,i_{ds}^r,\,\omega_m,\,T_s^\circ$) para retroalimentación, se muestra
+en la Figura~\ref{fig:DB_modulador_torque}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.1/A/DB_modulador_torque.png}
+	\caption{Diagrama de bloques del Modulador de Torque equivalente con
+		desacoplamiento completo sobre el modelo NL.}
+	\label{fig:DB_modulador_torque}
+\end{figure}
+
+\subparagraph{Escenario de simulación}~\\
+
+Se simula a lazo abierto (sin regulador de corriente, que corresponde al
+ítem~5.2.1.b) inyectando el comando de tensión directamente como señal auxiliar,
+con condiciones iniciales nulas excepto $T_s^\circ(0)=T_{amb}^\circ=20\,^\circ$C.
+Las entradas son las mismas del ítem~5.1.6: pulso de consigna
+$v_{qs}^{r*}: 0 \rightarrow +19{,}596$~V en $t=0{,}1$~s $\rightarrow 0$ en
+$t=0{,}7$~s, doble pulso de torque de carga $T_l: 0 \rightarrow +6{,}28$~N$\cdot$m
+en $t=0{,}3$~s $\rightarrow -6{,}28$~N$\cdot$m en $t=0{,}5$~s $\rightarrow 0$ en
+$t=0{,}9$~s, y $v_{ds}^{r*}=0$.
+
+\subparagraph{Análisis de resultados}~\\
+
+\textbf{Corriente de cuadratura $i_{qs}^r(t)$ (Fig.~\ref{fig:5_2_1_a_iqs}).}
+El modelo con $R_s$ \emph{variable} (azul) exhibe la firma del integrador puro:
+una \textbf{rampa lineal} desde $t=0{,}1$~s con pendiente
+$\dot{i}_{qs}^r = v_{qs}^{r*}/L_q$, que alcanza $\approx 11{,}75$~A en $t=0{,}7$~s
+($19{,}596 \times 0{,}6 \approx 11{,}75$) y se \textbf{enclava} en ese valor al
+retirarse el comando, pues el integrador conserva su estado. Es notable la
+\emph{ausencia de transitorios} en los instantes de los escalones de carga
+($t=0{,}3$ y $0{,}5$~s): a diferencia del ítem 5.1.6, la carga ya no se filtra
+hacia la corriente, lo que confirma que el desacoplamiento velocidad$\to$corriente
+es efectivo. En cambio, el modelo con $R_s$ \emph{fijo} (rojo) integra
+limpiamente sólo mientras el motor está frío; hacia $t\approx 0{,}35$~s la fuga
+$\tfrac{\Delta R_s}{L_q}i_{qs}^r$ ya domina, la corriente hace pico en
+$\approx 4{,}6$~A y \textbf{decae aún con el comando activo}, extinguiéndose tras
+retirarse éste. El integrador ideal degeneró en un integrador con fuga cuyo
+blanco de régimen $i_{qs,\infty}^r = L_q v_{aux}/\Delta R_s$ se reduce conforme
+$\Delta R_s$ crece.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.1/A/i_qs.png}
+	\caption{Corriente $i_{qs}^r(t)$: controlador con $R_s$ fijo (rojo) vs.\
+		$R_s$ variable (azul).}
+	\label{fig:5_2_1_a_iqs}
+\end{figure}
+
+\textbf{Corriente directa $i_{ds}^r(t)$.}
+Resulta idénticamente nula en ambos modelos. El eje $d$ es un integrador con
+entrada $v_{ds,aux}=0$ y condición inicial nula, y el residuo resistivo
+$\tfrac{\Delta R_s}{L_d}i_{ds}^r$ es proporcional a $i_{ds}^r$, que permanece en
+cero. El error de estimación de $R_s$ no tiene canal para activarse en este eje.
+
+\textbf{Velocidad $\omega_m(t)$ (Fig.~\ref{fig:5_2_1_a_omega}).}
+Como $i_{ds}^r=0$, no hay par de reluctancia y $T_m =
+\tfrac{3}{2}P_p\lambda'_{mr}i_{qs}^r$ es una copia escalada de la corriente. En
+el caso \emph{variable}, $i_{qs}^r$ se enclava en $11{,}75$~A, produciendo
+$T_m \approx 0{,}85$~N$\cdot$m constante; la velocidad crece hasta el régimen
+impuesto por la fricción $\omega_{m,\infty} = T_m/b_{eq} \approx 38{,}5\times
+10^3$~rad/s, coincidente con la meseta observada. En el caso \emph{fijo}, la
+velocidad acusa un pico de $\approx 5{,}7\times10^3$~rad/s y luego \textbf{decae}
+al extinguirse la corriente: sin torque sostenido, la fricción frena el motor.
+Los pulsos de carga ($\pm 6{,}28$~N$\cdot$m, reflejados $\approx \pm 0{,}052$~N$\cdot$m
+al eje motor) son despreciables frente al par electromagnético.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.1/A/omega_m.png}
+	\caption{Velocidad mecánica $\omega_m(t)$: $R_s$ fijo (rojo) vs.\
+		$R_s$ variable (azul).}
+	\label{fig:5_2_1_a_omega}
+\end{figure}
+
+\textbf{Posición $\theta_m(t)$ (Fig.~\ref{fig:5_2_1_a_theta}).}
+Es la integral de la velocidad: el modelo \emph{variable} crece de forma
+sostenida (lineal en régimen, al ser $\omega_m$ constante), mientras que el
+modelo \emph{fijo} se aplana en $\approx 7{,}7\times10^3$~rad cuando $\omega_m$
+retorna a cero y deja de acumular desplazamiento.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.1/A/theta_m.png}
+	\caption{Posición mecánica $\theta_m(t)$: $R_s$ fijo (rojo) vs.\
+		$R_s$ variable (azul).}
+	\label{fig:5_2_1_a_theta}
+\end{figure}
+
+\textbf{Temperatura $T_s^\circ(t)$ (Fig.~\ref{fig:5_2_1_a_Ts}).}
+La diferencia más extrema aparece aquí. En el modelo \emph{variable}, la
+corriente sostenida de $11{,}75$~A genera una disipación Joule
+$\tfrac{3}{2}R_s(T_s^\circ)i_{qs}^{r\,2}$ que, al depender $R_s$ de la propia
+temperatura, establece una \textbf{realimentación térmica positiva} (mayor
+$T_s^\circ \Rightarrow$ mayor $R_s \Rightarrow$ mayor disipación $\Rightarrow$
+mayor $T_s^\circ$). El resultado es una fuga térmica (\emph{thermal runaway})
+incondicional, con la temperatura creciendo de forma acelerada. En el modelo
+\emph{fijo}, la corriente se extingue tempranamente, cesa la disipación Joule y
+la temperatura permanece prácticamente en el valor ambiente.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.1/A/T_s.png}
+	\caption{Temperatura de estator $T_s^\circ(t)$: $R_s$ fijo (rojo) vs.\
+		$R_s$ variable (azul).}
+	\label{fig:5_2_1_a_Ts}
+\end{figure}
+
+\subparagraph{Conclusiones}~\\
+
+\begin{enumerate}
+	\item \textbf{La estimación de $R_s(T_s^\circ)$ es condición necesaria para la
+		linealización por retroalimentación NL exacta.} Sólo el controlador con $R_s$
+	variable anula el residuo $\Delta R_s$ y convierte cada eje de corriente en un
+	integrador puro, recuperando la dinámica ideal de diseño. El controlador con
+	$R_s$ nominal logra esta cancelación únicamente con el motor frío.
+	
+	\item \textbf{La degradación con $R_s$ fijo es progresiva, no un sesgo
+		constante.} El residuo $\Delta R_s(t)\,i_{qs}^r(t)$ crece simultáneamente con la
+	temperatura y con la corriente, de modo que el peor desempeño se manifiesta
+	\emph{tarde} en la operación y bajo corriente elevada. Su efecto es
+	imperceptible al inicio y dominante en régimen.
+	
+	\item \textbf{La aparente ``estabilidad'' del caso $R_s$ fijo no es buen
+		control.} El decaimiento de corriente, velocidad y posición no proviene de una
+	acción de control deseada, sino de la resistencia real no compensada actuando
+	como freno parásito que destruye el torque y la velocidad de consigna. Es un
+	síntoma de la falla de compensación, no una virtud.
+	
+	\item \textbf{Diferencia esencial con el ítem 5.1.2.c.VI.} Aquel desacople
+	cancelaba sólo la interacción entre canales, dejando subsistir la dinámica de
+	primer orden de cada corriente. El Modulador de Torque del ítem 5.2.1.a
+	cancela además la dinámica propia de cada eje, dejando integradores puros: la
+	condición ideal sobre la que el ítem 5.2.1.b ubicará los polos de corriente en
+	$p_i = -5000$~rad/s.
+\end{enumerate}
+
+\textbf{Observación sobre las magnitudes.} Los valores absolutos alcanzados
+($\omega_m \sim 3{,}8\times10^4$~rad/s, $T_s^\circ \sim 2{,}3\times10^4\,^\circ$C,
+$i_{qs}^r$ enclavada) son artefactos de evaluar el bloque de desacoplamiento a
+\emph{lazo abierto}: un integrador excitado por un escalón sin lazo regulador
+diverge por construcción. No constituyen un defecto del diseño, sino
+precisamente la motivación para cerrar los lazos de corriente
+(ítem~5.2.1.b) y de movimiento (ítem~5.2.2). Lo significativo de este inciso es
+el contraste \emph{cualitativo} entre ambas estrategias de estimación de $R_s$.
 
 \subsubsection*{5.2.2. Controlador externo de movimientos (posición/velocidad)}
 \addcontentsline{toc}{subsubsection}{5.2.2. Controlador externo de movimientos (posición/velocidad)}
