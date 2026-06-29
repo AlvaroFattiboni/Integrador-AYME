@@ -403,7 +403,7 @@ El acoplamiento residual no lineal aparece en la ecuación del eje $q$ mediante 
 \subparagraph{VI) Ley de Control Complementaria y Modelo LTI Aumentado}~\\
 Si no se cumple la nulidad de la corriente $i_{ds}^r$ en el instante inicial, tendremos un transitorio con acoplamiento no lineal en el eje q, el cual se muestra resaltado en la siguiente ecuación:
 \begin{equation}
-	\frac{di_{qs}^r(t)}{dt} = -\frac{R_{sREF}}{L_q} i_{qs}^r(t) - \frac{P_p \lambda'_{mr}}{L_q} \omega_m(t) + \frac{1}{L_q} v_{qs}^r(t)- \boldsymbol{L_dP_p\omega_m(t)i_{ds}^r(t)} 
+	\frac{di_{qs}^r(t)}{dt} = -\frac{R_{sREF}}{L_q} i_{qs}^r(t) - \frac{P_p \lambda'_{mr}}{L_q} \omega_m(t) + \frac{1}{L_q} v_{qs}^r(t)- \frac{\boldsymbol{L_dP_p\omega_m(t)i_{ds}^r(t)}}{L_q} 
 \end{equation}
 Para eliminar absolutamente todo acoplamiento NL desde el primer instante (independientemente del estado inicial de $i_{ds}^r$), se implementa una \textbf{Ley de control complementaria en el eje q} para cancelar la fuerza contraelectromotriz total.
 
