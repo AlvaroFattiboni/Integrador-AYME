@@ -230,6 +230,180 @@ precisamente la motivación para cerrar los lazos de corriente
 (ítem~5.2.1.b) y de movimiento (ítem~5.2.2). Lo significativo de este inciso es
 el contraste \emph{cualitativo} entre ambas estrategias de estimación de $R_s$.
 
+\paragraph{b) Lazos de control de corrientes desacoplados con regulador proporcional}~\\
+
+\subparagraph{Diseño del regulador}~\\
+
+Del inciso anterior, con compensación exacta de $R_s$ ($\Delta R_s = 0$), cada eje de
+corriente queda como integrador puro \eqref{eq:residuo_Rs}:
+\begin{equation}
+	\frac{i_{qd}^r(s)}{v_{qd,aux}^r(s)} = \frac{1}{s}
+	\label{eq:integrador_puro}
+\end{equation}
+
+Cerrando el lazo con ley proporcional sobre el error de corriente,
+$v_{qd,aux}^r = K_p\,(i_{qd}^{r*} - i_{qd}^r)$, la función de transferencia
+de lazo cerrado resulta:
+\begin{equation}
+	\frac{i_{qd}^r(s)}{i_{qd}^{r*}(s)} = \frac{K_p}{s + K_p}
+	\label{eq:tf_lazo_cerrado}
+\end{equation}
+
+Sistema de \textbf{primer orden con polo en $-K_p$ y ganancia de continua
+	unitaria}. Para ubicar el polo en $p_i = -5000$~rad/s:
+\begin{equation}
+	\boxed{K_p = 5000 \;\text{rad/s}}
+	\label{eq:Kp_corriente}
+\end{equation}
+
+El mismo valor es válido para los tres ejes porque la ley de desacoplamiento
+\eqref{eq:desacople_completo_q}--\eqref{eq:desacople_completo_d} ya absorbió las
+inductancias $L_q$, $L_d$ y $L_{ls}$, presentando a todos los ejes la misma
+planta $1/s$. La ganancia de continua unitaria garantiza \textbf{error nulo en
+	régimen permanente frente a referencias escalón sin necesidad de acción integral},
+condición habilitada únicamente por el integrador puro obtenido en el inciso a.
+
+\subparagraph{Cambio de dinámica respecto al ítem 5.1.2.c.VI}~\\
+
+En 5.1.2.c.VI la dinámica de corriente estaba dictada por los parámetros físicos del
+motor: polos naturales en $-R_{sREF}/L_q \approx -176$~rad/s y
+$-R_{sREF}/L_d \approx -154$~rad/s ($\tau \approx 5{,}7$--$6{,}5$~ms), no
+ajustables. El lazo del inciso b desplaza ambos polos a $-5000$~rad/s
+($\tau = 0{,}2$~ms), acelerando la respuesta eléctrica unas \textbf{28 veces}
+respecto del polo natural de $i_{qs}^r$. Además, la corriente pasa de ser una
+variable de salida de la planta a ser la \textbf{variable manipulada directa}:
+comandar $i_{qs}^{r*}$ equivale a comandar torque motor, puesto que
+$T_m = \tfrac{3}{2}P_p\lambda'_{mr}i_{qs}^r$ bajo $i_{ds}^r\equiv 0$. Esta es la
+propiedad que funda el concepto de \emph{Modulador de Torque} y habilita el
+diseño del lazo externo de movimiento en el ítem~5.2.2.
+
+\subparagraph{Resultados de simulación}~\\
+
+Se utilizó el modelo con $R_s$ variable (compensación exacta). Las entradas
+se definieron en dos escenarios complementarios.
+
+\vspace{0.3cm}
+\textbf{Escenario 1 — Zoom sobre el transitorio eléctrico}
+(referencia escalón de $i_{qs}^{r*}$, duración 10~ms):
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.1/B/Consignas_E1.png}
+	\caption{fig:Consignas: Escenario 1}
+	\label{fig:consignas_E1}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.1/B/i_qs_E1.png}
+	\caption{Transitorio de $i_{qs}^r(t)$ ante escalón de referencia
+		(escala de milisegundos).}
+	\label{fig:5_2_1_b_iqs_zoom}
+\end{figure}
+
+La corriente sigue la referencia con $\tau = 1/K_p = 0{,}2$~ms, confirmando
+la ubicación del polo de lazo cerrado. La constante de tiempo natural de la
+planta ($\approx 5{,}7$~ms) desaparece completamente: fue cancelada por la
+compensación del inciso a y el polo reubicado por $K_p$.
+
+\vspace{0.3cm}
+\textbf{Escenario 2 — Respuesta global en escala de segundos.}
+Consigna de corriente en pulso ($0 \to 1$~A en $t=0{,}1$~s, $\to 0$ en
+$t=0{,}7$~s), doble pulso de torque de carga ($T_l: 0 \to +T_{l,max}$ en
+$t=0{,}3$~s $\to -T_{l,max}$ en $t=0{,}5$~s $\to 0$ en $t=0{,}9$~s).
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.1/B/Consignas_E2.png}
+	\caption{fig:Consignas: Escenario 2}
+	\label{fig:consignas_E2}
+\end{figure}
+
+\textit{Corriente $i_{qs}^r(t)$ (Fig.~\ref{fig:5_2_1_b_iqs_E2}):}
+Pulso rectangular perfecto que sigue instantáneamente la referencia,
+sin transitorios perceptibles en los instantes de los escalones de carga.
+El desacoplamiento velocidad$\to$corriente del inciso a elimina el canal
+por el que $\omega_m$ perturbaba $i_{qs}^r$ en 5.1.6.
+
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.1/B/i_qs_E2.png}
+	\caption{corriente $i_{qs}^r(t)$}
+	\label{fig:5_2_1_b_iqs_E2}
+\end{figure}
+
+
+\textit{Velocidad mecánica $\omega_m(t)$ (Fig.~\ref{fig:omega_m_E2}):}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.1/B/omega_m_E2.png}
+	\caption{Velocidad mecánica $\omega_m(t)$.}
+	\label{fig:omega_m_E2}
+\end{figure}
+
+Se distinguen cinco tramos, gobernados por el balance de la ecuación
+\eqref{eq:nl_dot_omega}:
+
+\begin{enumerate}
+	\item \textbf{$t < 0{,}1$~s:} sin referencia de corriente ni torque de carga,
+	el sistema permanece en reposo.
+	
+	\item \textbf{$t \in [0{,}1;\,0{,}3]$~s:} la referencia $i_{qs}^{r*}=1$~A
+	impone un torque motor constante. Con fricción aún pequeña, el torque neto
+	es casi constante y $\omega_m$ \textbf{crece linealmente} (aceleración
+	uniforme). Este comportamiento difiere cualitativamente de 5.1.6, donde la
+	corriente decaía exponencialmente y la aceleración era mayor al inicio y menor
+	al final.
+	
+	\item \textbf{$t \in [0{,}3;\,0{,}5]$~s:} se aplica $T_l > 0$ (resistente).
+	La carga reflejada al eje motor sustrae torque neto, reduciendo la aceleración
+	casi a cero: $\omega_m$ describe una \textbf{meseta}. El torque motor continúa
+	siendo constante porque $i_{qs}^r$ no se altera por la perturbación de carga.
+	
+	\item \textbf{$t \in [0{,}5;\,0{,}7]$~s:} $T_l < 0$ (asistente). El torque de
+	carga ahora \textbf{suma} al torque motor, duplicando aproximadamente el torque
+	neto disponible. La pendiente de aceleración es notablemente mayor que en el
+	tramo 2.
+	
+	\item \textbf{$t \in [0{,}7;\,0{,}9]$~s:} la referencia vuelve a cero ($T_m =
+	0$), pero $T_l$ sigue siendo negativo hasta $t=0{,}9$~s. El par de carga
+	actúa como motor externo que \textbf{continúa acelerando} el sistema aun sin
+	corriente en el estator. A partir de $t=0{,}9$~s la fricción frena
+	exponencialmente.
+\end{enumerate}
+
+\textit{Temperatura de estator $T_s^\circ(t)$ (Fig.~\ref{fig:5_2_1_b_Ts}):}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.1/B/T_s_E2.png}
+	\caption{Temperatura de estator $T_s^\circ(t)$.}
+	\label{fig:5_2_1_b_Ts}
+\end{figure}
+
+La disipación Joule es $P_{Joule} = \tfrac{3}{2}R_s(T_s^\circ)\,i_{qs}^{r2}$,
+constante mientras $i_{qs}^r = 1$~A. La constante de tiempo térmica
+$\tau_{ts} = R_{ts-amb}\,C_{ts} = 120$~s es mucho mayor que la ventana de
+simulación, por lo que el régimen transitorio domina y $T_s^\circ$
+\textbf{sube linealmente} a razón $\dot{T}_s^\circ \approx P_{Joule}/C_{ts}$,
+con el término de disipación al ambiente prácticamente despreciable en esta
+escala.
+
+El rasgo más notable ocurre en $t = 0{,}7$~s: al cortar la referencia de
+corriente, la disipación cesa instantáneamente y la temperatura \textbf{se
+	congela}. Aunque el motor continúa girando (y acelerando) hasta $t=0{,}9$~s,
+la temperatura no registra ningún cambio apreciable. Esto es consecuencia
+directa del modelo térmico \eqref{eq:nl_dot_temp}: éste captura únicamente
+las pérdidas Joule en el bobinado del estator, que dependen de las corrientes
+$i_{qs}^r$ e $i_{ds}^r$, y no las pérdidas mecánicas por fricción. La
+temperatura de estator es, por tanto, \textbf{ciega al movimiento mecánico}:
+responde a la corriente, no a la velocidad.
+
+El enfriamiento subsiguiente existe ($\tau_{ts} = 120$~s) pero resulta
+imperceptible en la escala del segundo.
+
 \subsubsection*{5.2.2. Controlador externo de movimientos (posición/velocidad)}
 \addcontentsline{toc}{subsubsection}{5.2.2. Controlador externo de movimientos (posición/velocidad)}
 
