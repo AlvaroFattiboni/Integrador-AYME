@@ -931,6 +931,217 @@ movimiento del ítem 5.2.2.
 \subsubsection*{5.2.2. Controlador externo de movimientos (posición/velocidad)}
 \addcontentsline{toc}{subsubsection}{5.2.2. Controlador externo de movimientos (posición/velocidad)}
 
+% =====================================================================
+%  CONTENIDO DEL INCISO 5.2.2  -  insertar debajo de la línea 932
+%  (después del \addcontentsline del header "5.2.2. Controlador externo...")
+% =====================================================================
+
+\paragraph{Planta equivalente vista por el lazo externo}~\\
+
+El modulador de torque del ítem~5.2.1 dejó la mecánica reducida al integrador de
+inercia puro \eqref{eq:mecanica_linealizada}, con la fricción y la gravedad ya
+compensadas. Despreciando el par de contacto $T_{ld}$ (perturbación externa que
+rechaza la acción integral), la planta que \emph{ve} el controlador de movimiento
+desde la consigna de torque $T_m^{**}$ hasta la posición $\theta_m$ es un
+\textbf{doble integrador}:
+\begin{equation}
+	P(s) = \frac{\theta_m(s)}{T_m^{**}(s)} = \frac{1}{J_{eq}\,s^{2}},
+	\qquad J_{eq} = J_m + \frac{J_l}{r^{2}} = 19{,}79\times10^{-6}~\text{kg·m}^2
+	\label{eq:planta_doble_integrador}
+\end{equation}
+
+\paragraph{Controlador PID y método de sintonía serie}~\\
+
+Sobre esa planta se cierra un lazo de posición con un controlador PID que actúa
+sobre el error de posición ($e_\theta$, términos proporcional e integral) y de
+velocidad ($e_\omega=\dot e_\theta$, término derivativo), lo que justifica su
+carácter \emph{posición/velocidad}:
+\begin{equation}
+	C(s) = K_{sa} + \frac{K_{si}}{s} + b_a\,s
+	= \frac{b_a\,s^{2}+K_{sa}\,s+K_{si}}{s}
+	\label{eq:pid_movimiento}
+\end{equation}
+donde $b_a$, $K_{sa}$ y $K_{si}$ son las ganancias derivativa, proporcional e
+integral (notación de cátedra). El término integral es necesario para anular el
+error de posición de régimen ante un par de carga constante, que un PD dejaría no
+nulo. Con \eqref{eq:planta_doble_integrador}, la transferencia de seguimiento y la
+de rechazo a perturbación resultan:
+\begin{equation}
+	\frac{\theta_m}{\theta_m^{*}} = \frac{b_a s^{2}+K_{sa}s+K_{si}}
+	{J_{eq}s^{3}+b_a s^{2}+K_{sa}s+K_{si}},
+	\qquad
+	\frac{\theta_m}{T_l} = \frac{-\,s/r}
+	{J_{eq}s^{3}+b_a s^{2}+K_{sa}s+K_{si}}
+	\label{eq:tf_movimiento}
+\end{equation}
+con ecuación característica de \textbf{tercer orden} (el doble integrador de la
+planta más el integrador del PID):
+\begin{equation}
+	J_{eq}\,s^{3}+b_a\,s^{2}+K_{sa}\,s+K_{si} = 0
+	\label{eq:caracteristica_movimiento}
+\end{equation}
+
+\paragraph{Diseño: asignación de polos y ganancias}~\\
+
+El \textbf{método de sintonía serie} asigna \eqref{eq:caracteristica_movimiento} a
+un par dominante de frecuencia natural $\omega_B$ y un tercer polo real en
+$-\omega_B$, con separación uniforme por un factor $n$ entre las esquinas de las
+tres acciones:
+\begin{equation}
+	J_{eq}\,(s+\omega_B)\big(s^{2}+(n-1)\,\omega_B\,s+\omega_B^{2}\big)
+	\;\Rightarrow\; \omega_n=\omega_B,\quad \zeta=\frac{n-1}{2}
+	\label{eq:polinomio_deseado}
+\end{equation}
+Igualando coeficientes con \eqref{eq:caracteristica_movimiento} se obtienen las
+ganancias:
+\begin{equation}
+	\boxed{\,b_a=J_{eq}\,n\,\omega_B\,}\qquad
+	\boxed{\,K_{sa}=J_{eq}\,n\,\omega_B^{2}\,}\qquad
+	\boxed{\,K_{si}=J_{eq}\,\omega_B^{3}\,}
+	\label{eq:ganancias_serie}
+\end{equation}
+Para las especificaciones de consigna $\zeta=0{,}75$ y $\omega_n=\omega_B=800$~rad/s
+resulta $n=2\zeta+1=2{,}5$ (dentro del rango recomendado $2\le n\le 4$), con los
+valores nominales de $J_l,b_l$:
+\begin{equation}
+	b_a = 3{,}957\times10^{-2}~\tfrac{\text{N·m·s}}{\text{rad}},\quad
+	K_{sa} = 31{,}66~\tfrac{\text{N·m}}{\text{rad}},\quad
+	K_{si} = 1{,}013\times10^{4}~\tfrac{\text{N·m}}{\text{rad·s}}
+	\label{eq:ganancias_valores}
+\end{equation}
+que ubican los polos de lazo cerrado, con el par dominante y el tercer polo sobre
+un círculo de radio $\omega_B$:
+\begin{equation}
+	s_{1,2} = -600 \pm j\,529~\text{rad/s}\ (\zeta=0{,}75,\ \omega_n=800),
+	\qquad s_3 = -800~\text{rad/s}
+	\label{eq:polos_movimiento}
+\end{equation}
+La transferencia de seguimiento \eqref{eq:tf_movimiento} aporta además un par de
+ceros en $-400\pm j310$ ($\omega_z=\omega_B/\sqrt{n}\approx506$), que incrementan
+levemente el sobrepico respecto de un segundo orden puro.
+
+\paragraph{Ubicación de polos y comparación con la jerarquía de la cascada}~\\
+
+La Figura~\ref{fig:mapa_polos_522} compara los polos del lazo de posición con los
+de los reguladores de corriente ($-5000$~rad/s, \eqref{eq:Kp_corriente}) y con los
+autovalores dominantes de la planta original del ítem~5.1
+($\omega_n\approx174$~rad/s, $\zeta\approx0{,}51$, es decir $-88{,}7\pm j150$). Los
+tres grupos quedan escalonados, confirmando la separación de anchos de banda que
+valida el diseño en cascada:
+\begin{equation}
+	\underbrace{5000}_{\text{corriente}}
+	\;\xrightarrow{\div\,6{,}25\;}\;
+	\underbrace{800}_{\text{posición}}
+	\;\xrightarrow{\div\,4{,}6\;}\;
+	\underbrace{174}_{\text{planta natural}}~\text{[rad/s]}
+	\label{eq:jerarquia_bw}
+\end{equation}
+El lazo de posición acelera el sistema $\sim\!4{,}6$ veces respecto de su dinámica
+natural y a la vez lo amortigua ($\zeta$ de $0{,}51$ a $0{,}75$). Los polos de
+corriente, un orden de magnitud a la izquierda, justifican \emph{a posteriori}
+haber tratado al modulador como ganancia unitaria en \eqref{eq:planta_doble_integrador}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.2/Polos_comparacion.png}
+	\caption{Mapa de polos: reguladores de corriente (5.2.1), lazo de posición
+		(5.2.2) y planta original (5.1). Izq.: vista completa (jerarquía de la
+		cascada). Der.: zoom cerca del origen con los ceros de seguimiento.}
+	\label{fig:mapa_polos_522}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.2/Polos_zoom.png}
+	\caption{Mapa de polos: zoom cerca del origen con los ceros de seguimiento.}
+	\label{fig:mapa_polos_522_zoom}
+\end{figure}
+
+\paragraph{Migración de polos ante variación extrema de la carga}~\\
+
+Manteniendo el control fijo (ganancias nominales \eqref{eq:ganancias_valores}), se
+evalúa la robustez ante la carga variable de la consigna: carga útil
+$m_l=[0\ldots1{,}5]$~kg —que eleva la inercia según $J_l = 0{,}0833 + m_l\,l_l^{2}$
+con $l_l=0{,}5$~m— y fricción $b_l=0{,}1\pm0{,}03$. Con compensación de fricción
+nominal, la planta real deja de ser un doble integrador puro y el polinomio
+característico pasa a:
+\begin{equation}
+	J_{eq}^{\text{real}}\,s^{3}
+	+\big(b_a+\Delta b_{eq}\big)\,s^{2}+K_{sa}\,s+K_{si}=0,
+	\qquad \Delta b_{eq}=\frac{b_l-b_l^{nom}}{r^{2}}
+	\label{eq:caracteristica_migracion}
+\end{equation}
+La variación de $b_l$ resulta \textbf{despreciable}: el reductor la divide por
+$r^{2}$ y la compensación nominal cancela casi todo, dejando
+$\Delta b_{eq}\!\sim\!2\times10^{-6}$ (cinco órdenes por debajo de $b_a$). El efecto
+dominante es la \textbf{inercia}: a carga máxima $J_{eq}^{\text{real}}$ alcanza
+$2{,}3$ veces su valor nominal, y los polos migran hacia el eje imaginario
+(Figura~\ref{fig:migracion_522}):
+\begin{equation}
+	\text{carga máx.:}\quad s_{1,2}=-213\pm j\,678~(\omega_n\approx710,\ \zeta\approx0{,}30),
+	\quad s_3=-438~\text{rad/s}
+	\label{eq:polos_migracion}
+\end{equation}
+El controlador \textbf{conserva la estabilidad} en todo el rango, pero el
+amortiguamiento cae de $0{,}75$ a $\approx0{,}30$: el término derivativo $b_a$, un
+amortiguamiento activo dimensionado para la inercia nominal, resulta insuficiente al
+triplicarse la masa, con el consiguiente aumento de sobrepico. La estabilidad es
+robusta; el desempeño no.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.2/Migracion_polos_carga.png}
+	\caption{Migración de polos del lazo de posición al variar la carga útil
+		$m_l=[0\ldots1{,}5]$~kg con control fijo. Las esquinas del rango de $b_l$
+		coinciden con el barrido de $J_l$: la fricción no influye.}
+	\label{fig:migracion_522}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.2/migracion_polo_influencia_bl.png}
+	\caption{Zoom en uno de los polos con carga nominal: los cuadrados indican la influencia de la fricción}
+	\label{fig:migracion_522_zoom}
+\end{figure}
+
+\paragraph{Diagrama de bloques e incorporación del setpoint}~\\
+
+La Figura~\ref{fig:DB_control_movimiento} muestra el sistema completo, separando el
+controlador de la planta. La referencia de posición del brazo se incorpora como
+setpoint $q_1^{*}(t)$, llevado al eje del motor mediante la relación de reducción:
+\begin{equation}
+	\theta_m^{*}(t) = r\,q_1^{*}(t), \qquad q_1^{*}(t)=\frac{1}{r}\,\theta_m^{*}(t)
+	\label{eq:setpoint_q1}
+\end{equation}
+Para evitar derivar la posición medida (ruidosa), el PID \eqref{eq:pid_movimiento}
+se implementa en su forma equivalente de \textbf{sólo integradores}, alimentada por
+el error de velocidad $e_\omega=\omega_m^{*}-\omega_m$ como se muestra en la figura \ref{fig:DB_PID_omega}
+\begin{equation}
+	T_m^{**} = \Big(b_a + \frac{K_{sa}}{s} + \frac{K_{si}}{s^{2}}\Big)\,e_\omega
+	\label{eq:pid_integradores}
+\end{equation}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.2/DB_PID_ref_omega.png}
+	\caption{Controlador PID alimentado con error de velocidad}
+	\label{fig:DB_PID_omega}
+\end{figure}
+
+El único derivador actúa sobre la referencia $\omega_m^{*}=\dot\theta_m^{*}$, señal
+limpia generada por el planificador de trayectoria. La realimentación de velocidad
+$\omega_m$ se sustituirá por su estimación $\hat\omega_m$ al incorporar el
+observador del ítem~5.2.3.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.2/DB_PID_con_planta.png}
+	\caption{Diagrama de bloques del control de movimiento en cascada: sistema de
+		control (PID serie sobre velocidad, forma de sólo integradores) y sistema
+		físico (modulador de torque $\approx1$, doble integrador y reducción).}
+	\label{fig:DB_control_movimiento}
+\end{figure}
+
 \subsubsection*{5.2.3. Incorporación y diseño de Observador de Estado de orden reducido}
 \addcontentsline{toc}{subsubsection}{5.2.3. Incorporación y diseño de Observador de Estado de orden reducido}
 
