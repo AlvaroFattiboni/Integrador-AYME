@@ -1143,7 +1143,146 @@ observador del ítem~5.2.3.
 \end{figure}
 
 \subsubsection*{5.2.3. Incorporación y diseño de Observador de Estado de orden reducido}
-\addcontentsline{toc}{subsubsection}{5.2.3. Incorporación y diseño de Observador de Estado de orden reducido}
+\paragraph{Necesidad del observador}~\\
+
+El controlador de movimiento del ítem~5.2.2 realimenta la velocidad $\omega_m$: la
+usa en el error $e_\omega=\omega_m^{*}-\omega_m$ que alimenta la forma de sólo
+integradores \eqref{eq:pid_integradores}, y también en las leyes de desacoplamiento
+del modulador \eqref{eq:desacople_completo_q} y \eqref{eq:desacople_completo_d}. Sin
+embargo, el accionamiento \textbf{no dispone de sensor de velocidad}: sólo se mide
+la posición $\theta_m$ (encoder) y las corrientes $i_{qd}^r$ (para el control
+vectorial). Reconstruir $\omega_m$ derivando la posición medida es inviable: la
+derivación amplifica el ruido de alta frecuencia y lo inyecta en todo el lazo.
+
+La alternativa formal es un \textbf{observador de estado}, una réplica del modelo de
+la planta que se ejecuta en paralelo y se autocorrige comparando la salida medida
+con la estimada. Para un sistema $\dot x = Ax+Bu,\ y=Cx$, el observador de Luenberger
+es $\dot{\hat x}=A\hat x+Bu+L\cdot(y-C\hat x)$, cuyo error de estimación
+$e=x-\hat x$ evoluciona según $\dot e=(A-LC)\,e$. Eligiendo $L$ (vector de ganancias del observador) se ubican
+libremente los polos de $(A-LC)$; llevándolos al semiplano izquierdo el error se
+extingue y $\hat x$ converge al estado verdadero. Se estima \textbf{sólo la parte
+	mecánica} $\{\theta_m,\omega_m\}$ —no las corrientes, ya sensadas—, por lo que el
+observador se \emph{reduce} a los dos estados mecánicos. El producto de interés es
+$\hat\omega_m$: una velocidad reconstruida por modelo, sin derivar.
+
+\paragraph{Modelo mecánico y verificación de observabilidad}~\\
+
+El modulador dejó la mecánica reducida al doble integrador
+\eqref{eq:mecanica_linealizada}. Con estado $x=[\theta_m\ \omega_m]^{T}$, entrada
+$u=T_m^{**}$ y salida medida $y=\theta_m$:
+\begin{equation}
+	A=\begin{bmatrix}0&1\\0&0\end{bmatrix},\quad
+	B=\begin{bmatrix}0\\[2pt]1/J_{eq}\end{bmatrix},\quad
+	C=\begin{bmatrix}1&0\end{bmatrix}
+	\label{eq:ss_mecanico_obs}
+\end{equation}
+La matriz de observabilidad tiene rango completo, de modo que el par $(A,C)$ es
+observable y los polos del observador se pueden asignar libremente:
+\begin{equation}
+	\mathcal{O}=\begin{bmatrix}C\\CA\end{bmatrix}
+	=\begin{bmatrix}1&0\\0&1\end{bmatrix},
+	\qquad \operatorname{rango}(\mathcal{O})=2
+	\label{eq:observabilidad}
+\end{equation}
+
+\paragraph{Uso de $T_m^{**}$ como entrada [ESTO ES PARA NOSOTROS, SE PUEDE SACAR]}~\\
+
+El observador se alimenta con $T_m^{**}$ —el comando \emph{previo} al compensador de
+gravedad \eqref{eq:precomputed_torque}— y no con $T_m^{*}$. La razón es que la planta
+vista desde $T_m^{**}$ ya es el doble integrador puro \eqref{eq:mecanica_linealizada}:
+la gravedad (d) y la fricción (c) fueron compensadas aguas abajo, precisamente para
+que la transferencia $T_m^{**}\!\to\!\theta_m$ sea $1/(J_{eq}s^{2})$. Alimentar con
+$T_m^{*}$ (post-compensación) introduciría un desajuste de modelo, pues sumaría al
+observador un torque —el de gravedad— que su modelo no espera. El compensador, por
+tanto, \textbf{no forma parte del observador}: su efecto ya está incorporado en la
+estructura de la planta que el observador replica.
+
+\paragraph{Diseño: asignación de polos y ganancias}~\\
+
+Con $L=[K_{o\theta}\ \ K_{o\omega}]^{T}$, la dinámica del error queda gobernada por
+\begin{equation}
+	A-LC=\begin{bmatrix}-K_{o\theta}&1\\-K_{o\omega}&0\end{bmatrix},
+	\qquad
+	\det\!\big(sI-(A-LC)\big)=s^{2}+K_{o\theta}\,s+K_{o\omega}
+	\label{eq:carac_observador}
+\end{equation}
+La consigna fija los dos polos reales iguales en $p_{obs\,1,2}=-3200$~rad/s. Igualando
+\eqref{eq:carac_observador} al polinomio deseado $(s+3200)^{2}=s^{2}+6400\,s+1{,}024\times10^{7}$
+se obtienen las ganancias:
+\begin{equation}
+	\boxed{\,K_{o\theta}=6400~\tfrac{1}{\text{s}}\,}\qquad
+	\boxed{\,K_{o\omega}=1{,}024\times10^{7}~\tfrac{1}{\text{s}^{2}}\,}
+	\label{eq:ganancias_observador}
+\end{equation}
+Nótese que $L$ \textbf{no depende de $J_{eq}$}: como $C$ sólo observa la posición,
+la dinámica del error de estimación es inmune a la variación de carga analizada en
+\eqref{eq:polos_migracion}. Las ecuaciones del observador, en forma escalar lista
+para implementar como dos integradores, resultan:
+\begin{align}
+	\dot{\hat\theta}_m &= \hat\omega_m + K_{o\theta}\,(\theta_m-\hat\theta_m)
+	\label{eq:obs_theta}\\[2pt]
+	\dot{\hat\omega}_m &= \frac{T_m^{**}}{J_{eq}} + K_{o\omega}\,(\theta_m-\hat\theta_m)
+	\label{eq:obs_omega}
+\end{align}
+El \textit{error de salida} $e_\theta=\theta_m-\hat\theta_m$ corrige ambos estimados; el estimado
+$\hat\theta_m$ converge al medido y no se usa para controlar (la posición se toma del
+sensor, limpio), mientras que $\hat\omega_m$ \textbf{sustituye a $\omega_m$ en todas
+	las realimentaciones}: el error de velocidad del lazo externo y los términos de
+desacoplamiento \eqref{eq:desacople_completo_q}--\eqref{eq:desacople_completo_d} del
+modulador. Al no existir sensor de velocidad, ningún bloque puede usar $\omega_m$
+directamente.
+
+\paragraph{Implementación en Simulink}~\\
+
+El observador se encapsula en un subsistema con dos entradas ($T_m^{**}$ y
+$\theta_m$ medido) y dos salidas ($\hat\theta_m$, $\hat\omega_m$), que replica
+directamente \eqref{eq:obs_theta}--\eqref{eq:obs_omega} con dos integradores, la
+ganancia de planta $1/J_{eq}$ y las ganancias $K_{o\theta}$, $K_{o\omega}$ sobre el error de salida (Figura~\ref{fig:DB_observador}). Los integradores se inicializan en
+$\hat\theta_m(0)=\theta_m(0)$ y $\hat\omega_m(0)=0$ para minimizar el transitorio de
+arranque.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.3/Db_observador.png}
+	\caption{Diagrama de bloques del observador mecánico de orden reducido:
+		entradas $T_m^{**}$ y $\theta_m$, salidas $\hat\theta_m$ y $\hat\omega_m$.}
+	\label{fig:DB_observador}
+\end{figure}
+
+\paragraph{Jerarquía de anchos de banda y principio de separación}~\\
+
+Los polos del observador se ubican en $-3200$~rad/s, \emph{entre} los reguladores de
+corriente y el lazo de movimiento, extendiendo la jerarquía de la cascada
+\eqref{eq:jerarquia_bw}:
+\begin{equation}
+	\underbrace{5000}_{\text{corriente}}\;>\;
+	\underbrace{3200}_{\text{observador}}\;>\;
+	\underbrace{800}_{\text{movimiento}}\;>\;
+	\underbrace{174}_{\text{planta natural}}~\text{[rad/s]}
+	\label{eq:jerarquia_observador}
+\end{equation}
+El observador es $3200/800=4$ veces más rápido que el lazo de posición: por el
+\textbf{principio de separación}, el error de estimación se extingue antes de que la
+dinámica de control lo perciba, y los polos de lazo cerrado del sistema completo son
+la unión de los del controlador \eqref{eq:polos_movimiento} y los del observador. Un
+factor mayor aceleraría la convergencia pero elevaría $L$ y con ella la sensibilidad
+al ruido de medición; ubicarlos en $-3200$ cumple el compromiso pedido por la
+consigna de ``no interferir demasiado con el controlador de estado''.
+
+\paragraph{Observaciones}~\\
+
+\begin{itemize}
+	\item El observador modela la planta nominal compensada, sin el par de contacto
+	$T_l$ ni residuos de compensación de gravedad. Cualquier torque no modelado
+	aparece como una discrepancia que $K_{o\omega}\,e_\theta$ corrige,
+	con el mismo criterio con que la acción integral rechaza $T_l$ como perturbación
+	externa.
+	\item Al inyectar $\hat\omega_m$ en el desacoplamiento del modulador, la
+	linealización deja de ser exacta \emph{durante el transitorio} en que
+	$e\neq0$. Dada la convergencia del observador —cuatro veces más rápida que el
+	lazo controlado— y la inicialización con error nulo, este efecto es
+	despreciable.
+\end{itemize}
 
 \subsubsection*{5.2.4. Simulación en tiempo continuo con modelo completo NL}
 \addcontentsline{toc}{subsubsection}{5.2.4. Simulación en tiempo continuo con modelo completo NL}
