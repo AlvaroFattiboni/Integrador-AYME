@@ -1288,7 +1288,7 @@ consigna de ``no interferir demasiado con el controlador de estado''.
 % =====================================================================
 %  CONTENIDO DEL INCISO 5.2.4  -  Simulación en tiempo continuo NL
 %  Insertar debajo del \addcontentsline del header "5.2.4. Simulación..."
-%  Figuras en Imagenes/5.2.4/
+%  Figuras en Imagenes/5.2.4/A
 % =====================================================================
 
 \paragraph{Escenario de simulación}~\\
@@ -1316,7 +1316,7 @@ seguimiento macroscópico es esencialmente perfecto.
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/comparacion_theta.png}
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/A/comparacion_theta.png}
 	\caption{Seguimiento de posición: referencia $\theta_m^{*}$, posición real
 		$\theta_m$ y estimada $\hat\theta_m$. Las tres curvas se superponen.}
 	\label{fig:5_2_4_theta}
@@ -1333,7 +1333,7 @@ en esta escala.
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/comparacion_theta_zoom.png}
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/A/comparacion_theta_zoom.png}
 	\caption{Detalle del transitorio de posición en la esquina $t=6$~s: sobrepico
 		amortiguado de $\sim0{,}03$~rad que se establece en pocos milisegundos.}
 	\label{fig:5_2_4_theta_zoom}
@@ -1352,7 +1352,7 @@ los saltos.
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/wm_vs_wm_obs.png}
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/A/wm_vs_wm_obs.png}
 	\caption{Velocidad real $\omega_m$ (rojo) y estimada $\hat\omega_m$ (azul
 		punteado). Perfil rectangular con sobrepicos transitorios en las esquinas;
 		las trazas se superponen.}
@@ -1377,7 +1377,7 @@ sólo transitorios de esquina.
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/error_ref_real.png}
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/A/error_ref_real.png}
 	\caption{Error de seguimiento $e=\theta_m^{*}-\theta_m$: nulo sobre rampas y
 		meseta, con impulsos transitorios en las esquinas de aceleración impulsiva.}
 	\label{fig:5_2_4_error_ref}
@@ -1398,7 +1398,7 @@ esquinas, es la superposición de las dos retroalimentaciones que el modulador
 sintetiza \emph{como corriente} para mantener limpia la mecánica. Combinando
 \eqref{eq:comp_friccion}, \eqref{eq:precomputed_torque} e
 \eqref{eq:inversion_torque}, y recordando que durante el crucero
-$\dot\omega_m^{*}\approx0\Rightarrow T_m^{**}\approx0$:
+$\dot\omega_m^{}\approx0\Rightarrow T_m^{*}\approx0$:
 \begin{equation}
 	i_{qs}^{r*}=\frac{1}{K_t}\Big[\underbrace{T_m^{**}}_{\approx\,0\ \text{(crucero)}}
 	+\underbrace{b_{eq}\,\hat\omega_m}_{\text{fricción}}
@@ -1439,7 +1439,7 @@ clave: lo único que realmente se invierte es la fricción.
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/Corrientes_iqs_ids_i0s.png}
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/A/Corrientes_iqs_ids_i0s.png}
 	\caption{Corrientes en ejes rotóricos. $i_{qs}^{r}$: pinchos de esquina más
 		senoide de gravedad y continua de fricción durante las rampas.
 		$i_{ds}^{r}$ e $i_{0s}^{r}$ idénticamente nulas (campo orientado, sistema
@@ -1461,7 +1461,7 @@ control.
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/Corrientes_abc.png}
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/A/Corrientes_abc.png}
 	\caption{Corrientes de fase $i_{abc}$: nulas en régimen salvo ráfagas de
 		esquina, contracara trifásica de los pinchos de $i_{qs}^{r}$.}
 	\label{fig:5_2_4_iabc}
@@ -1483,7 +1483,7 @@ quedan muy por debajo del límite $T_{s,max}=115$~$^\circ$C.
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/Ts.png}
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/A/Ts.png}
 	\caption{Temperatura de estator $T_s^\circ(t)$: escalera con saltos en las
 		esquinas (Joule de los pinchos) y enfriamiento despreciable en la escala
 		del ensayo.}
@@ -1506,7 +1506,7 @@ $\hat\omega_m$ en todas las realimentaciones no introduce degradación observabl
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/error_real_observado.png}
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/A/error_real_observado.png}
 	\caption{Error de estimación $e=\theta_m-\hat\theta_m$, del orden de
 		$10^{-5}$~rad. Convergencia del observador y principio de separación
 		validados.}
