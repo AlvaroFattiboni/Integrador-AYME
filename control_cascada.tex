@@ -1243,7 +1243,7 @@ arranque.
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.3/Db_observador.png}
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/A/observador.png}
 	\caption{Diagrama de bloques del observador mecánico de orden reducido:
 		entradas $T_m^{**}$ y $\theta_m$, salidas $\hat\theta_m$ y $\hat\omega_m$.}
 	\label{fig:DB_observador}
@@ -1858,6 +1858,196 @@ inciso~5.2.5.b: la incorporación de un \textbf{observador de perturbación} que
 estime $\hat T_l$ y lo compense, la única vía para restaurar el rechazo en estado
 estacionario e independizar el desempeño del valor de la carga.
 
+\subsubsection*{5.2.5. Verificación de desempeño y/o mejoras}
+\paragraph{5.2.5.a — Verificación de especificaciones de operación}~\\
+
+Se audita el escenario más exigente simulado contra el seguimiento del perfil
+trapezoidal del inciso~5.2.4.a, contrastando
+cada variable física contra sus valores límite de operación. El criterio distingue \textbf{régimen continuo} (durante las rampas
+y la meseta) de \textbf{picos transitorios de corta duración} (las esquinas
+$t=\{1,6,11,16\}$~s), ya que caja, motor e inversor especifican, donde
+corresponde, un límite continuo y uno pico independientes.
+
+\subparagraph{Origen de los valores}~\\
+
+Los límites de corriente y tensión del PDF están en valor eficaz; se convierten
+a valor de pico instantáneo para comparar con las señales en coordenadas
+$qd0^{r}$: $I_{s,max}^{pk}=\sqrt2\,I_{s,max}=2{,}83$~A y
+$V_{sl,max}^{pk,fase}=\sqrt{2/3}\,V_{sl,max}=39{,}19$~V.
+
+\begin{table}[H]
+	\centering
+	\caption{Verificación de especificaciones de operación (5.2.5.a) sobre el
+		seguimiento trapezoidal nominal. Corrientes y tensiones en valor de pico
+		instantáneo. Los picos ocurren en las esquinas de la consigna.}
+	\label{tab:5_2_5_a_verificacion}
+	\small
+	\begin{tabular}{l l c c c c c}
+		\hline
+		\textbf{Componente} & \textbf{Variable} & \textbf{Lím. cont.} & \textbf{Lím. pico} & \textbf{Crucero} & \textbf{Pico (esq.)} & \textbf{¿Cumple?} \\
+		\hline
+		Caja reductora   & $\omega_l$ [rad/s]        & $6{,}28$   & --        & $1{,}26$  & $1{,}79$   & Sí \\
+		Caja reductora   & $T_q$ [N$\cdot$m]         & $17{,}0$   & $45{,}0$  & $\sim2{,}5$ & $132$    & \textbf{No} \\
+		Motor (mec.)     & $\omega_m$ [rad/s]        & $691{,}15$ & --        & $150{,}8$ & $214{,}2$  & Sí \\
+		Motor (eléc.)    & $i_{qs}^{r}$ [A pico]     & $0{,}566$  & $2{,}83$  & $0{,}32$  & $53{,}9$   & \textbf{No} \\
+		Motor (eléc.)    & $v_{qd}^{r}$ [V pico]     & --         & $39{,}19$ & $7{,}63$  & $2403$     & \textbf{No} \\
+		Inversor         & $f_e$ [Hz]                & --         & $330{,}0$ & $72{,}0$  & $102{,}3$  & Sí \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Se observa un resultado muy claro: en \textbf{régimen continuo} todas las
+variables operan holgadamente por debajo de sus límites, con márgenes amplios. En cambio, en las \textbf{esquinas} de la consigna se violan
+simultáneamente tres límites pico: torque de caja ($132$ vs $45$~N$\cdot$m),
+corriente de estator ($53{,}9$ vs $2{,}83$~A) y tensión de inversor ($2403$ vs
+$39{,}19$~V). Que las tres transgresiones sean simultáneas y coincidan en el
+tiempo anticipa una \textbf{causa única}, que se analiza a continuación.
+
+\subparagraph{Causa primera}~\\
+
+La consigna trapezoidal \emph{en posición} tiene
+velocidad discontinua: al derivarse a $\omega_m^{*}$ antes del lazo, produce un
+\textbf{escalón} de referencia de velocidad de $\pm150{,}8$~rad/s en cada esquina
+$t=\{1,6,11,16\}$~s. Como la planta no puede cambiar su velocidad
+instantáneamente, la realimentación $\hat\omega_m$ no acompaña ese salto y el
+error $e_\omega=\omega_m^{*}-\hat\omega_m$ salta a $\approx150{,}8$~rad/s. Ese
+error golpea directamente la rama proporcional del PID (ganancia $b_a$),
+comandando un torque $T_m^{**}\approx b_a\,e_\omega\approx6$~N$\cdot$m, es decir
+$\approx83$~A de comando —que se manifiestan como el pico de corriente y, por la
+mecánica ($T_q\approx\tfrac{J_l}{r}\dot\omega_m$), como el pico de torque de caja—.
+El origen no es una falla del controlador ni del observador: es que la
+\textbf{referencia de velocidad es discontinua}, exigiendo a la planta un cambio
+instantáneo que ningún lazo de banda finita puede seguir sin un transitorio de
+esfuerzo elevado.
+
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/A/consignas_originales.png}
+	\caption{Consignas originales}
+	\label{fig:5_2_5a_consignas_originales}
+\end{figure}
+
+\subparagraph{Restricción impuesta: perfil trapezoidal de velocidad}~\\
+
+Puesto que el problema está en la consigna, la corrección se impone sobre ella y
+no sobre el actuador (saturar el torque degradaría el seguimiento e introduciría
+\emph{windup}). Se reemplaza el trapecio de posición por un \textbf{perfil
+	trapezoidal de velocidad}: los saltos de $\omega_m^{*}$ se sustituyen por rampas
+de pendiente acotada $\alpha_{max}$, de modo que la aceleración de referencia
+queda limitada por diseño. El generador produce las tres consignas coherentes
+—$\alpha_m^{*}\!\to\!\int\!\to\!\omega_m^{*}\!\to\!\int\!\to\!\theta_m^{*}$— por
+doble integración de un tren de pulsos de aceleración, garantizando
+$\omega_m^{*}=\dot\theta_m^{*}$ (a diferencia de un filtro pasabajos, que no
+acota la aceleración ni preserva la consistencia entre señales). La consigna de
+velocidad ya rampada se inyecta directamente al PID.
+
+El valor de $\alpha_{max}$ se dimensiona desde el presupuesto de corriente: el
+torque disponible para acelerar es el que resta tras vencer fricción y gravedad,
+\begin{equation}
+	\alpha_{max}=\frac{K_t\,i_{qs}^{pk}-b_{eq}\,\omega_{cru}-g\,k_l/r}{J_{eq}},
+	\label{eq:alpha_max}
+\end{equation}
+con $K_t=\tfrac{3}{2}P_p\lambda'_{mr}=0{,}072$~N$\cdot$m/A. Evaluada en el peor
+caso de carga ($m_l=1{,}5$~kg) con $i_{qs}^{pk}=I_{s,max}^{pk}=2{,}83$~A resulta
+$\alpha_{max}\approx2{,}6\times10^{3}$~rad/s$^2$; se adopta
+$\boxed{\alpha_{max}=2000~\text{rad/s}^2}$, dejando $\sim\!30\%$ de margen. El
+tiempo de rampa de aceleración es $t_{acc}=\omega_{cru}/\alpha_{max}=75{,}4$~ms,
+apenas el $1{,}5\%$ de los $5$~s del movimiento: el recorrido macroscópico del
+brazo es indistinguible del original.
+
+\subparagraph{Verificación}~\\
+
+Se re-simula el seguimiento con la consigna suavizada. Las consignas generadas
+(Fig.~\ref{fig:5_2_5a_consignas}) confirman el perfil: $\theta_m^{*}$ recorre el
+trapecio completo $0\!\to\!240\pi\!\to\!0$~rad, con $\omega_m^{*}$ rampada a
+$\pm150{,}8$~rad/s y $\alpha_m^{*}$ acotada a $\pm2000$~rad/s$^2$.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/A/consignas.png}
+	\caption{Consignas del perfil trapezoidal de velocidad: aceleración acotada
+		($\alpha_m^{*}$), velocidad rampada ($\omega_m^{*}$) y posición
+		($\theta_m^{*}$), coherentes por doble integración.}
+	\label{fig:5_2_5a_consignas}
+\end{figure}
+
+El efecto sobre las variables críticas es contundente (Tabla~\ref{tab:5_2_5_a_comparacion}):
+la velocidad del motor (Fig.~\ref{fig:5_2_5a_wm}) alcanza el crucero en rampa
+\textbf{sin el sobrepico} del $42\%$ que producía el escalón anterior. La
+corriente $i_{qs}^{r}$ (Fig.~\ref{fig:5_2_5a_iqs}) reduce su pico de $53{,}9$~A a
+$\approx0{,}78$~A: los impulsos de esquina desaparecen, quedando sólo un breve
+transitorio del lazo en cada quiebre de aceleración, montado sobre la senoide de
+gravedad de crucero. El torque de caja (Fig.~\ref{fig:5_2_5a_Tq}) cae de $132$ a
+$\approx2$~N$\cdot$m, y el módulo de tensión (Fig.~\ref{fig:5_2_5a_vqd}) de
+$2403$ a $\approx8{,}1$~V. Las tres variables quedan holgadamente dentro de sus
+límites con una única restricción.
+
+\begin{table}[H]
+	\centering
+	\caption{Efecto de la restricción de aceleración sobre las variables que
+		violaban el límite (esquinas de la consigna).}
+	\label{tab:5_2_5_a_comparacion}
+	\small
+	\begin{tabular}{l c c c c}
+		\hline
+		\textbf{Variable} & \textbf{Límite} & \textbf{Trapecio pos.} & \textbf{Trapecio vel.} & \textbf{¿Cumple?} \\
+		\hline
+		$T_q$ pico [N$\cdot$m]     & $45{,}0$  & $132$   & $\approx2$    & Sí \\
+		$i_{qs}^{r}$ pico [A]      & $2{,}83$  & $53{,}9$ & $0{,}78$     & Sí \\
+		$v_{qd}^{r}$ pico [V]      & $39{,}19$ & $2403$  & $8{,}1$       & Sí \\
+		$\omega_m$ pico [rad/s]    & $691{,}15$& $214$   & $150{,}8$     & Sí \\
+		\hline
+	\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/A/omega_m.png}
+	\caption{Velocidad del motor con la consigna suavizada: alcanza el crucero
+		$\pm150{,}8$~rad/s en rampa, sin el sobrepico del escalón previo.}
+	\label{fig:5_2_5a_wm}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/A/i_qs.png}
+	\caption{Corriente de cuadratura $i_{qs}^{r}$: pico reducido a
+		$\approx0{,}78$~A (frente a $53{,}9$~A). Sólo persiste el transitorio del
+		lazo en cada esquina, sobre la senoide de gravedad de crucero.}
+	\label{fig:5_2_5a_iqs}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/A/Tq.png}
+	\caption{Torque de salida de la caja $T_q$: pico reducido a
+		$\approx2$~N$\cdot$m (frente a $132$~N$\cdot$m), dentro del límite de
+		$45$~N$\cdot$m.}
+	\label{fig:5_2_5a_Tq}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/A/v_qd.png}
+	\caption{Módulo de tensión de estator $v_{qd}^{r}$: pico reducido a
+		$\approx8{,}1$~V (frente a $2403$~V), dentro del límite de $39{,}19$~V.}
+	\label{fig:5_2_5a_vqd}
+\end{figure}
+
+\subparagraph{Síntesis del inciso}~\\
+
+La auditoría reveló que el diseño nominal viola tres límites pico (torque de
+caja, corriente y tensión) en las esquinas de la consigna trapezoidal de
+posición. Identificada la causa primera —aceleración de referencia impulsiva— la
+restricción de acotar dicha aceleración mediante un perfil trapezoidal de
+velocidad, dimensionada desde el presupuesto de corriente
+\eqref{eq:alpha_max}, lleva las tres variables a cumplir simultáneamente, con
+márgenes amplios y sin degradar el seguimiento (el brazo completa el mismo
+recorrido $75$~ms más lento). Las variables no críticas (velocidades, frecuencia,
+temperatura) ya cumplían con holgura y conservan su margen. Se mejora además el
+seguimiento, al eliminarse el sobrepico de velocidad asociado al escalón de
+referencia.
 
 \subsubsection*{5.2.5. Verificación de desempeño y/o mejoras}
 \addcontentsline{toc}{subsubsection}{5.2.5. Verificación de desempeño y/o mejoras}
