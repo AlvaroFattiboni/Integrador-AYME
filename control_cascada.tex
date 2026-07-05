@@ -1586,222 +1586,281 @@ validado en seguimiento nominal; su robustez ante perturbaciones y variación de
 carga se evalúa en el inciso siguiente.
 
 
-%% =====================================================================
-%%  CONTENIDO DEL INCISO 5.2.4.b  -  Rechazo a perturbaciones (escalón)
-%%  Insertar dentro de 5.2.4, tras el análisis de seguimiento nominal (a)
-%%  Figuras en Imagenes/5.2.4/B/
-%% =====================================================================
-%
-%\begin{center}
-%	\fbox{\parbox{0.9\linewidth}{\centering\Huge\bfseries
-%			VER LO DE LOS VALORES DE CARGA MÁXIMA
-%	}}
-%\end{center}
-%\vspace{1em}
-%
-%\paragraph{5.2.4.b — Rechazo a perturbaciones (cambios en escalón)}~\\
-%
-%Se evalúa la respuesta de la cascada ante un par de carga externo aplicado como
-%escalón. Sobre la consigna trapezoidal \eqref{eq:setpoint_q1}, con el brazo ya
-%detenido en la meseta ($\theta_l=2\pi$, $\omega_m^{*}=0$), se inyecta en el eje de
-%salida un par de contacto $T_{ld}=5$~N$\cdot$m durante la ventana $[8,12]$~s.
-%Referido al eje del motor por la reducción, la perturbación que ve la mecánica es
-%\begin{equation}
-%	d \;=\; \frac{T_{ld}}{r} \;=\; \frac{5}{120} \;=\; 4{,}17\times10^{-2}~\text{N}\!\cdot\!\text{m}.
-%	\label{eq:pert_referida}
-%\end{equation}
-%Se emplean los valores \textbf{nominales} de carga ($m_l=0$, $b_l=b_l^{nom}$) y el
-%resto de las condiciones del inciso~5.2.4.a.
-%
-%\paragraph{Respuesta de la mecánica}~\\
-%
-%La respuesta observada es la firma característica de un lazo que \textbf{no controla
-%	posición}: la cascada regula velocidad (la consigna de posición se deriva a
-%$\omega_m^{*}$ antes del PID \eqref{eq:pid_integradores}), y la posición medida
-%$\theta_m$ sólo entra al observador, nunca a un lazo de realimentación de posición.
-%En consecuencia, la perturbación produce un \textbf{corrimiento permanente} de la
-%posición: mientras $T_{ld}$ actúa, $\theta_m$ deriva en rampa
-%(Fig.~\ref{fig:5_2_4b_theta}), separándose de la referencia $\theta_m^{*}$ que
-%permanece fija; al retirarse la perturbación en $t=12$~s la deriva se detiene, pero
-%el offset acumulado \textbf{no se recupera}. El error de seguimiento
-%$e_\theta=\theta_m^{*}-\theta_m$ (Fig.~\ref{fig:5_2_4b_error_seg}) es, por tanto,
-%una rampa durante la ventana perturbada que se congela en su valor final
-%$\approx 5{,}25$~rad en el eje del motor ($5{,}25/r\approx0{,}044$~rad~$\approx2{,}5^\circ$
-%en el brazo).
-%
-%\begin{figure}[H]
-%	\centering
-%	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/B/theta_comparacion.png}
-%	\caption{Posición ante $T_{ld}$: la real $\theta_m$ (y la estimada
-%		$\hat\theta_m$, superpuesta) deriva en rampa durante $[8,12]$~s y queda
-%		desplazada respecto de la referencia $\theta_m^{*}$ (constante).}
-%	\label{fig:5_2_4b_theta}
-%\end{figure}
-%
-%\begin{figure}[H]
-%	\centering
-%	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/B/error_seguimiento.png}
-%	\caption{Error de seguimiento $e_\theta=\theta_m^{*}-\theta_m$: rampa mientras
-%		actúa la perturbación, congelada en $\approx5{,}25$~rad tras retirarla.}
-%	\label{fig:5_2_4b_error_seg}
-%\end{figure}
-%
-%\paragraph{Origen y propagación del error de estado estacionario}~\\
-%
-%El punto conceptual central del inciso es \emph{por qué} la velocidad real se
-%estanca en un valor no nulo constante (Fig.~\ref{fig:5_2_4b_omega}) mientras el
-%controlador ``cree'' estar en régimen. El error nace en el observador y se
-%propaga al lazo en cuatro pasos.
-%
-%\emph{(1) La perturbación es una entrada desconocida para el observador.} El
-%observador \eqref{eq:obs_theta}--\eqref{eq:obs_omega} replica la planta nominal
-%alimentada con $T_m^{**}$, pero $T_{ld}$ entra \textbf{sólo en la planta física},
-%no en el modelo. Con $x=[\theta_m\ \omega_m]^{T}$ y $\hat x$ el estimado, el error
-%$e=x-\hat x$ evoluciona según
-%\begin{equation}
-%	\dot e = (A-LC)\,e \;+\; \begin{bmatrix}0\\[2pt]-\,d/J_{eq}\end{bmatrix},
-%	\label{eq:error_obs_pert}
-%\end{equation}
-%donde el término $Bu$ se cancela (observador y planta comparten $T_m^{**}$) pero el
-%término de perturbación \textbf{no}, porque el observador lo ignora. A diferencia
-%del caso nominal —donde $e\to0$—, con $d$ constante el error converge a un
-%\textbf{valor de régimen no nulo}. Imponiendo $\dot e=0$ en \eqref{eq:error_obs_pert}:
-%\begin{equation}
-%	e_{\theta,ss} = -\frac{d}{J_{eq}\,K_{o\omega}} \approx -2{,}06\times10^{-4}~\text{rad},
-%	\qquad
-%	e_{\omega,ss} = K_{o\theta}\,e_{\theta,ss} \approx -1{,}32~\text{rad/s}.
-%	\label{eq:error_ss_obs}
-%\end{equation}
-%
-%\emph{(2) El error vive en la velocidad, no en la posición.} La estructura del
-%observador reparte el sesgo de forma muy asimétrica: en posición es
-%\textbf{despreciable} ($\sim\!10^{-4}$~rad, imperceptible en $\theta$), pero en
-%velocidad es \textbf{grande} ($-1{,}32$~rad/s). Esto se confirma en la
-%Fig.~\ref{fig:5_2_4b_error_est}: $\varepsilon_\theta=\theta_m-\hat\theta_m$ se
-%estabiliza exactamente en $-2{,}05\times10^{-4}$~rad durante la perturbación,
-%coincidiendo con \eqref{eq:error_ss_obs}.
-%
-%\emph{(3) El controlador regula la variable equivocada.} Al no existir sensor de
-%velocidad, el PID realimenta $\hat\omega_m$, no $\omega_m$. Sus integradores hacen
-%su trabajo con precisión \emph{sobre el estimado}: fuerzan $\hat\omega_m\to
-%\omega_m^{*}=0$. Pero como $\omega_m=\hat\omega_m+e_{\omega,ss}$, la velocidad
-%\textbf{real} queda clavada en $e_{\omega,ss}\approx-1{,}32$~rad/s. En la
-%Fig.~\ref{fig:5_2_4b_omega} se ve el mecanismo con toda claridad: $\hat\omega_m$
-%(azul) permanece en cero —para el controlador todo está en régimen— mientras
-%$\omega_m$ (rojo) se sostiene en $-1{,}32$~rad/s. El control es literalmente ciego
-%a ese error.
-%
-%\emph{(4) Se integra en un offset permanente de posición.} Una velocidad real
-%constante no nula, integrada durante los 4~s de perturbación, produce el
-%corrimiento $\lvert e_{\omega,ss}\rvert\cdot 4\,\text{s}\approx5{,}3$~rad del eje
-%del motor que domina las Figs.~\ref{fig:5_2_4b_theta}--\ref{fig:5_2_4b_error_seg}.
-%Al retirarse $T_{ld}$, el observador vuelve a converger ($e\to0$) y $\omega_m$
-%regresa a cero, pero la posición perdida no se restituye: sin lazo de posición,
-%nada la recupera.
-%
-%\begin{figure}[H]
-%	\centering
-%	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/B/omega_m_comparacion.png}
-%	\caption{Velocidad real $\omega_m$ (rojo) y estimada $\hat\omega_m$ (azul):
-%		el observador regula $\hat\omega_m$ a cero, dejando $\omega_m$ sesgada en
-%		$e_{\omega,ss}\approx-1{,}32$~rad/s durante la perturbación.}
-%	\label{fig:5_2_4b_omega}
-%\end{figure}
-%
-%\begin{figure}[H]
-%	\centering
-%	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/B/error_estimacion.png}
-%	\caption{Error de estimación $\varepsilon_\theta=\theta_m-\hat\theta_m$:
-%		sesgo de régimen $-2{,}05\times10^{-4}$~rad, coincidente con
-%		\eqref{eq:error_ss_obs}. El error de estimación en posición es minúsculo;
-%		el sesgo relevante se aloja en la velocidad.}
-%	\label{fig:5_2_4b_error_est}
-%\end{figure}
-%
-%La conclusión de diseño es que la \textbf{acción integral del PID no rechaza esta
-%	perturbación}, porque opera sobre una estimación que el propio observador
-%``limpia'' del efecto de $T_{ld}$. El sesgo es estructural: cualquier entrada
-%no modelada por el observador (par de carga, residuos de compensación) rompe la
-%cancelación en \eqref{eq:error_obs_pert} y aparece como error persistente. La
-%solución canónica —aumentar el observador con un estado de perturbación
-%$\hat T_l$ que estime y realimente el par desconocido— se aborda en el
-%inciso~5.2.5.b.
-%
-%\paragraph{Corriente y factibilidad}~\\
-%
-%La corriente de cuadratura (Fig.~\ref{fig:5_2_4b_iqs}) confirma que el accionamiento
-%\textbf{sí produce} el par para oponerse a la carga: durante $[8,12]$~s se establece
-%en
-%\begin{equation}
-%	i_{qs}^{r} = \frac{d}{K_t} = \frac{T_{ld}}{r\,K_t}\approx 0{,}578~\text{A},
-%	\label{eq:iqs_pert}
-%\end{equation}
-%con $K_t=\tfrac{3}{2}P_p\lambda'_{mr}=0{,}072$~N$\cdot$m/A \eqref{eq:Kt_campo}. El
-%valor queda cómodamente por debajo de $I_{s,max}=2$~A: la perturbación es
-%físicamente sostenible. Sobre este nivel se superpone una leve pendiente
-%descendente, coherente con \eqref{eq:iqs_descomposicion}: al derivar el brazo en
-%$\approx-0{,}044$~rad desde $\theta_l=2\pi$, la gravedad deja de ser nula y reduce
-%la demanda de corriente en $\sim\!0{,}013$~A. Tras $t=12$~s persiste un pequeño
-%offset negativo ($\approx-0{,}01$~A): el par gravitatorio residual necesario para
-%sostener el brazo en su nueva posición. Los ejes $d$ y $0$ permanecen nulos.
-%
-%\begin{figure}[H]
-%	\centering
-%	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/B/corrientes_q_d_0.png}
-%	\caption{Corrientes $qd0$ ante la perturbación: $i_{qs}^{r}\approx0{,}578$~A
-%		sostiene el par de carga; leve deriva por gravedad y offset residual tras
-%		$t=12$~s. $i_{ds}^{r}$ e $i_{0s}^{r}$ nulas.}
-%	\label{fig:5_2_4b_iqs}
-%\end{figure}
-%
-%\paragraph{Huella térmica}~\\
-%
-%A diferencia del reposo nominal (corriente nula), aquí circula corriente sostenida
-%durante los 4~s de perturbación, de modo que la temperatura de estator
-%(Fig.~\ref{fig:5_2_4b_Ts}) crece de forma \textbf{aproximadamente lineal} —el
-%calentamiento Joule $P\propto i^2$ es constante y la inercia térmica
-%($\tau_{ts}=120$~s) hace despreciable la disipación al ambiente en esta escala—.
-%El nivel alcanzado ($\sim32{,}2~^\circ$C) queda muy por debajo del límite
-%$T_{s,max}=115~^\circ$C.
-%
-%\begin{figure}[H]
-%	\centering
-%	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/B/Ts.png}
-%	\caption{Temperatura de estator durante la perturbación: rampa lineal por
-%		calentamiento Joule sostenido de $i_{qs}^{r}$, con leve caída tras $t=12$~s.}
-%	\label{fig:5_2_4b_Ts}
-%\end{figure}
-%
-%\paragraph{Variación de la carga mecánica}~\\
-%
-%Con la variación máxima de carga ($m_l=1{,}5$~kg $\Rightarrow J_l=0{,}458$~kg$\cdot$m$^2$,
-%$k_l=1{,}0$~kg$\cdot$m), el sesgo de estimación \eqref{eq:error_ss_obs} es
-%\textbf{inmune al cambio de inercia}: como $L$ no depende de $J_{eq}$
-%\eqref{eq:ganancias_observador} —$C$ sólo observa posición—, los polos del
-%observador permanecen en $-3200$~rad/s. El efecto nuevo es que el descalce entre la
-%carga real y la nominal usada por el compensador de gravedad
-%\eqref{eq:precomputed_torque} actúa como una \textbf{segunda perturbación no
-%	modelada, dependiente de la posición}, que se suma al par de contacto con idéntico
-%mecanismo de propagación. El rechazo estructural del sesgo, por tanto, no mejora
-%con la variación de carga; refuerza la necesidad del observador de perturbación
-%del inciso siguiente.
-%
-%\paragraph{Síntesis del inciso}~\\
-%
-%El ensayo revela el límite de la arquitectura nominal: ante un escalón de carga, la
-%cascada de velocidad con observador de estado \textbf{no rechaza la perturbación en
-%	régimen}. El accionamiento entrega el par correcto \eqref{eq:iqs_pert}, pero la
-%posición sufre un corrimiento permanente porque (i) no hay lazo de posición que lo
-%corrija y (ii) la acción integral realimenta un estimado del que el observador ha
-%``filtrado'' el efecto del par desconocido \eqref{eq:error_obs_pert}. El
-%sesgo se localiza en la velocidad estimada y se propaga a la posición real por
-%integración. Este comportamiento —correcto y esperable dado el diseño— motiva la
-%mejora del inciso~5.2.5.b: la incorporación de un observador de perturbación que
-%estime $T_l$ y lo compense, restaurando el rechazo en estado estacionario.
-%
-%
-%\subsubsection*{5.2.5. Verificación de desempeño y/o mejoras}
-%\addcontentsline{toc}{subsubsection}{5.2.5. Verificación de desempeño y/o mejoras}
-%
-%\subsubsection*{5.2.6. Versión final: Discretización del Controlador completo}
-%\addcontentsline{toc}{subsubsection}{5.2.6. Versión final: Discretización del Controlador completo}
+% =====================================================================
+%  CONTENIDO DEL INCISO 5.2.4.b  -  Rechazo a perturbaciones (escalón)
+%  Insertar dentro de 5.2.4, tras el análisis de seguimiento nominal (a)
+%  Figuras en Imagenes/5.2.4/B/
+% =====================================================================
+
+\paragraph{5.2.4.b — Rechazo a perturbaciones (cambios en escalón)}~\\
+
+Se evalúa la respuesta de la cascada ante un par de carga externo aplicado como
+escalón. Sobre la consigna trapezoidal \eqref{eq:setpoint_q1}, con el brazo ya
+detenido en la meseta ($\theta_l=2\pi$, $\omega_m^{*}=0$), se inyecta en el eje de
+salida un par de contacto $T_{ld}=5$~N$\cdot$m durante la ventana $[8,12]$~s.
+Referido al eje del motor por la reducción, la perturbación que ve la mecánica es
+\begin{equation}
+	d \;=\; \frac{T_{ld}}{r} \;=\; \frac{5}{120} \;=\; 4{,}17\times10^{-2}~\text{N}\!\cdot\!\text{m}.
+	\label{eq:pert_referida}
+\end{equation}
+Se emplean los valores \textbf{nominales} de carga ($m_l=0$, $b_l=b_l^{nom}$) y el
+resto de las condiciones del inciso~5.2.4.a.
+
+\paragraph{Respuesta de la mecánica}~\\
+
+La respuesta observada es la firma característica de un lazo que \textbf{no controla
+	posición}: la cascada regula velocidad (la consigna de posición se deriva a
+$\omega_m^{*}$ antes del PID \eqref{eq:pid_integradores}), y la posición medida
+$\theta_m$ sólo entra al observador, nunca a un lazo de realimentación de posición.
+En consecuencia, la perturbación produce un \textbf{corrimiento permanente} de la
+posición: mientras $T_{ld}$ actúa, $\theta_m$ deriva en rampa
+(Fig.~\ref{fig:5_2_4b_theta}), separándose de la referencia $\theta_m^{*}$ que
+permanece fija; al retirarse la perturbación en $t=12$~s la deriva se detiene, pero
+el offset acumulado \textbf{no se recupera}. El error de seguimiento
+$e_\theta=\theta_m^{*}-\theta_m$ (Fig.~\ref{fig:5_2_4b_error_seg}) es, por tanto,
+una rampa durante la ventana perturbada que se congela en su valor final
+$\approx 5{,}25$~rad en el eje del motor ($5{,}25/r\approx0{,}044$~rad~$\approx2{,}5^\circ$
+en el brazo).
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/B/theta_comparacion.png}
+	\caption{Posición ante $T_{ld}$: la real $\theta_m$ (y la estimada
+		$\hat\theta_m$, superpuesta) deriva en rampa durante $[8,12]$~s y queda
+		desplazada respecto de la referencia $\theta_m^{*}$ (constante).}
+	\label{fig:5_2_4b_theta}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/B/error_seguimiento.png}
+	\caption{Error de seguimiento $e_\theta=\theta_m^{*}-\theta_m$: rampa mientras
+		actúa la perturbación, congelada en $\approx5{,}25$~rad tras retirarla.}
+	\label{fig:5_2_4b_error_seg}
+\end{figure}
+
+\paragraph{Origen y propagación del error de estado estacionario}~\\
+
+El punto conceptual central del inciso es \emph{por qué} la velocidad real se
+estanca en un valor no nulo constante (Fig.~\ref{fig:5_2_4b_omega}) mientras el
+controlador ``cree'' estar en régimen. El error nace en el observador y se
+propaga al lazo en cuatro pasos.
+
+\emph{(1) La perturbación es una entrada desconocida para el observador.} El
+observador \eqref{eq:obs_theta}--\eqref{eq:obs_omega} replica la planta nominal
+alimentada con $T_m^{**}$, pero $T_{ld}$ entra \textbf{sólo en la planta física},
+no en el modelo. Con $x=[\theta_m\ \omega_m]^{T}$ y $\hat x$ el estimado, el error
+$e=x-\hat x$ evoluciona según
+\begin{equation}
+	\dot e = (A-LC)\,e \;+\; \begin{bmatrix}0\\[2pt]-\,d/J_{eq}\end{bmatrix},
+	\label{eq:error_obs_pert}
+\end{equation}
+donde el término $Bu$ se cancela (observador y planta comparten $T_m^{**}$) pero el
+término de perturbación \textbf{no}, porque el observador lo ignora. A diferencia
+del caso nominal —donde $e\to0$—, con $d$ constante el error converge a un
+\textbf{valor de régimen no nulo}. Imponiendo $\dot e=0$ en \eqref{eq:error_obs_pert}:
+\begin{equation}
+	e_{\theta,ss} = -\frac{d}{J_{eq}\,K_{o\omega}} \approx -2{,}06\times10^{-4}~\text{rad},
+	\qquad
+	e_{\omega,ss} = K_{o\theta}\,e_{\theta,ss} \approx -1{,}32~\text{rad/s}.
+	\label{eq:error_ss_obs}
+\end{equation}
+
+\emph{(2) El error vive en la velocidad, no en la posición.} La estructura del
+observador reparte el sesgo de forma muy asimétrica: en posición es
+\textbf{despreciable} ($\sim\!10^{-4}$~rad, imperceptible en $\theta$), pero en
+velocidad es \textbf{grande} ($-1{,}32$~rad/s). Esto se confirma en la
+Fig.~\ref{fig:5_2_4b_error_est}: $\varepsilon_\theta=\theta_m-\hat\theta_m$ se
+estabiliza exactamente en $-2{,}05\times10^{-4}$~rad durante la perturbación,
+coincidiendo con \eqref{eq:error_ss_obs}.
+
+\emph{(3) El controlador regula la variable equivocada.} Al no existir sensor de
+velocidad, el PID realimenta $\hat\omega_m$, no $\omega_m$. Sus integradores hacen
+su trabajo con precisión \emph{sobre el estimado}: fuerzan $\hat\omega_m\to
+\omega_m^{*}=0$. Pero como $\omega_m=\hat\omega_m+e_{\omega,ss}$, la velocidad
+\textbf{real} queda clavada en $e_{\omega,ss}\approx-1{,}32$~rad/s. En la
+Fig.~\ref{fig:5_2_4b_omega} se ve el mecanismo con toda claridad: $\hat\omega_m$
+(azul) permanece en cero —para el controlador todo está en régimen— mientras
+$\omega_m$ (rojo) se sostiene en $-1{,}32$~rad/s. El control es literalmente ciego
+a ese error.
+
+\emph{(4) Se integra en un offset permanente de posición.} Una velocidad real
+constante no nula, integrada durante los 4~s de perturbación, produce el
+corrimiento $\lvert e_{\omega,ss}\rvert\cdot 4\,\text{s}\approx5{,}3$~rad del eje
+del motor que domina las Figs.~\ref{fig:5_2_4b_theta}--\ref{fig:5_2_4b_error_seg}.
+Al retirarse $T_{ld}$, el observador vuelve a converger ($e\to0$) y $\omega_m$
+regresa a cero, pero la posición perdida no se restituye: sin lazo de posición,
+nada la recupera.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/B/omega_m_comparacion.png}
+	\caption{Velocidad real $\omega_m$ (rojo) y estimada $\hat\omega_m$ (azul):
+		el observador regula $\hat\omega_m$ a cero, dejando $\omega_m$ sesgada en
+		$e_{\omega,ss}\approx-1{,}32$~rad/s durante la perturbación.}
+	\label{fig:5_2_4b_omega}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/B/error_estimacion.png}
+	\caption{Error de estimación $\varepsilon_\theta=\theta_m-\hat\theta_m$:
+		sesgo de régimen $-2{,}05\times10^{-4}$~rad, coincidente con
+		\eqref{eq:error_ss_obs}. El error de estimación en posición es minúsculo;
+		el sesgo relevante se aloja en la velocidad.}
+	\label{fig:5_2_4b_error_est}
+\end{figure}
+
+La conclusión de diseño es que la \textbf{acción integral del PID no rechaza esta
+	perturbación}, porque opera sobre una estimación que el propio observador
+``limpia'' del efecto de $T_{ld}$. El sesgo es estructural: cualquier entrada
+no modelada por el observador (par de carga, residuos de compensación) rompe la
+cancelación en \eqref{eq:error_obs_pert} y aparece como error persistente. La
+solución canónica —aumentar el observador con un estado de perturbación
+$\hat T_l$ que estime y realimente el par desconocido— se aborda en el
+inciso~5.2.5.b.
+
+\paragraph{Corriente y factibilidad}~\\
+
+La corriente de cuadratura (Fig.~\ref{fig:5_2_4b_iqs}) confirma que el accionamiento
+\textbf{sí produce} el par para oponerse a la carga: durante $[8,12]$~s se establece
+en
+\begin{equation}
+	i_{qs}^{r} = \frac{d}{K_t} = \frac{T_{ld}}{r\,K_t}\approx 0{,}578~\text{A},
+	\label{eq:iqs_pert}
+\end{equation}
+con $K_t=\tfrac{3}{2}P_p\lambda'_{mr}=0{,}072$~N$\cdot$m/A \eqref{eq:Kt_campo}. El
+valor queda cómodamente por debajo de $I_{s,max}=2$~A: la perturbación es
+físicamente sostenible. Sobre este nivel se superpone una leve pendiente
+descendente, coherente con \eqref{eq:iqs_descomposicion}: al derivar el brazo en
+$\approx-0{,}044$~rad desde $\theta_l=2\pi$, la gravedad deja de ser nula y reduce
+la demanda de corriente en $\sim\!0{,}013$~A. Tras $t=12$~s persiste un pequeño
+offset negativo ($\approx-0{,}01$~A): el par gravitatorio residual necesario para
+sostener el brazo en su nueva posición. Los ejes $d$ y $0$ permanecen nulos.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/B/corrientes_q_d_0.png}
+	\caption{Corrientes $qd0$ ante la perturbación: $i_{qs}^{r}\approx0{,}578$~A
+		sostiene el par de carga; leve deriva por gravedad y offset residual tras
+		$t=12$~s. $i_{ds}^{r}$ e $i_{0s}^{r}$ nulas.}
+	\label{fig:5_2_4b_iqs}
+\end{figure}
+
+\paragraph{Huella térmica}~\\
+
+A diferencia del reposo nominal (corriente nula), aquí circula corriente sostenida
+durante los 4~s de perturbación, de modo que la temperatura de estator
+(Fig.~\ref{fig:5_2_4b_Ts}) crece de forma \textbf{aproximadamente lineal} —el
+calentamiento Joule $P\propto i^2$ es constante y la inercia térmica
+($\tau_{ts}=120$~s) hace despreciable la disipación al ambiente en esta escala—.
+El nivel alcanzado ($\sim32{,}2~^\circ$C) queda muy por debajo del límite
+$T_{s,max}=115~^\circ$C.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/B/Ts.png}
+	\caption{Temperatura de estator durante la perturbación: rampa lineal por
+		calentamiento Joule sostenido de $i_{qs}^{r}$, con leve caída tras $t=12$~s.}
+	\label{fig:5_2_4b_Ts}
+\end{figure}
+
+\paragraph{Variación de la carga mecánica}~\\
+
+Se repite el ensayo de perturbación llevando la carga a su valor máximo
+($m_l=1{,}5$~kg $\Rightarrow J_l=0{,}458$~kg$\cdot$m$^2$, $k_l=1{,}0$~kg$\cdot$m), y
+se contrasta contra el caso nominal ($m_l=0$) analizado arriba. El resultado es, a
+primera vista, contraintuitivo: \textbf{con más carga, todos los errores durante la
+	perturbación disminuyen}. La cadena causal que lo explica es directa y parte de un
+único hecho: la inercia equivalente se triplica
+($J_{eq}^{\text{max}}\approx2{,}3\,J_{eq}^{\text{nom}}$).
+
+\emph{(1) Más inercia $\Rightarrow$ menor sesgo de estimación.} El sesgo de régimen
+del observador \eqref{eq:error_ss_obs} es \textbf{inversamente proporcional a
+	$J_{eq}$}: el par de contacto $d$ es fijo, pero sobre una inercia mayor imprime
+\emph{menos aceleración}, de modo que la discrepancia que el observador debe
+sostener en régimen es más chica. El error de estimación de posición cae de
+$-2{,}05\times10^{-4}$~rad a $\approx-8{,}9\times10^{-5}$~rad
+(Fig.~\ref{fig:5_2_4b_error_est_ml}), en la proporción esperada
+$J_{eq}^{\text{nom}}/J_{eq}^{\text{max}}$.
+
+\emph{(2) Menor sesgo de estimación $\Rightarrow$ menor offset de velocidad.} Como
+$e_{\omega,ss}=K_{o\theta}\,e_{\theta,ss}$, la velocidad real queda clavada en un
+valor más pequeño: $\approx-0{,}57$~rad/s frente a los $-1{,}32$~rad/s del caso
+nominal (Fig.~\ref{fig:5_2_4b_omega_ml}). El mecanismo es idéntico —$\hat\omega_m$
+sigue regulada a cero y $\omega_m$ real queda sesgada— pero la magnitud del sesgo se
+reduce a menos de la mitad.
+
+\emph{(3) Menor offset de velocidad $\Rightarrow$ menor corrimiento de posición.} El
+offset permanente de posición es la integral de esa velocidad sesgada durante los
+4~s de perturbación: $\lvert e_{\omega,ss}\rvert\cdot4\,\text{s}$ pasa de
+$\approx5{,}3$~rad a $\approx2{,}3$~rad. El valor final de la consigna real se aparta
+\emph{menos} de la referencia (Figs.~\ref{fig:5_2_4b_theta_ml}--\ref{fig:5_2_4b_error_seg_ml}),
+y el error de seguimiento en régimen se reduce en la misma proporción.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/Variacion_m_l/omega_m_comparacion.png}
+	\caption{Carga máxima: velocidad real $\omega_m$ y estimada $\hat\omega_m$ ante la
+		perturbación. El sesgo de velocidad se reduce a $\approx-0{,}57$~rad/s (contra
+		$-1{,}32$~rad/s nominal) por el aumento de $J_{eq}$.}
+	\label{fig:5_2_4b_omega_ml}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/Variacion_m_l/error_estimacion.png}
+	\caption{Carga máxima: error de estimación
+		$\varepsilon_\theta=\theta_m-\hat\theta_m$, con sesgo de régimen
+		$\approx-8{,}9\times10^{-5}$~rad, menor que el nominal por ser
+		$e_{\theta,ss}\propto1/J_{eq}$.}
+	\label{fig:5_2_4b_error_est_ml}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/Variacion_m_l/theta_comparacion.png}
+	\caption{Carga máxima: posición real $\theta_m$, referencia $\theta_m^{*}$ y
+		estimada $\hat\theta_m$. El corrimiento permanente durante la perturbación
+		($\approx2{,}3$~rad) es menor que en el caso nominal ($\approx5{,}3$~rad).}
+	\label{fig:5_2_4b_theta_ml}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/Variacion_m_l/error_seguimiento.png}
+	\caption{Carga máxima: error de seguimiento $e_\theta=\theta_m^{*}-\theta_m$
+		durante la perturbación, reducido respecto del caso nominal en la proporción
+		$J_{eq}^{\text{nom}}/J_{eq}^{\text{max}}$.}
+	\label{fig:5_2_4b_error_seg_ml}
+\end{figure}
+
+\paragraph{Síntesis del inciso}~\\
+
+El ensayo revela el límite de la arquitectura nominal: ante un escalón de carga, la
+cascada de velocidad con observador de estado \textbf{no rechaza la perturbación en
+	régimen}. El accionamiento entrega el par correcto \eqref{eq:iqs_pert} y se opone
+a la carga, pero la posición sufre un \textbf{corrimiento permanente} porque (i) no
+hay lazo de posición que lo corrija y (ii) la acción integral realimenta un estimado
+del que el observador ha ``filtrado'' el efecto del par desconocido
+\eqref{eq:error_obs_pert}. El sesgo se localiza en la velocidad estimada y se
+propaga a la posición real por integración.
+
+La variación de carga no altera esta conclusión estructural: al llevar $m_l$ a su
+máximo, todos los errores de la perturbación \emph{disminuyen} —por ser
+$e_{ss}\propto1/J_{eq}$, una inercia mayor absorbe mejor un par de contacto fijo—
+pero \textbf{el rechazo en régimen sigue siendo nulo}. Cambia la magnitud del sesgo,
+no su existencia: no hay ningún mecanismo en la arquitectura nominal que lleve el
+error de posición a cero, con carga nominal o máxima.
+
+Este comportamiento —correcto y esperable dado el diseño— motiva la mejora del
+inciso~5.2.5.b: la incorporación de un \textbf{observador de perturbación} que
+estime $\hat T_l$ y lo compense, la única vía para restaurar el rechazo en estado
+estacionario e independizar el desempeño del valor de la carga.
+
+
+\subsubsection*{5.2.5. Verificación de desempeño y/o mejoras}
+\addcontentsline{toc}{subsubsection}{5.2.5. Verificación de desempeño y/o mejoras}
+
+\subsubsection*{5.2.6. Versión final: Discretización del Controlador completo}
+\addcontentsline{toc}{subsubsection}{5.2.6. Versión final: Discretización del Controlador completo}
