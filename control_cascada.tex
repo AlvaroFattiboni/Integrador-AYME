@@ -2049,6 +2049,144 @@ temperatura) ya cumplían con holgura y conservan su margen. Se mejora además e
 seguimiento, al eliminarse el sobrepico de velocidad asociado al escalón de
 referencia.
 
+
+\paragraph{5.2.5.b — Observador: rechazo de perturbación en régimen}~\\
+
+La consigna pide verificar si el observador presenta error de estimación de
+régimen permanente ante una perturbación de carga. El ensayo del inciso~5.2.4.b ya
+lo constató: ante el escalón $T_{ld}$, el error de estimación \textbf{no converge a
+	cero} sino a un valor de régimen no nulo \eqref{eq:error_ss_obs}. Este apartado
+diagnostica su causa estructural y propone el esquema que lo lleva a cero para
+perturbación constante.
+
+\subparagraph{Diagnóstico: falta acción integral sobre el par desconocido}~\\
+
+El observador de orden reducido corrige sus estimados con la realimentación
+\emph{proporcional} $L\,e_\theta$ del error de salida
+\eqref{eq:obs_theta}--\eqref{eq:obs_omega}. Ante un par de carga $d=T_{ld}/r$ que su
+modelo no contempla, la dinámica del error queda forzada \eqref{eq:error_obs_pert}
+y —como toda corrección puramente proporcional frente a una entrada constante— se
+estabiliza en un sesgo: el observador \emph{necesita} sostener un $e_\theta\neq0$
+para generar la corrección que suple el torque faltante. La solución es dotarlo de
+\textbf{acción integral} sobre esa perturbación.
+
+\subparagraph{Observador aumentado con estado de perturbación}~\\
+
+Se modela como estado adicional la \emph{aceleración de perturbación}
+$a_d=d/J_{eq}$ —la aceleración que el par de carga desconocido imprime al eje—,
+constante ($\dot a_d=0$, válido para perturbación en escalón). Estimar la
+aceleración, y no el par, permite descontar $\hat a_d$ directamente de la
+aceleración estimada, sin arrastrar $J_{eq}$ en las ganancias. El estado se amplía
+a $x=[\theta_m\ \omega_m\ a_d]^{T}$:
+\begin{equation}
+	A_a=\begin{bmatrix}0&1&0\\0&0&-1\\0&0&0\end{bmatrix},\quad
+	B_a=\begin{bmatrix}0\\[2pt]1/J_{eq}\\[2pt]0\end{bmatrix},\quad
+	C_a=\begin{bmatrix}1&0&0\end{bmatrix}
+	\label{eq:ss_aumentado}
+\end{equation}
+El sistema aumentado conserva la observabilidad —$\operatorname{rango}(\mathcal{O}_a)=3$,
+con $\det(\mathcal{O}_a)=-1\neq0$—, de modo que los tres polos del observador
+se asignan libremente. La ventaja decisiva es que, al incorporar la perturbación
+como estado estimado, deja de ser una entrada no modelada y el error aumentado
+evoluciona \textbf{sin término de forzamiento}:
+\begin{equation}
+	\dot e=(A_a-L_aC_a)\,e \;\xrightarrow{\text{polos en SPI}}\; e\to0,\ \text{incluyendo }\hat a_d\to a_d.
+	\label{eq:error_aumentado}
+\end{equation}
+En forma escalar lista para implementar, con $L_a=[K_{o\theta}\ K_{o\omega}\ K_{od}]^{T}$
+y $\hat a_d$ descontándose directamente de la aceleración estimada (sin pasar por
+$1/J_{eq}$):
+\begin{align}
+	\dot{\hat\theta}_m &= \hat\omega_m + K_{o\theta}\,e_\theta \label{eq:obs_aum_theta}\\[2pt]
+	\dot{\hat\omega}_m &= \frac{T_m^{**}}{J_{eq}}-\hat a_d + K_{o\omega}\,e_\theta \label{eq:obs_aum_omega}\\[2pt]
+	\dot{\hat a}_d &= K_{od}\,e_\theta \label{eq:obs_aum_d}
+\end{align}
+El tercer integrador \eqref{eq:obs_aum_d} es la acción integral buscada: acumula
+mientras $e_\theta\neq0$ y sólo se detiene cuando $\hat a_d$ iguala a la aceleración
+real de la carga, momento en que modelo y planta coinciden y el error de estimación
+se extingue.
+
+\subparagraph{Diseño: asignación de polos triples en $-3200$~rad/s}~\\
+
+El polinomio característico del observador aumentado resulta
+\begin{equation}
+	\det\!\big(sI-(A_a-L_aC_a)\big)=s^{3}+K_{o\theta}\,s^{2}+K_{o\omega}\,s-K_{od}.
+	\label{eq:carac_aumentado}
+\end{equation}
+Igualando al polinomio deseado
+$(s+3200)^{3}=s^{3}+9600\,s^{2}+3{,}072\times10^{7}\,s+3{,}2768\times10^{10}$
+—los tres polos reales iguales en $-3200$~rad/s, coherente con la jerarquía del
+observador base— se obtienen las ganancias:
+\begin{equation}
+	\boxed{K_{o\theta}=9600~\tfrac{1}{\text{s}}}\qquad
+	\boxed{K_{o\omega}=3{,}072\times10^{7}~\tfrac{1}{\text{s}^{2}}}\qquad
+	\boxed{K_{od}=-3200^{3}=-3{,}2768\times10^{10}}
+	\label{eq:ganancias_aumentado}
+\end{equation}
+Las tres ganancias salen directamente de los coeficientes de $(s+3200)^{3}$, sin
+arrastrar $J_{eq}$. Al pasar de un polinomio de segundo a tercer grado, las dos
+mecánicas \textbf{se recalculan} respecto de \eqref{eq:ganancias_observador}:
+$K_{o\theta}$ pasa de $6400$ a $9600$ y $K_{o\omega}$ de $1{,}024\times10^{7}$ a
+$3{,}072\times10^{7}$. El signo $K_{od}<0$ es \emph{necesario}: el término
+independiente $-K_{od}$ debe ser positivo (igual a $3200^{3}$) para que el polinomio
+sea Hurwitz.
+
+\subparagraph{Verificación}~\\
+
+Se repite el ensayo de perturbación del inciso~5.2.4.b (escalón $T_{ld}=5$~N$\cdot$m
+en $[8,12]$~s, carga nominal) con el observador aumentado. El error de estimación
+de posición, que antes se estancaba en $-2{,}05\times10^{-4}$~rad, ahora
+\textbf{converge a cero} durante la perturbación (Fig.~\ref{fig:5_2_5b_error_est}),
+y el estado de perturbación converge a la aceleración que la carga imprime al eje,
+$\hat a_d\to d/J_{eq}\approx2{,}11\times10^{3}$~rad/s$^2$ (equivalente al par
+referido $d=T_{ld}/r\approx4{,}17\times10^{-2}$~N$\cdot$m al multiplicar por $J_{eq}$)
+(Fig.~\ref{fig:5_2_5b_d}). Como $\hat\omega_m$ deja de estar sesgada, el PID —que
+regula $\hat\omega_m\to0$— arrastra ahora la velocidad \textbf{real} a cero: el
+sesgo de $-1{,}32$~rad/s de 5.2.4.b desaparece en régimen
+(Fig.~\ref{fig:5_2_5b_omega}). La corriente de crucero no cambia
+($i_{qs}^{r}=d/K_t\approx0{,}578$~A, \eqref{eq:iqs_pert}): el accionamiento entrega
+el mismo par contra la carga, pero el observador ya no lo ``filtra'' de la señal
+que realimenta.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/B/error_de_estimacion.png}
+	\caption{Error de estimación $\varepsilon_\theta=\theta_m-\hat\theta_m$ con el
+		observador aumentado: converge a cero durante la perturbación, frente al
+		sesgo de $-2{,}05\times10^{-4}$~rad del observador base (5.2.4.b).}
+	\label{fig:5_2_5b_error_est}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/B/d_estimado.png}
+	\caption{Estado de perturbación estimado $\hat a_d$: converge a la aceleración
+		que la carga imprime al eje, $d/J_{eq}\approx2{,}11\times10^{3}$~rad/s$^2$,
+		durante la ventana $[8,12]$~s.}
+	\label{fig:5_2_5b_d}
+\end{figure}
+
+\begin{figure}[H] 
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/B/comparacion_omega.png}
+	\caption{Velocidad real $\omega_m$ y estimada $\hat\omega_m$ con el observador
+		aumentado: al eliminarse el sesgo de estimación, ambas convergen a cero y
+		desaparece la deriva de $-1{,}32$~rad/s de 5.2.4.b.}
+	\label{fig:5_2_5b_omega}
+\end{figure}
+
+\subparagraph{Síntesis del inciso}~\\
+
+El observador aumentado con estado de perturbación restaura el rechazo en régimen
+que la arquitectura nominal no lograba: lleva el error de estimación a cero para
+carga constante \eqref{eq:error_aumentado} y, al des-sesgar $\hat\omega_m$, habilita
+a la acción integral del PID a anular la deriva de velocidad. El único residuo es el
+corrimiento de posición acumulado durante el breve transitorio de convergencia del
+observador —despreciable frente al de 5.2.4.b por la rapidez de los polos en
+$-3200$~rad/s—, no recuperable sin un lazo de posición dedicado, fuera del alcance
+de este inciso.
+
+
 \subsubsection*{5.2.5. Verificación de desempeño y/o mejoras}
 \addcontentsline{toc}{subsubsection}{5.2.5. Verificación de desempeño y/o mejoras}
 
