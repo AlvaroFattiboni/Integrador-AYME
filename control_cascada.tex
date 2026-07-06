@@ -410,7 +410,7 @@ imperceptible en la escala del segundo.
 
 Hasta el inciso b la variable manipulada era la referencia de corriente
 $i_{qs}^{r*}$. El Modulador de Torque completa su función al \textbf{elevar la
-	variable manipulada al torque}: se comanda una consigna $T^*(t)$ y el bloque la
+	variable manipulada al torque}: se comanda una consigna $T_m^*(t)$ y el bloque la
 traduce internamente a la referencia de corriente necesaria. Partiendo de la
 expresión \emph{completa} del torque electromagnético (imán más reluctancia):
 \begin{equation}
@@ -426,10 +426,10 @@ Con $i_{ds}^{r*}=0$ (estrategia base) se recupera $K_t = \tfrac{3}{2}P_p\lambda'
 = 0{,}072$~N$\cdot$m/A, valor que reproduce la equivalencia corriente--torque
 del inciso b. La inversión del torque queda:
 \begin{equation}
-	\boxed{\,i_{qs}^{r*} = \dfrac{T_m^*}{K_t(i_{ds}^{r*})}\,}
+	\boxed{\,i_{qs}^{r*} = \dfrac{T^*}{K_t(i_{ds}^{r*})}\,}
 	\label{eq:inversion_torque}
 \end{equation}
-donde $T_m^*$ es el torque electromagnético a sintetizar (definido más abajo) e
+donde $T^*$ es el torque electromagnético a sintetizar (definido más abajo) e
 $i_{ds}^{r*}$ se enruta directamente como referencia del eje $d$ (canal de campo).
 Conservar el término de reluctancia $(L_d-L_q)\,i_{ds}^{r*}$ en
 \eqref{eq:Kt_campo} es lo que hace la incorporación \emph{adecuada y completa}:
@@ -453,16 +453,16 @@ fcem que el inciso a canceló en lo eléctrico. Para extenderle el mismo criteri
 el modulador sintetiza un par electromagnético que \textbf{prealimenta} la
 fricción a partir de la velocidad medida:
 \begin{equation}
-	T_m^* = T^* + b_{eq}\,\omega_m
+	T^* = T_m^* + b_{eq}\,\omega_m
 	\label{eq:comp_friccion}
 \end{equation}
-Sustituyendo en la mecánica, el término de fricción se cancela exactamente:
+Sustituyendo $T_m$ por $T^*$ en la mecánica, el término de fricción se cancela exactamente:
 \begin{equation}
-	J_{eq}\,\dot\omega_m = T^* - T_l
+	J_{eq}\,\dot\omega_m = T_m^* - T_l
 	\label{eq:mecanica_compensada}
 \end{equation}
 La planta mecánica se reduce a un \textbf{integrador puro de inercia}
-$\omega_m(s)/T^*(s) = 1/(J_{eq}\,s)$: el polo mecánico natural
+$\omega_m(s)/T_m^*(s) = 1/(J_{eq}\,s)$: el polo mecánico natural
 $-b_{eq}/J_{eq} \approx -1{,}11$~rad/s ($\tau \approx 0{,}90$~s) se desplaza al
 origen. Numéricamente $b_{eq}=21{,}94\times10^{-6}$~N$\cdot$m/(rad/s) y
 $J_{eq}=19{,}79\times10^{-6}$~kg$\cdot$m$^2$. Esta compensación es ciega al
@@ -482,8 +482,8 @@ que alimenta los lazos proporcionales del inciso b
  \begin{figure}[H]
 	 	\centering
 	 	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.1/C/DB_modulador_torque_c.png}
-	 	\caption{Modulador de Torque con consigna de torque $T^*$, compensación de
-		 		fricción $b_{eq}\omega_m$ e inversión $i_{qs}^{r*}=T_m^*/K_t(i_{ds}^{r*})$.}
+	 	\caption{Modulador de Torque con consigna de torque $T_m^*$, compensación de
+		 		fricción $b_{eq}\omega_m$ e inversión $i_{qs}^{r*}=T^*/K_t(i_{ds}^{r*})$.}
 	 	\label{fig:DB_modulador_torque_c}
 	 \end{figure}
 
