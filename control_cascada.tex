@@ -2186,6 +2186,113 @@ observador —despreciable frente al de 5.2.4.b por la rapidez de los polos en
 $-3200$~rad/s—, no recuperable sin un lazo de posición dedicado, fuera del alcance
 de este inciso.
 
+\paragraph{5.2.5.c — Comportamiento térmico en operación continua repetitiva}~\\
+
+Se verifica que la temperatura del bobinado de estator no supere el límite
+admisible $T_{s,max}^\circ = 115\,^\circ$C durante operación continua repetitiva
+con el ciclo de movimiento del inciso~5.2.5.a. La clave del análisis es la
+\textbf{separación de escalas de tiempo}: el subsistema térmico
+\eqref{eq:nl_dot_temp} tiene constante $\tau_{ts}=R_{ts\text{-}amb}C_{ts}=120$~s,
+muy superior al período de un ciclo de movimiento ($16$~s). 
+
+\subparagraph{Escenario de simulación}~\\
+
+El ciclo repetitivo es el recorrido ida--vuelta $0\!\to\!2\pi\!\to\!0$~rad de la
+articulación (perfil trapezoidal de velocidad de 5.2.5.a), de período $16$~s,
+conservando el segundo inicial en reposo. Se simula durante $1000$~s
+($\approx 8\,\tau_{ts}$), tiempo sobrado para el régimen térmico. Se contrastan
+los dos casos extremos de carga bajo \emph{idéntica consigna de movimiento}: sin
+carga útil ($m_l=0$, nominal) y con carga máxima en el extremo ($m_l=1{,}5$~kg).
+
+\subparagraph{Carga nominal ($m_l=0$)}~\\
+
+La temperatura crece desde el ambiente (20°C) y se estaciona en
+$\bar T_s^\circ\approx27{,}5\,^\circ$C (Fig.~\ref{fig:5_2_5c_Ts_nom}), con un
+rizado de diente de sierra de amplitud reducida. Ese rizado es la \textbf{huella
+	térmica del ciclo de trabajo}: la disipación se concentra en los tramos de
+crucero y cae a cero en las pausas ( donde $\omega=0$ y la
+corriente de se anula), de modo que $T_s^\circ$ sube al mover y decae al
+frenar. Su amplitud es pequeña porque $\tau_{ts}\gg16$~s (el subsistema térmico se demora en responder). El
+resultado cumple el límite con \textbf{amplio margen} ($\sim87\,^\circ$C por
+debajo de $115\,^\circ$C).
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/C/T_s_carga_nominal.png}
+	\caption{Temperatura de estator $T_s^\circ(t)$ en operación continua
+		repetitiva, carga nominal ($m_l=0$): régimen en $\approx27{,}5\,^\circ$C,
+		holgadamente bajo el límite de $115\,^\circ$C.}
+	\label{fig:5_2_5c_Ts_nom}
+\end{figure}
+
+\subparagraph{Carga máxima ($m_l=1{,}5$~kg)}~\\
+
+Con la misma consigna, la temperatura se estaciona en
+$\bar T_s^\circ\approx177\,^\circ$C (Fig.~\ref{fig:5_2_5c_Ts_max}),
+\textbf{superando el límite en $\sim62\,^\circ$C}. Se observa el rizado es marcadamente mayor
+(más energía disipada por ciclo).
+
+[OPCIONAL] Además se observa que la convergencia es \emph{más lenta} —la curva
+aún tiene leve pendiente positiva a los $1000$~s—. Esto último se debe a la
+realimentación térmica positiva $R_s(T_s^\circ)$ del modelo
+\eqref{eq:nl_dot_temp}: al calentarse el cobre aumenta su resistencia, lo que
+incrementa la disipación y corre el polo térmico efectivo a
+$\tau_{eff}\approx200$~s. 
+--------
+El sistema aún \textbf{converge} (el enfriamiento al
+ambiente domina en promedio) es decir que no hay fuga térmica (disparo de la temperatura)
+[Si decimos lo de los polos acá podemos agregar lo siguiente]pero opera cerca de ese borde.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/C/T_s_carga_maxima.png}
+	\caption{Temperatura de estator $T_s^\circ(t)$ en operación continua
+		repetitiva, carga máxima ($m_l=1{,}5$~kg): régimen en
+		$\approx177\,^\circ$C, excediendo el límite de $115\,^\circ$C.}
+	\label{fig:5_2_5c_Ts_max}
+\end{figure}
+
+La corriente de cuadratura en un ciclo de régimen
+(Fig.~\ref{fig:5_2_5c_iqs_max}) revela el origen del calor: una senoide de
+gravedad durante el crucero con espigas inerciales en cada quiebre de
+aceleración. Es la misma forma que en el caso nominal, pero de amplitud muy
+superior.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/C/i_qs_carga_maxima_recorte.png}
+	\caption{Corriente $i_{qs}^r(t)$ en un ciclo de régimen (carga máxima):
+		senoide de gravedad de crucero con espigas inerciales de esquina.}
+	\label{fig:5_2_5c_iqs_max}
+\end{figure}
+
+\subparagraph{Verificación y causa del incumplimiento}~\\
+
+La verificación se resume en comparar la corriente eficaz del ciclo
+$I_{qs,RMS}^{ciclo}$ contra la \textbf{corriente nominal continua}
+$I_{s,nom}=0{,}4$~A$_{rms}$, que no es otra cosa que el límite de
+$115\,^\circ$C expresado en unidades de corriente: es la corriente eficaz que lleva el
+bobinado justo al máximo admisible en régimen. Como la máquina sólo ``ve'' la
+eficaz del ciclo, el criterio colapsa a una desigualdad escalar
+$I_{qs,RMS}^{ciclo}\lessgtr I_{s,nom}$, coherente con lo simulado: nominal queda
+por debajo (cumple), carga máxima por encima (no cumple).
+
+La causa del incumplimiento es puramente el \textbf{par de gravedad}. Ambos
+casos ejecutan la \emph{misma} consigna de movimiento —idénticas posiciones,
+velocidades y aceleraciones—, pero el torque que el motor debe entregar a lo
+largo de esa trayectoria no es el mismo: la carga útil agrega masa en el extremo
+y cuadruplica el coeficiente de gravedad $k_l=m\,l_{cm}+m_l\,l_l$ (de $0{,}25$ a
+$1{,}00$~kg·m). Para seguir el mismo recorrido, el accionamiento debe vencer un
+par gravitatorio mayor, lo que exige proporcionalmente \textbf{más corriente}.
+Y como la disipación Joule crece con el \emph{cuadrado} de la corriente
+\eqref{eq:nl_dot_temp}, ese aumento se amplifica en la potencia térmica, y la
+realimentación $R_s(T_s^\circ)$ lo refuerza. Así, un exceso moderado de corriente eficaz
+sobre la nominal se traduce, por la no linealidad cuadrática y la realimentación
+térmica, en una sobre-elevación que supera el límite en más de $60\,^\circ$C. En
+síntesis: el accionamiento es térmicamente apto para operación continua
+repetitiva sin carga útil, pero \textbf{no admite operación continua con carga
+	máxima}, que quedaría restringida a ciclos intermitentes con pausas de
+enfriamiento o a un perfil de movimiento menos exigente.
 
 \subsubsection*{5.2.5. Verificación de desempeño y/o mejoras}
 \addcontentsline{toc}{subsubsection}{5.2.5. Verificación de desempeño y/o mejoras}
