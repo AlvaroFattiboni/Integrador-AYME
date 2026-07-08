@@ -2186,6 +2186,7 @@ observador —despreciable frente al de 5.2.4.b por la rapidez de los polos en
 $-3200$~rad/s—, no recuperable sin un lazo de posición dedicado, fuera del alcance
 de este inciso.
 
+<<<<<<< Updated upstream
 \paragraph{5.2.5.c — Comportamiento térmico en operación continua repetitiva}~\\
 
 Se verifica que la temperatura del bobinado de estator no supere el límite
@@ -2293,6 +2294,336 @@ síntesis: el accionamiento es térmicamente apto para operación continua
 repetitiva sin carga útil, pero \textbf{no admite operación continua con carga
 	máxima}, que quedaría restringida a ciclos intermitentes con pausas de
 enfriamiento o a un perfil de movimiento menos exigente.
+=======
+% =====================================================================
+%  INCISO 5.2.5.d  -  Sensores y acondicionadores de señal no ideales
+%  Apertura: modelado + análisis a priori (previo a simulación)
+% =====================================================================
+
+\paragraph{5.2.5.d — Sensores y acondicionadores de señal no ideales}~\\
+
+Hasta aquí los tres canales de medición se asumieron ideales, $G(s)\equiv1$: la
+señal medida coincidía instantáneamente con la variable física. Se reemplaza ahora
+ese modelo por filtros pasabajos (LP) de ganancia unitaria implementados en espacio
+de estados, con los parámetros de la consigna:
+
+\begin{itemize}
+	\item Corrientes $i_{as},i_{bs},i_{cs}$: LP de 2\textsuperscript{o} orden,
+	$\omega_n=6000$~rad/s, $\zeta=1$.
+	\item Posición $\theta_m$: LP de 2\textsuperscript{o} orden,
+	$\omega_n=2000$~rad/s, $\zeta=1$.
+	\item Temperatura $T_s^\circ$: LP de 1\textsuperscript{er} orden, $\tau=20$~s.
+\end{itemize}
+
+Las condiciones iniciales de cada integrador se fijan externamente en el valor
+inicial de la señal a medir ($0$ para corrientes y posición, $20\,^\circ$C para
+temperatura), de modo de no inyectar transitorios de medición espurios en $t=0$.
+
+\subparagraph{Análisis a priori: el sensor como retardo dentro del lazo}~\\
+
+Un filtro pasabajos no sólo atenúa: introduce un \textbf{retardo de fase} entre la
+variable física y su medición. El controlador deja de corregir el error actual y
+pasa a corregir uno ya extinguido, consumiendo margen de fase del lazo que
+realimenta; si el retardo es comparable a la constante de tiempo del lazo, la
+respuesta oscila y puede volverse inestable. Para un LP críticamente amortiguado
+($\zeta=1$) el retardo equivalente a baja frecuencia es
+\begin{equation}
+	\tau_d \approx \frac{2\zeta}{\omega_n}=\frac{2}{\omega_n},
+	\label{eq:tau_sensor}
+\end{equation}
+que da $\tau_d\approx1$~ms para el sensor de posición y $\tau_d\approx0{,}33$~ms para
+los de corriente. La clave es dónde inyecta cada sensor ese retardo dentro de la
+cascada:
+
+\begin{itemize}
+	\item \textbf{Sensor de posición (el más crítico).} Su medición atrasada
+	alimenta \emph{dos} bloques a la vez. Por un lado la corrección del observador
+	$e_\theta=\theta_{m}-\hat\theta_m$, cuyos polos están en $-3200$~rad/s
+	($\tau\approx0{,}31$~ms): el observador es \emph{más rápido que el sensor que lo
+		alimenta} y $\hat\omega_m$ se propaga al PID y a los desacoplamientos. Por otro,
+	el ángulo de las transformaciones de Park $\theta_r=P_p\,\theta_m$: un retardo
+	$\tau_d$ a velocidad de crucero desalinea los ejes $qd$ en
+	\begin{equation}
+		\Delta\theta_r \approx \omega_r\,\tau_d = P_p\,\omega_m\,\tau_d,
+		\label{eq:desalineacion_park}
+	\end{equation}
+	que para $\omega_m\approx150$~rad/s alcanza $\Delta\theta_r\approx0{,}45$~rad
+	($\sim26^\circ$). Esa desalineación proyecta parte de la tensión de eje $q$
+	sobre el eje $d$ real, genera $i_{ds}^{r}\neq0$ espuria y degrada el
+	desacoplamiento de campo orientado.
+	
+	\item \textbf{Sensores de corriente.} Alimentan los lazos internos, cuyo polo
+	está en $-5000$~rad/s ($\tau=0{,}2$~ms). Con $\tau_d\approx0{,}33$~ms el sensor
+	es \emph{más lento que el propio lazo}: el primer orden de diseño
+	\eqref{eq:tf_lazo_cerrado} pasa a tercer orden con margen de fase comprometido,
+	y se esperan oscilaciones de corriente de alta frecuencia.
+	
+	\item \textbf{Sensor de temperatura.} No cierra ningún lazo dinámico rápido:
+	sólo alimenta la estimación $R_s(T_s^\circ)$. Frente a la inercia térmica real
+	($\tau_{ts}=120$~s), un sensor con $\tau=20$~s atrasa la lectura pero el residuo
+	de compensación $\Delta R_s$ es pequeño y lento —degradación progresiva y no
+	desestabilizante, ya caracterizada en 5.2.1.a—. Su efecto es de
+	\textbf{protección}, no de estabilidad: el monitoreo atrasado podría no advertir
+	a tiempo un acercamiento a $T_{s,max}=115\,^\circ$C.
+\end{itemize}
+
+Intercalando el ancho de banda efectivo de cada sensor ($\approx1/\tau_d$) en la
+jerarquía de la cascada \eqref{eq:jerarquia_observador}, el diagnóstico se anticipa
+sin simular:
+\begin{equation}
+	\underbrace{5000}_{\text{lazo corr.}}\gtrsim
+	\underbrace{3000}_{\text{sens. corr.}}\;>\;
+	\underbrace{3200}_{\text{observador}}\;>\;
+	\underbrace{2000}_{\text{sens. pos.}}\;\gtrsim\;
+	\underbrace{1000}_{\text{sens. pos. efect.}}\;>\;
+	\underbrace{800}_{\text{movimiento}}~\text{[rad/s]}
+	\label{eq:jerarquia_rota}
+\end{equation}
+La jerarquía queda \textbf{quebrada} en dos puntos: el sensor de corriente cae al
+nivel del lazo que cierra y el sensor de posición se ubica por debajo del observador
+y apenas por encima del lazo de movimiento. Se prevé por lo tanto una degradación
+severa —probable divergencia— con los valores nominales, y que la recuperación
+exija elevar $\omega_n$ hasta restaurar la separación de anchos de banda. Las
+simulaciones siguientes verifican esta predicción.
+
+\subparagraph{Caso 1 — Anchos de banda nominales}~\\
+
+Se simula la cascada completa con los tres sensores no ideales en sus valores
+nominales, sobre el escenario de seguimiento de 5.2.5.a (perfil trapezoidal de
+velocidad, carga nominal). El resultado confirma la predicción de
+\eqref{eq:jerarquia_rota}: el sistema \textbf{diverge}.
+
+El sistema sigue la consigna a baja velocidad, pero al establecerse el régimen de
+crucero la desalineación de la transformación de Park \eqref{eq:desalineacion_park}
+inyecta una corriente de eje $d$ espuria —$i_{ds}^{r}$ alcanza $\approx-180$~A frente
+al valor nominal $\approx0$ que exige el campo orientado
+(Fig.~\ref{fig:5_2_5d_c1_iqd})—, rompiendo el desacoplamiento y volviendo inestable
+al lazo vectorial. La inestabilidad crece durante el crucero hasta divergir en
+$t\approx1{,}05$~s: $i_{qs}^{r}$ se dispara a $\approx-500$~A y
+$|v_{qd}^{r}|$ supera $2\times10^{6}$~V (Fig.~\ref{fig:5_2_5d_c1_vqd}). El observador
+pierde el seguimiento —$\hat\omega_m$ no acompaña a $\omega_m$ y el error de
+estimación salta a $\approx0{,}04$~rad (Figs.~\ref{fig:5_2_5d_c1_omega} y
+\ref{fig:5_2_5d_c1_eest})— y la posición real se fuga de la consigna
+(Fig.~\ref{fig:5_2_5d_c1_eseg}). La temperatura estimada crece sin cota como
+consecuencia del disparo de corrientes (Fig.~\ref{fig:5_2_5d_c1_Ts}). Superado el
+punto de divergencia la simulación carece de sentido físico y se interrumpe.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/corrientes qd0 caso 1.png}
+	\caption{Corrientes $i_{qd0s}^{r}$ (Caso 1): $i_{ds}^{r}$ espuria de
+		$\approx-180$~A por desalineación de Park e $i_{qs}^{r}$ divergente.}
+	\label{fig:5_2_5d_c1_iqd}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/omega caso 1.png}
+	\caption{Velocidad real $\omega_m$ y estimada $\hat\omega_m$ (Caso 1): el
+		observador pierde el seguimiento al divergir la planta.}
+	\label{fig:5_2_5d_c1_omega}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/error de estimacion caso 1.png}
+	\caption{Error de estimación $\theta_m-\hat\theta_m$ (Caso 1).}
+	\label{fig:5_2_5d_c1_eest}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/Error de seguimiento caso 1.png}
+	\caption{Error de seguimiento $\theta_l^{*}-\theta_l$ (Caso 1).}
+	\label{fig:5_2_5d_c1_eseg}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/v_qd caso 1.png}
+	\caption{Módulo de tensión $|v_{qd}^{r}|$ (Caso 1): divergente.}
+	\label{fig:5_2_5d_c1_vqd}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/Ts caso 1.png}
+	\caption{Temperatura de estator $T_s^\circ$ (Caso 1): crece sin cota por el
+		disparo de corrientes.}
+	\label{fig:5_2_5d_c1_Ts}
+\end{figure}
+
+% =====================================================================
+%  INCISO 5.2.5.d  -  Caso 2: anchos de banda x2 (insuficiente)
+%  Figuras en Imagenes/5.2.5/D/
+% =====================================================================
+
+\subparagraph{Caso 2 — Anchos de banda $\times2$}~\\
+
+Se duplican los anchos de banda de los filtros de posición ($\to4000$~rad/s) y de
+corriente ($\to12000$~rad/s), manteniendo el de temperatura. La medida
+\textbf{no resulta suficiente en esta arquitectura}: el sistema continúa divergiendo.
+Respecto del Caso 1, la divergencia se retrasa —de $t\approx1{,}05$~s a
+$t\approx1{,}25$~s— y se torna marcadamente más oscilatoria. El sensor de posición a
+$4000$~rad/s reduce a la mitad la desalineación de Park \eqref{eq:desalineacion_park}
+($\approx13^\circ$ en crucero), lo que acerca el modo inestable al eje imaginario
+—de ahí el retraso y el carácter oscilatorio— pero no lo lleva al semiplano
+izquierdo. El observador ($3200$~rad/s) sigue realimentando $\hat\omega_m$ al
+desacoplamiento a partir de una posición aún insuficientemente rápida, propagando el
+retardo a toda la cascada. El resultado confirma que el sensor de posición es el
+elemento crítico y que se requiere un factor de incremento mayor.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/Corrientes caso 2.png}
+	\caption{Corrientes $i_{qd0s}^{r}$ (Caso 2, $\times2$): la divergencia persiste,
+		con transitorio oscilatorio previo más prolongado.}
+	\label{fig:5_2_5d_c2_iqd}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/omega caso 2.png}
+	\caption{Velocidad real $\omega_m$ y estimada $\hat\omega_m$ (Caso 2, $\times2$).}
+	\label{fig:5_2_5d_c2_omega}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/error de estimacion caso 2.png}
+	\caption{Error de estimación $\theta_m-\hat\theta_m$ (Caso 2, $\times2$).}
+	\label{fig:5_2_5d_c2_eest}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/error seguimiento caso 2.png}
+	\caption{Error de seguimiento $\theta_m^{*}-\theta_m$ (Caso 2, $\times2$).}
+	\label{fig:5_2_5d_c2_eseg}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/v_qd caso 2.png}
+	\caption{Módulo de tensión $|v_{qd}^{r}|$ (Caso 2, $\times2$): divergente.}
+	\label{fig:5_2_5d_c2_vqd}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/Ts caso 2.png}
+	\caption{Temperatura de estator $T_s^\circ$ (Caso 2, $\times2$): crece sin cota.}
+	\label{fig:5_2_5d_c2_Ts}
+\end{figure}
+
+% =====================================================================
+%  INCISO 5.2.5.d  -  Caso 3: anchos de banda x3 (recuperación) + Síntesis
+%  Figuras en Imagenes/5.2.5/D/
+% =====================================================================
+
+\subparagraph{Caso 3 — Anchos de banda $\times3$}~\\
+
+Se triplican los anchos de banda de los filtros de posición ($\to6000$~rad/s) y de
+corriente ($\to18000$~rad/s). El sistema \textbf{recupera la estabilidad} y sigue el
+ciclo trapezoidal completo con un desempeño prácticamente idéntico al ideal. El
+observador vuelve a rastrear —$\hat\omega_m$ se superpone a $\omega_m$ y el error de
+estimación es nulo (Figs.~\ref{fig:5_2_5d_c3_omega} y \ref{fig:5_2_5d_c3_eest})— y
+la corriente de eje $d$ retorna a un residuo despreciable ($\approx0{,}03$~A,
+Fig.~\ref{fig:5_2_5d_c3_iqd}): con el sensor de posición a $6000$~rad/s la
+desalineación de Park \eqref{eq:desalineacion_park} cae a $\approx9^\circ$ en crucero
+y el desacoplamiento de campo orientado queda restaurado. El seguimiento presenta
+error nulo salvo microtransitorios de esquina de $\approx1{,}7\times10^{-3}$~rad
+(Fig.~\ref{fig:5_2_5d_c3_eseg}).
+
+Los picos de esquina —$i_{qs}^{r}\approx1{,}1$~A y $|v_{qd}^{r}|\approx12$~V
+(Figs.~\ref{fig:5_2_5d_c3_iqd} y \ref{fig:5_2_5d_c3_vqd})— son algo mayores que los
+del caso ideal de 5.2.5.a ($0{,}78$~A y $8{,}1$~V) por el transitorio añadido de los
+sensores, pero se mantienen holgadamente dentro de los límites operativos
+($2{,}83$~A, $39{,}19$~V y, en consecuencia, $T_q\ll45$~N$\cdot$m). La temperatura
+evoluciona acotada desde su valor inicial ($20\to20{,}4\,^\circ$C en el ensayo,
+Fig.~\ref{fig:5_2_5d_c3_Ts}).
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/Corrientes caso 3.png}
+	\caption{Corrientes $i_{qd0s}^{r}$ (Caso 3, $\times3$): $i_{ds}^{r}$ vuelve a un
+		residuo despreciable e $i_{qs}^{r}$ sigue la senoide de gravedad con picos de
+		esquina dentro de límite.}
+	\label{fig:5_2_5d_c3_iqd}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/omega caso 3.png}
+	\caption{Velocidad real $\omega_m$ y estimada $\hat\omega_m$ (Caso 3, $\times3$):
+		superpuestas sobre el perfil trapezoidal $\pm150{,}8$~rad/s.}
+	\label{fig:5_2_5d_c3_omega}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/error de estimacion caso 3.png}
+	\caption{Error de estimación $\theta_m-\hat\theta_m$ (Caso 3, $\times3$): nulo.}
+	\label{fig:5_2_5d_c3_eest}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/error de seguimiento caso 3.png}
+	\caption{Error de seguimiento $\theta_m^{*}-\theta_m$ (Caso 3, $\times3$):
+		microtransitorios de esquina de $\approx1{,}7\times10^{-3}$~rad.}
+	\label{fig:5_2_5d_c3_eseg}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/v_qd caso 3.png}
+	\caption{Módulo de tensión $|v_{qd}^{r}|$ (Caso 3, $\times3$): crucero
+		$\approx7{,}5$~V y picos de esquina $\approx12$~V, dentro del límite.}
+	\label{fig:5_2_5d_c3_vqd}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/Ts caso 3.png}
+	\caption{Temperatura de estator $T_s^\circ$ (Caso 3, $\times3$): acotada, desde
+		$20\,^\circ$C.}
+	\label{fig:5_2_5d_c3_Ts}
+\end{figure}
+
+\subparagraph{Síntesis del inciso}~\\
+
+El barrido confirma la predicción a priori \eqref{eq:jerarquia_rota}: con anchos de
+banda nominales el sistema diverge, con $\times2$ mejora pero permanece inestable, y
+sólo con $\times3$ se restaura el desempeño. La causa es la \textbf{ruptura de la
+	jerarquía de anchos de banda} de la cascada; triplicar los filtros la reordena,
+dejando cada sensor por encima del lazo que alimenta:
+\begin{equation}
+	\underbrace{18000}_{\text{sens. corr.}}>\underbrace{5000}_{\text{lazo corr.}}
+	\qquad
+	\underbrace{6000}_{\text{sens. pos.}}>\underbrace{3200}_{\text{observador}}>
+	\underbrace{800}_{\text{movimiento}}~\text{[rad/s]}.
+	\label{eq:jerarquia_restaurada}
+\end{equation}
+El \textbf{sensor de posición} es el elemento crítico: su retardo no queda contenido
+en el lazo de posición, sino que se propaga —vía el ángulo de la transformación de
+Park y la realimentación de $\hat\omega_m$ del observador— a todo el control
+vectorial. Por eso su degradación desalinea los ejes $qd$ e inyecta $i_{ds}^{r}$
+espuria, mientras que su recuperación es la que devuelve la estabilidad.
+
+El \textbf{sensor de temperatura} constituye un caso aparte: no cierra ningún lazo
+dinámico rápido, sino que alimenta la estimación de $R_s$. Su lentitud ($\tau=20$~s)
+no afecta la estabilidad —de ahí que quede fuera del barrido—, sino sólo la
+fidelidad del monitoreo térmico; frente a la inercia térmica de la máquina
+($\tau_{ts}=120$~s) resulta adecuado para su función de protección.
+
+Desde la implementación física, el factor $\times3$ representa un límite práctico
+razonable: incrementos mayores mejoran el desempeño de forma marginal a costa de
+hardware más caro (ADC y sensores de mayor gama) y mayor susceptibilidad al ruido
+electromagnético, por lo que $\times3$ constituye el compromiso adecuado para la
+etapa de sensado.
+
+>>>>>>> Stashed changes
 
 \subsubsection*{5.2.5. Verificación de desempeño y/o mejoras}
 \addcontentsline{toc}{subsubsection}{5.2.5. Verificación de desempeño y/o mejoras}
