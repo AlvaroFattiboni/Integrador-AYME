@@ -2913,6 +2913,52 @@ Fig.~\ref{fig:5_2_5d_c3_Ts}).
 	\label{fig:5_2_5d_c3_Ts}
 \end{figure}
 
+% =====================================================================
+%  REEMPLAZO 5.2.5.d  -  Sensor de temperatura: elección de tau
+%  Insertar como subparagraph DESPUÉS del Caso 3 (última figura Ts caso 3)
+%  y ANTES de "Síntesis del inciso".
+%  Luego, en la síntesis, reemplazar el párrafo del sensor de temperatura
+%  por la versión de una línea que se incluye al final de este archivo.
+%  Figuras en Imagenes/5.2.5/D/  (nombres con espacios)
+% =====================================================================
+
+\subparagraph{Sensor de temperatura: elección de $\tau$}~\\
+
+A diferencia de los sensores de posición y corriente, el de temperatura no
+interviene en ningún lazo dinámico rápido —sólo alimenta la estimación de $R_s$—,
+por lo que su ancho de banda no incide en la estabilidad y queda fuera del barrido
+anterior. Su constante $\tau$ se elige, en cambio, por la \textbf{fidelidad del
+	monitoreo térmico}, relevante para la función de protección de la máquina.
+
+Con el valor nominal $\tau=20$~s (Fig.~\ref{fig:5_2_5d_Ts_tau20}) la medición filtra
+y atrasa marcadamente la temperatura real: al cabo del ensayo la lectura
+($\approx20{,}4\,^\circ$C) queda $\approx0{,}5\,^\circ$C por debajo del valor real
+($\approx20{,}95\,^\circ$C) y no refleja su estructura. Aunque aquí la discrepancia
+es pequeña en valor absoluto, en operación sostenida a alta temperatura ese atraso
+produciría una subestimación peligrosa en las cercanías de $T_{s,max}=115\,^\circ$C.
+Reduciendo la constante a $\tau=0{,}05$~s (Fig.~\ref{fig:5_2_5d_Ts_tau005}) la
+medición se superpone a la temperatura real, recuperando un monitoreo fiel. Dado que
+el canal térmico no presenta las restricciones de costo y ruido de la instrumentación
+eléctrica, esta reducción no conlleva penalización, por lo que se adopta
+$\tau=0{,}05$~s.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/comparativa Ts tau=20s.png}
+	\caption{Temperatura real y medida con el sensor nominal $\tau=20$~s: la medición
+		atrasa y subestima ($\approx0{,}5\,^\circ$C al final del ensayo).}
+	\label{fig:5_2_5d_Ts_tau20}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/Comparativa Ts tau=0.05.png}
+	\caption{Temperatura real y medida con $\tau=0{,}05$~s: la medición se superpone
+		a la real, restaurando la fidelidad del monitoreo.}
+	\label{fig:5_2_5d_Ts_tau005}
+\end{figure}
+
+
 % ---------------------------------------------------------------------
 \subparagraph{Síntesis del inciso}~\\
 
@@ -2934,11 +2980,9 @@ Park y la realimentación de $\hat\omega_m$ del observador— a todo el control
 vectorial. Por eso su degradación desalinea los ejes $qd$ e inyecta $i_{ds}^{r}$
 espuria, mientras que su recuperación es la que devuelve la estabilidad.
 
-El \textbf{sensor de temperatura} constituye un caso aparte: no cierra ningún lazo
-dinámico rápido, sino que alimenta la estimación de $R_s$. Su lentitud ($\tau=20$~s)
-no afecta la estabilidad —de ahí que quede fuera del barrido—, sino sólo la
-fidelidad del monitoreo térmico; frente a la inercia térmica de la máquina
-($\tau_{ts}=120$~s) resulta adecuado para su función de protección.
+El \textbf{sensor de temperatura}, por su parte, no interviene en la estabilidad
+—de ahí que quede fuera del barrido— y su constante se fija por fidelidad de
+monitoreo, adoptándose $\tau=0{,}05$~s según se justificó.
 
 Desde la implementación física, el factor $\times3$ representa un límite práctico
 razonable: incrementos mayores mejoran el desempeño de forma marginal a costa de
