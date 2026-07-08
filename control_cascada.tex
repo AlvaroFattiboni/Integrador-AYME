@@ -2632,21 +2632,62 @@ etapa de sensado.
 \paragraph{5.2.5.d — Sensores y acondicionadores de señal no ideales}~\\
 
 Hasta aquí los tres canales de medición se asumieron ideales, $G(s)\equiv1$: la
-señal medida coincidía instantáneamente con la variable física. Se reemplaza ahora
-ese modelo por filtros pasabajos (LP) de ganancia unitaria implementados en espacio
-de estados, con los parámetros de la consigna:
+señal medida coincidía instantáneamente con la variable física. En un sistema real
+esto no se cumple; los sensores y acondicionadores presentan ancho de banda limitado
+y se comportan como filtros pasabajos (LP) de ganancia unitaria, que atenúan y
+atrasan la señal. Se reemplaza entonces el modelo ideal por realizaciones LP en
+espacio de estados.
 
+Los sensores de corriente y de posición se modelan como filtros LP de
+2\textsuperscript{o} orden. A partir de su función de transferencia
+\begin{equation}
+	G(s)=\frac{Y(s)}{U(s)}=\frac{\omega_n^{2}}{s^{2}+2\zeta\omega_n s+\omega_n^{2}},
+	\label{eq:tf_lp2}
+\end{equation}
+reordenando y antitransformando se obtiene la ecuación diferencial
+\begin{equation}
+	\ddot{y}+2\zeta\omega_n\,\dot{y}+\omega_n^{2}\,y=\omega_n^{2}\,u.
+	\label{eq:edo_lp2}
+\end{equation}
+Definiendo el vector de estados $\mathbf{x}=\begin{bmatrix}y & \dot{y}\end{bmatrix}^{\mathsf T}$,
+la representación en espacio de estados resulta
+\begin{equation}
+	\begin{cases}
+		\dot{\mathbf{x}}=
+		\begin{bmatrix} 0 & 1 \\ -\omega_n^{2} & -2\zeta\omega_n \end{bmatrix}\mathbf{x}
+		+\begin{bmatrix} 0 \\ \omega_n^{2} \end{bmatrix}u, \\[2.5ex]
+		y=\begin{bmatrix} 1 & 0 \end{bmatrix}\mathbf{x}.
+	\end{cases}
+	\label{eq:ss_lp2}
+\end{equation}
+
+El sensor de temperatura se modela como filtro LP de 1\textsuperscript{er} orden. De
+\begin{equation}
+	G(s)=\frac{Y(s)}{U(s)}=\frac{1}{\tau s+1}
+	\;\Longrightarrow\;
+	\tau\,\dot{y}+y=u,
+	\label{eq:edo_lp1}
+\end{equation}
+y tomando $x=y$ se obtiene
+\begin{equation}
+	\begin{cases}
+		\dot{x}=-\dfrac{1}{\tau}\,x+\dfrac{1}{\tau}\,u, \\[1.8ex]
+		y=x.
+	\end{cases}
+	\label{eq:ss_lp1}
+\end{equation}
+
+En ambas realizaciones el estado coincide con la salida del sensor, por lo que la
+condición inicial de cada integrador se fija directamente en el valor inicial de la
+señal a medir ($0$ para corrientes y posición, $20\,^\circ$C para temperatura),
+evitando transitorios de medición espurios en $t=0$.
+
+Los parámetros adoptados, según la consigna, son:
 \begin{itemize}
-	\item Corrientes $i_{as},i_{bs},i_{cs}$: LP de 2\textsuperscript{o} orden,
-	$\omega_n=6000$~rad/s, $\zeta=1$.
-	\item Posición $\theta_m$: LP de 2\textsuperscript{o} orden,
-	$\omega_n=2000$~rad/s, $\zeta=1$.
-	\item Temperatura $T_s^\circ$: LP de 1\textsuperscript{er} orden, $\tau=20$~s.
+	\item Corrientes $i_{as},i_{bs},i_{cs}$: $\omega_n=6000$~rad/s, $\zeta=1$.
+	\item Posición $\theta_m$: $\omega_n=2000$~rad/s, $\zeta=1$.
+	\item Temperatura $T_s^\circ$: $\tau=20$~s.
 \end{itemize}
-
-Las condiciones iniciales de cada integrador se fijan externamente en el valor
-inicial de la señal a medir ($0$ para corrientes y posición, $20\,^\circ$C para
-temperatura), de modo de no inyectar transitorios de medición espurios en $t=0$.
 
 \subparagraph{Análisis a priori: el sensor como retardo dentro del lazo}~\\
 
@@ -2990,6 +3031,210 @@ hardware más caro (ADC y sensores de mayor gama) y mayor susceptibilidad al rui
 electromagnético, por lo que $\times3$ constituye el compromiso adecuado para la
 etapa de sensado.
 
+% =====================================================================
+%  INCISO 5.2.5.e  -  Modulador trifásico de tensión no ideal
+%  Figuras en Imagenes/5.2.5/E/
+% =====================================================================
+
+\paragraph{5.2.5.e — Modulador trifásico de tensión no ideal}~\\
+
+Hasta aquí el inversor se asumió ideal, $G(s)\equiv1$: la tensión aplicada en
+bornes coincidía instantáneamente con la comandada por el control. Se reemplaza
+ahora ese modelo por el de un inversor real, que incorpora \textbf{dos}
+limitaciones físicas simultáneas:
+
+\begin{itemize}
+	\item \textbf{Ancho de banda finito.} La etapa de potencia no sintetiza la
+	tensión de forma instantánea. Se modela con un filtro pasabajos (LP) de
+	2\textsuperscript{o} orden, ganancia unitaria, $\omega_n=6000$~rad/s y
+	$\zeta=1$, uno por fase, implementado en espacio de estados con la misma
+	estructura \eqref{eq:ss_lp2} usada para los sensores.
+	\item \textbf{Saturación.} El bus de continua acota la amplitud de la tensión
+	sintetizable. La restricción de la consigna, $|v_{as}|,|v_{bs}|,|v_{cs}|\le
+	\sqrt2\,V_{sl,max}/\sqrt3$ con $V_{sl,max}=48$~V, fija el límite en
+	$\pm39{,}19$~V.
+\end{itemize}
+
+El bloque se ubica en el dominio $abc$, entre la transformación de Park inversa
+del controlador y la planta: la cadena es $v_{qd0}^{r*}\to\text{Park}^{-1}\to
+v_{abc}^{*}\to[\text{LP}]\to[\text{saturador}]\to v_{abc}\to\text{planta}$. El
+orden \emph{filtro\,$\to$\,saturador} es deliberado: la saturación representa el
+tope físico sobre la tensión \emph{realmente sintetizada}, de modo que debe
+aplicarse a la salida para garantizar $|v_{abc}|\le39{,}19$~V en bornes. Las
+condiciones iniciales de cada filtro son nulas, consistentes con tensión de
+arranque cero.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.6\linewidth]{Imagenes/5.2.5/E/DB_modulador_no_ideal.png}
+	\caption{Modulador de tensión no ideal por fase: filtro LP de
+		2\textsuperscript{o} orden en espacio de estados seguido del saturador
+		$\pm39{,}19$~V.}
+	\label{fig:5_2_5e_DB_modulador}
+\end{figure}
+
+\subparagraph{Análisis a priori: el retardo del inversor cae dentro del lazo de corriente}~\\
+
+El razonamiento es análogo al del sensor de posición en el inciso~d, pero ahora
+el elemento lento es el \emph{actuador}. El filtro del inversor introduce un
+retardo entre la tensión comandada y la aplicada; como ese retardo queda
+\textbf{dentro} del lazo de corriente (polo en $-5000$~rad/s), el regulador deja
+de comandar la tensión que cree comandar. Con $\omega_n=6000$~rad/s el inversor es
+apenas más rápido que el propio lazo que alimenta, y la jerarquía de anchos de
+banda de la cascada \eqref{eq:jerarquia_restaurada} vuelve a quebrarse, esta vez
+por el lado del actuador:
+\begin{equation}
+	\underbrace{18000}_{\text{sens. corr.}}>
+	\underbrace{6000}_{\text{inversor}}\gtrsim
+	\underbrace{5000}_{\text{lazo corr.}}~\text{[rad/s]}.
+	\label{eq:jerarquia_inversor}
+\end{equation}
+Se prevé, por lo tanto, una degradación severa con el valor nominal, y que la
+recuperación exija —como en el inciso~d— elevar $\omega_n$ hasta restaurar la
+separación. La simulación siguiente lo confirma.
+
+\subparagraph{Caso nominal — $\omega_n=6000$~rad/s}~\\
+
+Con el inversor en su valor nominal, sobre el mismo escenario de seguimiento de
+5.2.5.a (perfil trapezoidal de velocidad, carga nominal), el sistema entra en un
+\textbf{ciclo límite sostenido}. El lazo de corriente, con margen de fase
+insuficiente, se vuelve oscilatorio; la tensión demandada crece hasta topar los
+$\pm39{,}19$~V y el saturador la recorta, convirtiendo la señal en una onda
+cuasi-cuadrada tipo conmutación \emph{on/off}
+(Fig.~\ref{fig:5_2_5e_tension_c1}). La saturación \emph{no causa} el problema
+—la demanda de tensión en régimen es de apenas $\sim8$~V—, sino que \textbf{acota}
+la inestabilidad que ya está presente por el retardo del filtro: sin ella, la
+tensión divergiría.
+
+Este punto se verificó desglosando el modelo. Con \textbf{sólo el filtro} (sin
+saturador) el sistema diverge, replicando el mecanismo del Caso~1 del inciso~d;
+con \textbf{sólo el saturador} (sin filtro) el comportamiento es prácticamente
+idéntico al ideal, porque la tensión nunca alcanza el límite. Queda así aislada
+la causa raíz: el \textbf{ancho de banda} del inversor, no la saturación.
+
+La consecuencia sobre las variables físicas es la esperada: la posición sigue el
+trapecio \emph{en promedio}, pero montada sobre un rizado permanente
+(Fig.~\ref{fig:5_2_5e_theta_c1}), y las corrientes exhiben un pico de arranque de
+$\approx35$~A y una banda sostenida muy por encima del límite continuo
+(Fig.~\ref{fig:5_2_5e_corriente_c1}). El ciclo límite persiste incluso con el
+brazo en reposo tras $t=16$~s: la degradación no es un transitorio, sino un modo
+de operación permanente inaceptable.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/E/tensiones_abc.png}
+	\caption{Tensiones $v_{abc}$ (caso nominal, $\omega_n=6000$~rad/s): onda
+		cuasi-cuadrada clavada en $\pm39{,}19$~V, comportamiento de llave
+		\emph{on/off}.}
+	\label{fig:5_2_5e_tension_c1}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/E/comparacion_theta.png}
+	\caption{Posición $\theta_m$ vs.\ referencia (caso nominal): seguimiento en
+		promedio con rizado permanente de $\approx\pm7$~rad.}
+	\label{fig:5_2_5e_theta_c1}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/E/corrientes_abc.png}
+	\caption{Corrientes $i_{abc}$ (caso nominal): pico de arranque $\approx35$~A y
+		banda sostenida que excede holgadamente el límite de operación.}
+	\label{fig:5_2_5e_corriente_c1}
+\end{figure}
+
+\subparagraph{Caso mejorado — $\omega_n\times2=12000$~rad/s}~\\
+
+Siguiendo el mismo criterio del inciso~d, la corrección consiste en acelerar el
+inversor para devolverlo por encima del lazo que alimenta. A diferencia de los
+sensores —donde hizo falta un factor $\times3$— aquí \textbf{basta con duplicar}
+el ancho de banda: llevando $\omega_n$ a $12000$~rad/s la jerarquía se restaura
+($12000>5000$) y el sistema recupera por completo el desempeño. La menor exigencia
+se explica porque el inversor parte de un $\omega_n$ nominal más alto que el sensor
+de posición, de modo que un solo salto ya lo separa del lazo de corriente.
+
+El resultado es contundente. La tensión vuelve a la zona lineal, oscilando en
+$\pm15$~V \textbf{sin tocar el límite} de saturación
+(Figs.~\ref{fig:5_2_5e_tension_c2} y \ref{fig:5_2_5e_tension_zoom_c2}): el
+modulador deja de comportarse como llave. La velocidad sigue el perfil trapezoidal
+$\pm150{,}8$~rad/s sin oscilación (Fig.~\ref{fig:5_2_5e_omega_c2}) y la posición se
+superpone a la consigna (Fig.~\ref{fig:5_2_5e_theta_c2}). El error de seguimiento
+cae de los $\approx\pm7$~rad del ciclo límite a $\approx\pm2\times10^{-3}$~rad
+—tres órdenes de magnitud— quedando sólo microtransitorios en las esquinas de la
+consigna (Fig.~\ref{fig:5_2_5e_error_c2}). Las corrientes se reducen a picos de
+$\approx1{,}2$~A, dentro del límite pico de $2{,}83$~A
+(Fig.~\ref{fig:5_2_5e_corriente_c2}).
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/E/tensiones_abc_wx2.png}
+	\caption{Tensiones $v_{abc}$ ($\omega_n\times2$): oscilación en $\pm15$~V,
+		holgadamente por debajo del límite de $\pm39{,}19$~V. El saturador ya no
+		actúa.}
+	\label{fig:5_2_5e_tension_c2}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/E/tensiones_abc_zoom_wx2.png}
+	\caption{Detalle de las tensiones $v_{abc}$ ($\omega_n\times2$) en el arranque:
+		señal continua y acotada, sin recorte.}
+	\label{fig:5_2_5e_tension_zoom_c2}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/E/cmparacion_omega_wx2.png}
+	\caption{Velocidad $\omega_m$ vs.\ referencia ($\omega_n\times2$): sigue el
+		perfil trapezoidal $\pm150{,}8$~rad/s sin oscilación.}
+	\label{fig:5_2_5e_omega_c2}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/E/comparacion_theta_wx2.png}
+	\caption{Posición $\theta_m$ vs.\ referencia ($\omega_n\times2$): superpuestas,
+		seguimiento restaurado.}
+	\label{fig:5_2_5e_theta_c2}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/E/error_seguimiento_wx2.png}
+	\caption{Error de seguimiento $\theta_m^{*}-\theta_m$ ($\omega_n\times2$):
+		$\approx\pm2\times10^{-3}$~rad, con microtransitorios sólo en las esquinas
+		de la consigna.}
+	\label{fig:5_2_5e_error_c2}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/E/corrientes_abc_wx2.png}
+	\caption{Corrientes $i_{abc}$ ($\omega_n\times2$): picos de $\approx1{,}2$~A,
+		dentro del límite pico de $2{,}83$~A.}
+	\label{fig:5_2_5e_corriente_c2}
+\end{figure}
+
+\subparagraph{Síntesis del inciso}~\\
+
+El inversor no ideal reproduce, desde el lado del actuador, la misma lección que
+los sensores del inciso~d: cuando un elemento lento cae dentro de un lazo rápido,
+la jerarquía de anchos de banda se rompe y el sistema se degrada —aquí, hasta un
+ciclo límite acotado por la saturación—. El desglose del modelo confirmó que la
+causa es el \textbf{ancho de banda} del filtro y no la saturación, que sólo actúa
+como cota de la inestabilidad. Duplicar $\omega_n$ a $12000$~rad/s reordena la
+jerarquía y restaura el desempeño ideal: tensión en zona lineal, seguimiento con
+error de $\approx\!2\times10^{-3}$~rad y corrientes dentro de límite.
+
+Con $\times2$ el objetivo ya está cumplido. Podría llevarse el inversor a
+$\times3$ ($18000$~rad/s) para afinar aún más el error de seguimiento y los
+microtransitorios de esquina, pero la ganancia es marginal y se paga cara: un
+inversor más rápido implica frecuencia de conmutación más alta, mayores pérdidas
+y hardware de potencia más exigente. El $\times2$ representa el punto de
+equilibrio —el mínimo esfuerzo que compra la estabilidad completa— y se adopta
+como solución definitiva de la etapa de modulación.
 
 \subsubsection*{5.2.6. Versión final: Discretización del Controlador completo}
 \addcontentsline{toc}{subsubsection}{5.2.6. Versión final: Discretización del Controlador completo}
