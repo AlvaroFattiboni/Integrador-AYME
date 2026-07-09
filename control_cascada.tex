@@ -3236,43 +3236,49 @@ y hardware de potencia más exigente. El $\times2$ representa el punto de
 equilibrio —el mínimo esfuerzo que compra la estabilidad completa— y se adopta
 como solución definitiva de la etapa de modulación.
 
+% =====================================================================
+%  INCISO 5.2.6 - Versión final: Discretización del Controlador completo
+%  Figuras en: Imagenes/5.2.6/
+% =====================================================================
+
 \subsubsection*{5.2.6. Versión final: Discretización del Controlador completo}
 \addcontentsline{toc}{subsubsection}{5.2.6. Versión final: Discretización del Controlador completo}
 
-% =====================================================================
-%  INCISO 5.2.6 - Diseño final: discretización del controlador completo
-%  Insertar a continuación del inciso 5.2.5 en control_cascada.tex
-%  Imágenes esperadas en: Imagenes/5.2.6/
-% =====================================================================
+\paragraph{Planteo}~\\
 
-\subsubsection*{5.2.6. Diseño final: discretización del controlador completo}
-\addcontentsline{toc}{subsubsection}{5.2.6. Diseño final: discretización del controlador}
+El controlador que cierra esta etapa es el resultante del ítem~5.2.5: consigna
+trapezoidal de velocidad (5.2.5.a), observador aumentado con estado de perturbación
+(5.2.5.b), sensores con $\omega_n\times3$ (5.2.5.d) e inversor con $\omega_n\times2$
+(5.2.5.e). Hasta aquí opera en tiempo continuo, $t\in\mathbb{R}$; su implementación
+real, en cambio, reside en un procesador digital que ejecuta el algoritmo en los
+instantes $t_k=k\,T_s,\ k\in\mathbb{Z}$.
 
-\paragraph{Motivación}~\\
-
-El controlador diseñado en los ítems anteriores es continuo ($t\in\mathbb{R}$), pero
-su implementación real reside en un procesador digital (PLC, DSP o
-microcontrolador) que ejecuta el algoritmo en instantes discretos
-$t_k=k\,T_s,\ k\in\mathbb{Z}$. Se lo discretiza entonces reformulando cada operación
-integral del PID de movimiento \eqref{eq:pid_movimiento} y del observador
-\eqref{eq:DB_observador} en un entorno de muestreo periódico, manteniendo la planta
-en tiempo continuo. El sistema resultante es \textbf{híbrido}: planta continua,
-controlador discreto y, en la frontera, muestreo de las señales de sensor y
-retención de las señales de actuación.
+Se discretiza entonces \textbf{únicamente el controlador}, dejando la planta, los
+sensores y el inversor en tiempo continuo. El sistema resultante es \textbf{híbrido}:
+en la frontera se muestrean las señales de los sensores y se retienen las señales de
+control mediante un \textbf{retenedor de orden cero (ZOH)}, que mantiene constante
+cada valor calculado entre instantes de muestreo consecutivos, emulando la conversión
+A/D y D/A reales.
 
 \paragraph{Método de Tustin}~\\
 
-La única dinámica propia del controlador reside en sus integradores ($1/s$):
-el término integral del PID y los dos integradores del observador. Se los reemplaza
-por su equivalente discreto mediante el \textbf{método de Tustin} (transformación
-bilineal), que aproxima la integral por la \textbf{regla de los trapecios}: el área
-incorporada entre dos muestras es el trapecio de bases $u[n-1]$ y $u[n]$,
+Toda la dinámica propia del controlador reside en sus \textbf{siete integradores}:
+dos en el generador de consigna ($\alpha\!\to\!\omega_m^{*}\!\to\!\theta_m^{*}$), dos
+en el PID de movimiento \eqref{eq:pid_integradores} y tres en el observador aumentado
+\eqref{eq:obs_aum_theta}--\eqref{eq:obs_aum_d}. Los lazos de corriente no requieren
+discretización: son algebraicos (regulador proporcional $K_p$ \eqref{eq:Kp_corriente}
+más desacoplamiento), y sólo pasan a evaluarse a tasa $T_s$.
+
+Cada operador $1/s$ se reemplaza por su equivalente discreto mediante el
+\textbf{método de Tustin} (transformación bilineal), que aproxima la integral por la
+\textbf{regla de los trapecios}: el área incorporada entre dos muestras es la del
+trapecio de bases $u[n-1]$ y $u[n]$,
 \begin{equation}
 	y[n] = y[n-1] + \frac{T_s}{2}\Big(u[n]+u[n-1]\Big).
 	\label{eq:tustin_trapecio}
 \end{equation}
-Aplicando la transformada $\mathcal{Z}$ se obtiene la transferencia del integrador
-discreto y, equivalentemente, la sustitución que mapea el plano $s$ al plano $z$:
+Aplicando la transformada $\mathcal{Z}$ se obtienen la transferencia del integrador
+discreto y la sustitución equivalente que mapea el plano $s$ al plano $z$:
 \begin{equation}
 	\frac{Y(z)}{U(z)} = \frac{T_s}{2}\,\frac{1+z^{-1}}{1-z^{-1}}
 	\qquad\Longleftrightarrow\qquad
@@ -3281,118 +3287,174 @@ discreto y, equivalentemente, la sustitución que mapea el plano $s$ al plano $z
 \end{equation}
 Se adopta Tustin porque mapea todo el semiplano izquierdo de $s$ dentro del círculo
 unitario de $z$: un controlador continuo estable produce un discreto estable para
-cualquier $T_s$, y preserva la respuesta en frecuencia a bajas frecuencias respecto
-de $f_s$. Los lazos de corriente, en cambio, son algebraicos (proporcional más
-desacoplamiento, sin integrador) y no requieren discretización: solo se evalúan a
-tasa $T_s$.
+cualquier $T_s$, preservando además la respuesta en frecuencia a frecuencias bajas
+respecto de $f_s$.
 
 \paragraph{Selección del período de muestreo}~\\
 
-La cota teórica la fija el teorema de Nyquist--Shannon, $f_s>2f_{max}$, donde
-$f_{max}$ es la dinámica más rápida del lazo. En la jerarquía de la cascada
-\eqref{eq:jerarquia_observador} esa dinámica es el lazo de corriente
-($-5000$~rad/s), de ancho de banda
+La elección de $T_s$ responde a dos criterios simultáneos.
+
+\emph{(i) Fidelidad de la dinámica del controlador.} El controlador discreto debe
+reproducir su propia dinámica más rápida, que es el \textbf{lazo de corriente}
+($-5000$~rad/s, \eqref{eq:Kp_corriente}). El teorema de Nyquist--Shannon fija la cota
+inferior estricta $\omega_s>2\cdot5000$, pero duplicar apenas ese valor degrada la
+reconstrucción y erosiona el margen de fase por el retardo del ZOH ($\approx T_s/2$).
+En control digital se sobremuestrea entre $10$ y $20$ veces; adoptando un factor $12$:
 \begin{equation}
-	BW \approx \frac{5000}{2\pi} \approx 796~\text{Hz}.
-	\label{eq:bw_corriente}
-\end{equation}
-Duplicar apenas $BW$ conserva la información pero degrada la reconstrucción y erosiona
-el margen de fase por el retardo del ZOH ($\approx T_s/2$). Por ello se sobremuestrea
-con un factor $12$, dentro del rango práctico ($10$--$20\times$) del control digital:
-\begin{equation}
-	f_s = 12\cdot 796 \approx 9552~\text{Hz}
+	\omega_s = 12\cdot 5000 = 60000~\text{rad/s}
 	\;\;\Longrightarrow\;\;
-	\boxed{\,T_s = \frac{1}{f_s} \approx 1{,}047\times10^{-4}~\text{s}\,}.
+	\boxed{\,T_s = \frac{2\pi}{\omega_s} \approx 1{,}047\times10^{-4}~\text{s}\,}
+	\qquad (f_s\approx9{,}55~\text{kHz}).
 	\label{eq:Ts_muestreo}
 \end{equation}
-Sobre las señales de actuación y en las entradas provenientes de los sensores se
-incorpora un \textbf{retenedor de orden cero (ZOH)}, que mantiene constante cada valor
-calculado entre instantes de muestreo consecutivos, emulando la conversión D/A y el
-muestreo A/D reales.
+
+\emph{(ii) Ausencia de aliasing en las señales muestreadas.} Tras las mejoras del
+ítem~5.2.5 el lazo de corriente ya \emph{no} es el elemento más rápido del sistema:
+la jerarquía restaurada \eqref{eq:jerarquia_restaurada} ubica por encima a los
+sensores y al inversor. El elemento continuo más rápido que alimenta al muestreador
+es el \textbf{sensor de corriente} ($\omega_n=18000$~rad/s), de modo que debe
+verificarse
+\begin{equation}
+	\frac{\omega_s}{2}=30000~\text{rad/s}\;>\;18000~\text{rad/s},
+	\label{eq:nyquist_sensor}
+\end{equation}
+condición que \eqref{eq:Ts_muestreo} satisface con margen. El $T_s$ adoptado cumple
+por lo tanto ambos criterios: reproduce con fidelidad el lazo más rápido del
+controlador y no introduce solapamiento espectral en los canales de medición.
+
+\paragraph{Implementación}~\\
+
+El integrador discreto \eqref{eq:tustin_trapecio} se encapsula en un subsistema —dos
+retardos unitarios $z^{-1}$, dos sumas y la ganancia $T_s/2$— y reemplaza a cada
+bloque $1/s$ del controlador continuo. Las Figuras
+\ref{fig:5_2_6_DB_consigna}--\ref{fig:5_2_6_DB_observador} muestran los tres bloques
+resultantes, y la Figura~\ref{fig:5_2_6_DB_completo} el sistema completo con el
+controlador ya discretizado.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.85\linewidth]{Imagenes/5.2.6/DB_consigna_discreta.png}
+	\caption{Generador de consigna discretizado: los dos integradores producen
+		$\omega_m^{*}$ y $\theta_m^{*}$ a partir del perfil de aceleración $\alpha$.}
+	\label{fig:5_2_6_DB_consigna}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.85\linewidth]{Imagenes/5.2.6/DB_PID_discreto.png}
+	\caption{Controlador PID de movimiento discretizado, en su forma de sólo
+		integradores \eqref{eq:pid_integradores} alimentada por el error de velocidad.}
+	\label{fig:5_2_6_DB_PID}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.6/DB_observador_discreto.png}
+	\caption{Observador aumentado discretizado: tres integradores para
+		$\hat\omega_m$, $\hat\theta_m$ y el estado de perturbación $\hat a_d$.}
+	\label{fig:5_2_6_DB_observador}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.6/DB_sistema_completo_discreto.png}
+	\caption{Sistema NL completo con el controlador discretizado: planta, sensores e
+		inversor en tiempo continuo; controlador a $T_s$, con muestreo en los canales
+		de medición y ZOH en las señales de control.}
+	\label{fig:5_2_6_DB_completo}
+\end{figure}
 
 \paragraph{Simulación y verificación}~\\
 
-Se replican los escenarios de los ítems 5.2.4 y 5.2.5 para contrastar el desempeño del
-esquema discreto contra el continuo. La consigna de posición sigue el perfil trapezoidal
-sobre la carga $q_1^{*}=\tfrac{1}{r}\theta_m^{*}$, de modo que el motor alcanza
-$\theta_m=r\cdot 2\pi\approx754$~rad (Fig.~\ref{fig:5_2_6_theta}); las trazas pre y
-post ZOH se superponen. El detalle ampliado (Fig.~\ref{fig:5_2_6_theta_zoom}) exhibe el
-escalonado característico del ZOH siguiendo a la señal continua, con paso consistente
-con $T_s$.
+Se replica el escenario de seguimiento del ítem~5.2.5 (perfil trapezoidal de
+velocidad, carga nominal, sensores e inversor no ideales mejorados). La consigna se
+aplica sobre la articulación, $q_1^{*}=\tfrac{1}{r}\theta_m^{*}$
+\eqref{eq:setpoint_q1}, de modo que el motor recorre $\theta_m=r\cdot2\pi\approx754$~rad
+(Fig.~\ref{fig:5_2_6_theta}); las trazas pre y post ZOH se superponen. El detalle
+ampliado (Fig.~\ref{fig:5_2_6_theta_zoom}) exhibe el escalonado característico del
+ZOH siguiendo a la señal continua: el salto por escalón, $\approx1{,}6\times10^{-2}$~rad
+a la velocidad de crucero $\omega_m=150{,}8$~rad/s, verifica el $T_s$ de
+\eqref{eq:Ts_muestreo}.
 
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.9\linewidth]{Imagenes/5.2.6/theta_comparacion.png}
-	\caption{Posición $\theta_m$ del controlador discreto (post-ZOH) vs.\ continua
-		(pre-ZOH): superpuestas sobre todo el perfil trapezoidal.}
+	\caption{Posición $\theta_m$ pre y post ZOH: superpuestas sobre todo el
+		perfil trapezoidal.}
 	\label{fig:5_2_6_theta}
 \end{figure}
 
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.9\linewidth]{Imagenes/5.2.6/theta_comparacion_zoom.png}
-	\caption{Detalle de $\theta_m$: la señal muestreada y retenida (post-ZOH) sigue
-		en escalones a la continua (pre-ZOH). El paso del escalón corresponde a $T_s$.}
+	\caption{Detalle de $\theta_m$: la señal muestreada y retenida sigue en escalones
+		a la continua. El paso del escalón corresponde a $T_s$.}
 	\label{fig:5_2_6_theta_zoom}
 \end{figure}
 
-El error de seguimiento (Fig.~\ref{fig:5_2_6_error}) se mantiene nulo en rampas y
-mesetas, con microtransitorios de $\approx\pm1{,}8\times10^{-3}$~rad únicamente en las
-esquinas del perfil, donde la aceleración es discontinua; el orden de magnitud coincide
-con el del caso continuo, confirmando que la discretización no degrada la precisión.
+El error de seguimiento (Fig.~\ref{fig:5_2_6_error}) permanece en el entorno de cero
+sobre rampas y mesetas, con microtransitorios de $\approx\pm1{,}8\times10^{-3}$~rad
+únicamente en las esquinas del perfil. El orden de magnitud coincide con el del caso
+continuo Fig.~\ref{fig:5_2_5e_error_c2}, confirmando que la discretización no degrada la
+precisión de seguimiento.
 
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.9\linewidth]{Imagenes/5.2.6/error_seguimiento.png}
 	\caption{Error de seguimiento $\theta_m^{*}-\theta_m$: picos aislados
-		($\approx\pm1{,}8\times10^{-3}$~rad) en las esquinas del trapecio, nulo en el resto.}
+		($\approx\pm1{,}8\times10^{-3}$~rad) en las esquinas de la consigna.}
 	\label{fig:5_2_6_error}
 \end{figure}
 
-Las corrientes (Fig.~\ref{fig:5_2_6_corrientes}) circulan solo durante el movimiento
-y presentan una envolvente de dos lóbulos por tramo, reflejo de la compensación de
-gravedad: al recorrer el péndulo un giro completo, el par gravitatorio
-$\propto\sin(\theta_l)$ describe un ciclo. Los picos ($\approx1{,}2$~A) quedan dentro
-del límite pico admisible ($2{,}83$~A). Las tensiones (Fig.~\ref{fig:5_2_6_tensiones})
-oscilan en $\pm8$~V con transitorios de $\pm12$~V en las esquinas, holgadamente por
-debajo de la saturación del inversor ($\pm39{,}19$~V).
+Las corrientes (Fig.~\ref{fig:5_2_6_corrientes}) circulan sólo durante el movimiento y
+su envolvente presenta \textbf{dos lóbulos por tramo}: al recorrer la articulación un
+giro completo, la demanda de par gravitatorio sigue $|\!\sin\theta_l|$, anulándose en
+$\theta_l=0$ y $\theta_l=2\pi$ —de ahí la corriente nula en la meseta y en el reposo
+final—. Los picos ($\approx1{,}2$~A) quedan dentro del límite pico de $2{,}83$~A. Las
+tensiones (Fig.~\ref{fig:5_2_6_tensiones}) oscilan en $\pm8$~V con transitorios de
+esquina de $\pm12$~V, coherentes con los $7{,}5$~V de crucero y $12$~V de pico del
+ítem~5.2.5.d, y holgadamente por debajo de la saturación del inversor
+($\pm39{,}19$~V).
 
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.6/Corrientes_abc.png}
-	\caption{Corrientes $i_{abc}$ del controlador discreto: activas durante el
-		movimiento, envolvente modulada por la compensación de gravedad, picos
-		dentro del límite.}
+	\caption{Corrientes $i_{abc}$ con controlador discreto: envolvente de dos lóbulos
+		por tramo (compensación de gravedad), picos dentro del límite.}
 	\label{fig:5_2_6_corrientes}
 \end{figure}
 
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.6/Tensiones_abc.png}
-	\caption{Tensiones $v_{abc}$ del controlador discreto: oscilación en $\pm8$~V,
+	\caption{Tensiones $v_{abc}$ con controlador discreto: oscilación en $\pm8$~V,
 		sin recorte por saturación.}
 	\label{fig:5_2_6_tensiones}
 \end{figure}
 
 Finalmente, la temperatura del bobinado (Fig.~\ref{fig:5_2_6_temp}) sube
-$\approx1\,^\circ$C en el ciclo, siguiendo la potencia disipada por las corrientes.
-Las trazas pre y post ZOH se superponen de forma exacta: la dinámica térmica
-($\tau_{ts}=120$~s) es varios órdenes de magnitud más lenta que $T_s$, por lo que el
-escalón del ZOH sobre esta señal resulta despreciable ($\dot T_s^\circ\,T_s\sim
-10^{-6}\,^\circ$C por paso).
+$\approx1\,^\circ$C en el ciclo, siguiendo la potencia disipada. Sus trazas pre y post
+ZOH se superponen de forma exacta, lo cual es el resultado esperado: la constante
+térmica de la máquina ($\tau_{ts}=120$~s) es seis órdenes de magnitud mayor que $T_s$,
+por lo que el escalón del ZOH sobre esta señal resulta despreciable
+($\dot T_s^\circ\,T_s\sim10^{-6}\,^\circ$C por paso). El muestreo es transparente para
+el canal térmico.
 
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.9\linewidth]{Imagenes/5.2.6/Temperatura_comparacion.png}
-	\caption{Temperatura del bobinado $T_s^\circ$ (pre y post ZOH): superpuestas, por
-		ser la dinámica térmica mucho más lenta que el muestreo.}
+	\caption{Temperatura del bobinado $T_s^\circ$ pre y post ZOH: superpuestas, por
+		ser la dinámica térmica mucho más lenta que el período de muestreo.}
 	\label{fig:5_2_6_temp}
 \end{figure}
 
 \paragraph{Síntesis del inciso}~\\
 
-Comparadas con el caso continuo, las respuestas del controlador discreto reproducen la
-dinámica del sistema —seguimiento, corrientes, tensiones y temperatura— sin degradación
-apreciable. Con $T_s\approx1{,}05\times10^{-4}$~s el sobremuestreo ($12\times BW$)
-garantiza fidelidad y preserva las métricas de desempeño transitorio obtenidas en el
-dominio continuo, validando la implementabilidad del controlador en hardware digital.
+El controlador completo se discretizó reemplazando sus siete integradores por el
+equivalente de Tustin y agregando muestreo y ZOH en la frontera con la planta
+continua. Con $T_s\approx1{,}047\times10^{-4}$~s —sobremuestreo $\times12$ sobre el
+lazo de corriente y sin aliasing en los canales de medición
+\eqref{eq:nyquist_sensor}— las respuestas del esquema digital reproducen las del
+continuo sin degradación apreciable en seguimiento, corrientes, tensiones ni
+temperatura. Queda así validada la implementabilidad del controlador en hardware
+digital de tiempo real.
