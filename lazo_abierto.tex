@@ -1098,20 +1098,22 @@ de polos sobre el subsistema de orden 3.
 \paragraph{A) Respuestas de estado interno y curvas}~\\
 Se procede a comparar en el tiempo al modelo LTI equivalente aumentado contra el modelo No Lineal desacoplado por retroalimentación de estados con Ley mínima de control y ley complementaria de control. 
 
-Para esta comparación se utiliza un pulso como consigna de tensión en el eje q tal que $V_{qs}^r = 19.596 V$ desde $t = 0.1s$ hasta $t=0.7$. Adicionalmente se aplica a los $t=0.3s$  un torque de carga inicialmente positivo de $T_l = 6.28 N\cdot m$ que luego invierte su magnitud (es decir $T_l=-6.28N\cdot m$) a los $t=0.5s$ para finalmente volver a cero a los $t=0.9s$. Dadas estas consignas de entradas, se realizó la simulación durante un tiempo de un segundo. Se muestran las señales de entrada a continuación.
+Para esta comparación se emplea una secuencia de consignas que recorre los cuatro cuadrantes de operación del accionamiento. La tensión de eje q se aplica como un pulso positivo $V_{qs}^r = +19.596$~V desde $t=0.1$~s hasta $t=0.7$~s y, tras un intervalo de reposo, como un pulso negativo $V_{qs}^r = -19.596$~V desde $t=1.1$~s hasta $t=1.7$~s. Superpuesto a cada pulso de tensión se aplica un doble escalón de torque de carga: en el primer tramo, $T_l=+6.28$~N$\cdot$m en $t=0.3$~s que invierte su signo a $T_l=-6.28$~N$\cdot$m en $t=0.5$~s y vuelve a cero en $t=0.9$~s; el segundo tramo repite esta secuencia de carga desplazada (en $t=1.3$~s, $t=1.5$~s y $t=1.9$~s). La simulación se extiende hasta $t=2.1$~s. Se muestran las señales de entrada a continuación.
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=1\linewidth]{Imagenes/5.1.6/V_qs.png}
+	\includegraphics[width=1\linewidth]{Imagenes/5.1.6/A Corregido/consigna_vqs.png}
 	\caption{Tensión $V_{qs}^r$ de consigna.}
 	\label{fig:V_qs_consigna}
 \end{figure}
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=1\linewidth]{Imagenes/5.1.6/T_l.png}
+	\includegraphics[width=1\linewidth]{Imagenes/5.1.6/A Corregido/perturbacion_Tl.png}
 	\caption{Entrada de perturbación $T_l$ de consigna.}
 	\label{fig:T_l_consigna}
 \end{figure}
+
+La secuencia está construida de modo que el segundo tramo (tensión negativa) es la imagen especular del primero (tensión positiva). Esto permite verificar el barrido completo de los cuatro cuadrantes: el pulso positivo lleva al motor a motorización y frenado en sentido directo ($\omega_m>0$), mientras que el pulso negativo reproduce el mismo comportamiento en sentido inverso ($\omega_m<0$).
 
 Además se considera que la temperatura abiente es de 20°C. Cabe mencionar que la condición inicial de temperatura también es de 20°C, la cual se utiliza para determinar el valor variable de la resistencia del bobinado en el sistema NL.
 
@@ -1122,7 +1124,7 @@ A continuación se muestra la comparación entre las corrientes $i_{qs}^r$ en am
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=1\linewidth]{Imagenes/5.1.6/i_qs_LTI_vs_NL.png}
+	\includegraphics[width=1\linewidth]{Imagenes/5.1.6/A Corregido/i_qs_LTI_vs_NL.png}
 	\caption{Corriente $i_{qs}$ de ambos modelos.}
 	\label{fig:i_qs_LTI_vs_NL}
 \end{figure}
@@ -1130,7 +1132,7 @@ Se puede observar que ambos modelos tienen la misma respuesta de la corriente an
 
 Como se verá luego en el apartado $c$ de este inciso, la corriente $i_{qs}$ de ambos modelos difiere si la ley de control complementaria no se considera y además $i_{ds}(0) \neq 0$ (asumiendo obviamente que $\omega(0) \neq 0$).
 
-Además se observan picos en $t = 0.1s$ y $t = 0.7s$ correspondientes a los cambios consigna de tensión, los cuales producen la aceleración y desaceleración respectivamente del motor.\\
+Además se observan picos en $t = 0.1s$ y $t = 0.7s$ correspondientes a los cambios de consigna de tensión, los cuales producen la aceleración y desaceleración respectivamente del motor. Los picos de $t=1.1s$ y $t=1.7s$ son los homólogos del tramo de tensión negativa, con signo invertido.\\
 
 \paragraph{Corriente $i_{ds}$}~\\
 
@@ -1138,32 +1140,20 @@ La corriente correspondiente al eje directo es \textbf{nula} en el modelo LTI eq
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=1\linewidth]{Imagenes/5.1.6/i_ds_LTI_vs_NL.png}
+	\includegraphics[width=1\linewidth]{Imagenes/5.1.6/A Corregido/Ids_LTI_vs_NL.png}
 	\caption{Corriente $i_{ds}$ de ambos modelos.}
 	\label{fig:i_ds_LTI_vs_NL}
 \end{figure}
 
 \paragraph{Corrientes $i_{abc}(t)$}~\\
 
-A continuación se muestran las corrientes $i_{abc} (t)$ obtenidas durante la simulación para el sistema NL. Se puede observar que los "picos" transitorios se encuentran durante los cambios de la consigna de tensión $V_{qs}$.
+A continuación se muestran las corrientes $i_{abc} (t)$ obtenidas durante la simulación para ambos modelos. Se puede observar que los "picos" transitorios se encuentran durante los cambios de la consigna de tensión $V_{qs}$, tanto en el tramo de tensión positiva como en su espejo de tensión negativa.
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=1\linewidth]{Imagenes/5.1.6/i_a_LTI_vs_NL.png}
-	\caption{Corriente $i_{a}$ de ambos modelos.}
-	\label{fig:i_a_LTI_vs_NL}
-\end{figure}
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=1\linewidth]{Imagenes/5.1.6/i_b_LTI_vs_NL.png}
-	\caption{Corriente $i_{b}$ de ambos modelos.}
-	\label{fig:i_b_LTI_vs_NL}
-\end{figure}
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=1\linewidth]{Imagenes/5.1.6/i_c_LTI_vs_NL.png}
-	\caption{Corriente $i_{c}$ de ambos modelos.}
-	\label{fig:i_c_LTI_vs_NL}
+	\includegraphics[width=1\linewidth]{Imagenes/5.1.6/A Corregido/i_abc_LTI_vs_NL.png}
+	\caption{Corrientes de fase $i_{a}$, $i_{b}$ e $i_{c}$ de ambos modelos.}
+	\label{fig:i_abc_LTI_vs_NL}
 \end{figure}
 
 
@@ -1171,9 +1161,9 @@ A continuación se muestran las corrientes $i_{abc} (t)$ obtenidas durante la si
 
 \textbf{Gráfica de $i_{qs}^r(t)$ — Corriente de eje en cuadratura}\\ \\
 
-\textbf{Lo que se observa:} Las dos señales (roja LTI y azul punteada NL) son prácticamente indistinguibles durante toda la simulación. Se observan cuatro eventos transitorios bien marcados, correlacionados con los escalones de entrada especificados en la consigna.
+\textbf{Lo que se observa:} Las dos señales (roja LTI y azul punteada NL) son prácticamente indistinguibles durante toda la simulación. En el primer tramo (tensión positiva) se observan cuatro eventos transitorios bien marcados, correlacionados con los escalones de entrada; el segundo tramo (tensión negativa) reproduce estos mismos cuatro eventos con signo invertido.
 
-\textbf{Identificación de los cuatro transitorios:}
+\textbf{Identificación de los cuatro transitorios del primer tramo:}
 \begin{itemize}
 	\item En $t = 0.1$~s se aplica $v_{qs}^{r*} = V_{qs\,\text{nom}}^r = +19.596$~V. La corriente sube rápidamente hasta un pico de aproximadamente $+11$~A (aceleración del motor) y luego decae a un valor de régimen permanente pequeño y positivo, coherente con el par necesario para vencer la fricción viscosa a velocidad de régimen.
 	
@@ -1215,8 +1205,8 @@ A continuación se presentan las tensiones $v_{as}$, $v_{bs}$ y $v_{cs}$ extraí
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=0.98\linewidth]{Imagenes/5.1.6/va_vb_vc.png}
-	\caption{Comparación de tensión $v_a, v_b y v_c$ entre LTI y NL}
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.1.6/A Corregido/v_abc_LTI_vs_NL.png}
+	\caption{Comparación de tensiones $v_a$, $v_b$ y $v_c$ entre LTI y NL}
 	\label{fig:va_vb_vc}
 \end{figure}
 
@@ -1227,14 +1217,14 @@ En el modelo LTI no tenemos variaciones de vds debido a que dicha entrada se anu
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=0.98\linewidth]{Imagenes/5.1.6/theta_LTI_NL.png}
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.1.6/A Corregido/theta_m_LTI_vs_NL.png}
 	\caption{Comparación de  $\theta_m$ entre LTI y NL}
 	\label{fig:theta_LTI_NL.png}
 \end{figure}
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=0.98\linewidth]{Imagenes/5.1.6/omega_LTI_NL.png}
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.1.6/A Corregido/omega_LTI_vs_NL.png}
 	\caption{Comparación de  $\omega_m$ entre LTI y NL}
 	\label{fig:omega_LTI_NL.png}
 \end{figure}
@@ -1250,7 +1240,7 @@ La temperatura del estator $T_s$ presenta una respuesta prácticamente idéntica
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=1\linewidth]{Imagenes/5.1.6/T_s_LTI_vs_NL.png}
+	\includegraphics[width=1\linewidth]{Imagenes/5.1.6/A Corregido/T_s_LTI_vs_NL.png}
 	\caption{Temperatura $T_{s}$ de ambos modelos.}
 	\label{fig:T_s_LTI_vs_NL}
 \end{figure}
@@ -1285,11 +1275,16 @@ regenerativo):
 	sentido positivo.
 \end{itemize}
 
-Dado que la maniobra es esencialmente unidireccional ($\omega_m>0$ durante todo el
-movimiento útil), la trayectoria vive principalmente en los cuadrantes \textbf{I}
-(aceleración y sostén) y \textbf{IV} (frenado). Los cuadrantes II y III se visitan
-solo de forma transitoria en el subimpulso final, lo que evidencia gráficamente la
-\textbf{capacidad de operación en los cuatro cuadrantes} del accionamiento.
+Para facilitar la interpretación, el análisis detallado etapa por etapa se realiza
+sobre el \textbf{primer medio ciclo} de la maniobra (tensión positiva,
+$\omega_m>0$), donde la trayectoria recorre los cuadrantes \textbf{I}
+(aceleración y sostén) y \textbf{IV} (frenado regenerativo), con incursiones
+transitorias a \textbf{II} en el subimpulso final. Posteriormente, el pulso de
+tensión negativa reproduce esta misma trayectoria reflejada respecto del origen,
+recorriendo los cuadrantes \textbf{III} (motorización inversa) y \textbf{II}
+(frenado inverso). La trayectoria completa, mostrada más adelante, evidencia
+gráficamente la \textbf{capacidad de operación en los cuatro cuadrantes} del
+accionamiento.
 
 \vspace{0.3cm}
 \textbf{Mecanismo físico de fondo.}
@@ -1373,10 +1368,30 @@ $\omega_m(t)$ (fig. \ref{fig:w_m_vs_t}) y $T_m(t)$ (fig. \ref{fig:Tm_vs_t}):
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.98\linewidth]{Imagenes/5.1.6/Tm_vs_wm.png}
-	\caption{Curva paramétrica $T_m$ vs $\omega_m$ con marcas temporales. Se
-		distinguen el arco superior de aceleración (Q I), el racimo de régimen, el arco
-		inferior de frenado regenerativo (Q IV) y el subimpulso (Q II).}
+	\caption{Curva paramétrica $T_m$ vs $\omega_m$ del primer medio ciclo (tensión
+		positiva), con marcas temporales. Se distinguen el arco superior de aceleración
+		(Q I), el racimo de régimen, el arco inferior de frenado regenerativo (Q IV) y el
+		subimpulso (Q II).}
 	\label{fig:Tm_vs_wm}
+\end{figure}
+
+La trayectoria completa de la maniobra se muestra en la figura
+\ref{fig:Tm_vs_wm_completa}. El segundo medio ciclo (tensión negativa) reproduce el
+recorrido descripto arriba reflejado respecto del origen: el arco de aceleración
+aparece ahora en el cuadrante \textbf{III} (motorización inversa) y el de frenado en
+el \textbf{II}. La figura resultante, con forma de doble lóbulo simétrico, confirma
+la operación en los cuatro cuadrantes. La simetría respecto del origen es
+consecuencia directa de que el modelo bajo campo orientado ($i_{ds}^r\equiv0$) es
+lineal e impar respecto de la entrada $v_{qs}^r$: al invertir el signo de la tensión,
+tanto $\omega_m$ como $T_m$ invierten su signo conservando la forma temporal.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.1.6/A Corregido/Curva_parametrica_torque.png}
+	\caption{Curva paramétrica $T_m$ vs $\omega_m$ completa (secuencia de cuatro
+		cuadrantes). El lóbulo derecho ($\omega_m>0$) corresponde al pulso de tensión
+		positiva y el izquierdo ($\omega_m<0$) a su espejo de tensión negativa.}
+	\label{fig:Tm_vs_wm_completa}
 \end{figure}
 
 \begin{figure}[H]
@@ -1393,6 +1408,177 @@ $\omega_m(t)$ (fig. \ref{fig:w_m_vs_t}) y $T_m(t)$ (fig. \ref{fig:Tm_vs_t}):
 	\label{fig:Tm_vs_t}
 \end{figure}
 \paragraph{Evolución del ángulo de torque del rotor $\delta(t)$}~\\
+
+El ángulo de torque del rotor $\delta(t)$ cuantifica el desfasaje angular
+eléctrico instantáneo entre el campo magnético rodante sintetizado por el estator
+y el eje magnético del rotor. Constituye el acoplamiento ``elástico'' equivalente
+entre ambos campos: su signo y magnitud determinan el sentido y la intensidad de
+la conversión electromecánica de energía. Este ángulo de torque del rotor se define como:
+\begin{equation}
+	\delta(t) = \theta_{ev}(t) - \theta_r(t)
+	\label{eq:delta_definicion}
+\end{equation}
+donde $\theta_r(t) = P_p\,\theta_m(t)$ es la posición eléctrica del rotor (disponible
+directamente del modelo) y $\theta_{ev}(t)$ es la posición angular del vector de
+tensión de estator en el marco de referencia estacionario $\alpha\beta$  (considerando la transformarción de Clarke).\\
+
+\subparagraph{I) Deducción del ángulo $\delta(t)$ a partir de las variables del modelo}~\\
+El modelo de simulación provee las tensiones en coordenadas del rotor $v_{qs}^r(t)$ y
+$v_{ds}^r(t)$, pero no $\theta_{ev}(t)$ de forma directa. Considerando la transformada inversa de Park y recordando que $v_{0s} = 0$ se tiene:
+\begin{equation}
+	v_a(t) = v_{qs}^r (t)\cos \theta_r (t)+ v_{ds}^r(t) \sin \theta_r(t)
+\end{equation}
+Según la guía de consignas, se puede definir además la tensión $v_a (t)$ como:
+
+\begin{equation}
+	v_{as}(t) = V_m \cos(\theta_{ev})
+\end{equation}
+Como ambas ecuaciones describen exactamente lo mismo (es decir $v_a$), se pueden igualar:
+\begin{equation}
+	V_m \cos(\theta_{ev}) = v_{qs}^r \cos \theta_r + v_{ds}^r \sin \theta_r
+\end{equation}
+Recordando la definición del ángulo de desfasaje $\delta(t) = \theta_{ev}(t)-\theta_r(t)$ se puede despejar:
+\begin{equation}
+	\theta_{ev} = \delta + \theta_r
+\end{equation}
+Sustituyendo $\theta_{ev}$ en la expresión anterior se tiene:
+
+\begin{equation}
+	V_m \cos(\delta + \theta_r) = v_{qs}^r \cos \theta_r + v_{ds}^r \sin \theta_r
+\end{equation}
+Que mediante la utilización trigonometrica se obtiene:
+\begin{equation}
+	V_m(\cos \delta \cos \theta_r - \sin \delta \sin \theta_r) = v_{qs}^r \cos \theta_r + v_{ds}^r \sin \theta_r
+\end{equation}
+\begin{equation}
+	(V_m \cos \delta) \cos \theta_r - (V_m \sin \delta) \sin \theta_r = v_{qs}^r \cos \theta_r + v_{ds}^r \sin \theta_r
+\end{equation}
+Igualando los términos con $\cos\theta_r $ y $\sin \theta_r$ respectivamente se expresa:
+\begin{equation}
+	v_{qs}^r = V_m \cos \delta
+\end{equation}
+\begin{equation}
+	v_{ds}^r = -V_m \sin \delta \implies -v_{ds}^r = V_m \sin \delta
+\end{equation}
+Para obtener $\delta$ se plantea el siguiente cociente:
+\begin{equation}
+	\frac{V_m \sin \delta}{V_m \cos \delta} = \frac{-v_{ds}^r}{v_{qs}^r}
+\end{equation}
+\begin{equation}
+	\tan \delta = \frac{-v_{ds}^r}{v_{qs}^r}
+\end{equation}
+Finalmente se tiene:
+\begin{equation}
+	\delta(t) = \operatorname{atan2}(-v_{ds}^r(t), v_{qs}^r(t))
+	\label{eq:delta_calculo}
+\end{equation}
+Se utiliza $atan2()$ para mantener la información correcta del cuadrante. 
+
+\subparagraph{II) Interpretación física del signo de $\delta(t)$}~\\
+Recordando la Ley de Control mínima \eqref{eq:Ley_control_minima}, la tensión de eje
+directo queda forzada a $v_{ds}^r(t) = -P_p L_q\,\omega_m(t)\,i_{qs}^r(t)$, por lo que
+el signo de $\delta$ queda determinado por el producto $\omega_m \cdot i_{qs}^r$:
+\begin{itemize}
+	\item \textbf{$\delta(t) > 0$ (rotor en atraso):} el campo del estator se adelanta
+	espacialmente al rotor y lo ``arrastra'', desarrollando torque motor.
+	Corresponde a \textbf{motorización}.
+	\item \textbf{$\delta(t) < 0$ (rotor en adelanto):} el rotor se adelanta al campo
+	del estator, entregando energía mecánica que se realimenta al sistema eléctrico.
+	Corresponde a \textbf{frenado regenerativo}.
+\end{itemize}
+El análisis siguiente se centra en el primer tramo de la maniobra ($v_{qs}^r>0$,
+$\omega_m>0$); el tramo de tensión negativa es su reflejo especular y no aporta
+información cualitativa nueva. En este tramo la verificación numérica confirma una
+correspondencia perfecta entre el signo de $\delta(t)$ y el signo de $i_{qs}^r(t)$ (y
+por ende del torque electromagnético), ya que $\omega_m$ es siempre positiva, en el
+$100\%$ de las muestras con $v_{qs}^r \neq 0$, validando la consistencia física del
+cálculo implementado.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\linewidth]{Imagenes/5.1.6/delta_angulo_torque.png}
+	\caption{Evolución temporal del ángulo de torque del rotor $\delta(t)$ -- Modelo Global NL desacoplado.}
+	\label{fig:delta_angulo_torque}
+\end{figure}
+
+\subparagraph{III) Análisis del transitorio de arranque ($t \approx 0.10$ a $0.14$\,s)}~\\
+El escalón de tensión $v_{qs}^{r*}$ en $t_{step1}=0.1$\,s genera una respuesta
+subamortiguada característica, reflejada en $\delta(t)$ como una oscilación de torque (positivo, negativo, positivo) antes de alcanzar el régimen permanente:
+
+\begin{itemize}
+	\item \textbf{Pico positivo $\delta \approx +1.188$\,rad ($\approx 68^\circ$) en $t\approx 0.1105$\,s
+		-- Cuadrante I, Motorización directa:} durante la aceleración del arranque el motor
+	desarrolla su torque máximo ($T_m \approx +0.76$\,N$\cdot$m, $i_{qs}^r \approx +10.5$\,A)
+	para vencer la inercia, llevando al rotor desde el reposo hasta su velocidad máxima
+	($\omega_m \approx 468$\,rad/s en $t\approx 0.1205$\,s). El crecimiento del producto
+	$\omega_m \cdot i_{qs}^r$ hace que $|v_{ds}^r|$ alcance $\approx 48.6$\,V, muy superior
+	a $v_{qs}^r = 19.596$\,V, maximizando el desfasaje. Este pico representa la máxima
+	deformación del acoplamiento magnético: el campo del estator se adelanta fuertemente
+	al rotor para arrastrarlo. Operación en \textbf{Cuadrante I (motorización directa)}.
+	
+	\item \textbf{Pico negativo $\delta \approx -0.527$\,rad ($\approx -30^\circ$) en $t\approx 0.1275$\,s
+		-- Cuadrante IV, Frenado regenerativo directo:} al no existir carga útil, la velocidad
+	alcanzada en el arranque supera a la velocidad de equilibrio que el sistema puede
+	sostener, produciendo un sobrepaso (\textit{overshoot}). El motor reacciona invirtiendo
+	el torque ($T_m \approx -0.11$\,N$\cdot$m, $i_{qs}^r \approx -1.48$\,A) para frenar el
+	rotor mientras éste mantiene velocidad positiva ($\omega_m \approx 442$\,rad/s). El rotor
+	se adelanta al campo del estator, invirtiendo el signo de $\delta$. Operación en
+	\textbf{Cuadrante IV (frenado regenerativo directo)}: la energía cinética excedente se
+	reintegra al sistema.
+	
+	\item \textbf{Asentamiento ($t \gtrsim 0.14$\,s):} tras el transitorio, $\delta$ se
+	estabiliza en un valor positivo pequeño ($\approx +0.045$\,rad), retornando a
+	\textbf{Cuadrante I} con el torque mínimo necesario para vencer la fricción viscosa
+	a velocidad de régimen.
+\end{itemize}
+
+El comportamiento oscilatorio de $\delta(t)$ es el reflejo directo de la respuesta
+subamortiguada de la velocidad: aceleración, sobrepaso y asentamiento. Resulta
+proporcional en signo a la corriente $i_{qs}^r(t)$, dado que ambos quedan vinculados
+a través de la tensión forzada $v_{ds}^r(t)$.
+
+\subparagraph{IV) Análisis en régimen cuasi-estacionario}~\\
+La Tabla \ref{tab:delta_regimen} resume el valor estacionario de $\delta$ en cada
+intervalo de excitación, junto con el cuadrante y régimen de operación asociados.
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{|c|c|c|c|c|c|}
+		\hline
+		\textbf{Intervalo [s]} & \textbf{Excitación} & $\boldsymbol{\omega_m}$ \textbf{[rad/s]} & $\boldsymbol{T_m}$ \textbf{[N$\cdot$m]} & $\boldsymbol{\delta}$ \textbf{[rad]} & \textbf{Cuadrante / Régimen} \\ \hline
+		$0.10$--$0.30$ & $v_{qs}^{r*}$ ON, $T_l=0$ & $+406$ & $+0.009$ & $+0.045$ & I / Motorización directa \\ \hline
+		$0.30$--$0.50$ & $T_l = +6.28$ & $+390$ & $+0.061$ & $+0.285$ & I / Motorización (cargada) \\ \hline
+		$0.50$--$0.70$ & $T_l = -6.28$ & $+421$ & $-0.043$ & $-0.220$ & IV / Frenado regenerativo \\ \hline
+		$0.70$--$1.00$ & $v_{qs}^{r*}$ OFF & $\to 0$ & $\approx 0$ & $\pm\pi/2$ & Indeterminado (ver V) \\ \hline
+	\end{tabular}
+	\caption{Ángulo de torque $\delta$ en régimen cuasi-estacionario por intervalo de operación.}
+	\label{tab:delta_regimen}
+\end{table}
+
+Se observa una progresión físicamente coherente: en motorización sin carga el desfasaje
+es mínimo ($+0.045$\,rad); al aplicar el torque resistente $T_l=+6.28$\,N$\cdot$m, el
+ángulo crece a $+0.285$\,rad, reproduciendo el comportamiento clásico de la máquina
+síncrona donde una mayor demanda de torque exige un mayor ángulo de carga (rotor más
+atrasado). Al invertir la carga a $T_l=-6.28$\,N$\cdot$m, ésta pasa a impulsar el rotor,
+forzando al motor a frenar: el ángulo se vuelve negativo ($-0.220$\,rad, rotor adelantado),
+ingresando en frenado regenerativo. La magnitud reducida de los ángulos en régimen
+($2^\circ$ a $16^\circ$) es consistente con un accionamiento operando muy por debajo de
+su capacidad nominal de torque en este ensayo a lazo abierto.
+
+
+\subparagraph{V) Indeterminación de $\delta(t)$ para $t > 0.70$\,s}~\\
+Al anularse la consigna de tensión en $t_{step4}=0.7$\,s ($v_{qs}^r = 0$), la expresión
+\eqref{eq:delta_calculo} degenera:
+\begin{equation}
+	\delta(t) = \operatorname{atan2}\!\big(-v_{ds}^r(t),\; 0\big) = \pm\frac{\pi}{2}
+\end{equation}
+tomando exclusivamente los valores $+\pi/2$ o $-\pi/2$ según el signo instantáneo de
+$i_{qs}^r(t)$ durante la desaceleración. Este comportamiento no representa un fenómeno
+físico ni un error de cálculo, sino la degeneración matemática de la definición de
+$\delta$ cuando el módulo del vector de tensión de estator
+$|\mathbf{v}_s| = \sqrt{(v_{qs}^r)^2 + (v_{ds}^r)^2}$ tiende a cero: al no existir
+tensión aplicada apreciable, el ``ángulo del vector de tensión'' carece de significado
+físico definido.
 
 El ángulo de torque del rotor $\delta(t)$ cuantifica el desfasaje angular
 eléctrico instantáneo entre el campo magnético rodante sintetizado por el estator
