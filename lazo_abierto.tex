@@ -1097,7 +1097,7 @@ A continuación se muestra la tensión de desacople $V_{ds}$ aplicada por el con
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.98\linewidth]{Imagenes/5.1.6/vds_NL.png}
-	\caption{Tensión $v_ds$ del modelo no lineal}
+	\caption{Tensión $v_{ds}$ del modelo no lineal}
 	\label{fig:vds_NL}
 \end{figure}
 
@@ -1110,7 +1110,7 @@ Se muestra la comparación temporal de las tensiones $v_{qs}$ entre el modelo LT
 	\label{fig:vqs_LTI_vqs_NL}
 \end{figure}
 
-Se observa una coincidencia exacta entre ambos modelos, esto se debe a que la velocidad $\omega_m$ y corriente $\i_{ds}$ tienen condiciones iniciales nulas, esto hace que el controlador parcial del modelo NL no tenga que entregar tensión adicional para hacer cumplir la ley de control minima \textbf{complementaria} anteriormente diseñada
+Se observa una coincidencia exacta entre ambos modelos, esto se debe a que la velocidad $\omega_m$ y corriente $\i_{ds}$ tienen condiciones iniciales nulas, esto hace que el controlador parcial del modelo NL no tenga que entregar tensión adicional para hacer cumplir la ley de control minima \textbf{complementaria} anteriormente diseñada\\
 
 A continuación se presentan las tensiones $v_{as}$, $v_{bs}$ y $v_{cs}$ extraídas del modelo NL
 
@@ -1121,8 +1121,7 @@ A continuación se presentan las tensiones $v_{as}$, $v_{bs}$ y $v_{cs}$ extraí
 	\label{fig:va_vb_vc}
 \end{figure}
 
-Se puede observar una discrepancia importante entre los 2 modelos, esto nace directamente de la diferencia en las tensiones aplicadas en las leyes de control. 
-En el modelo LTI no tenemos variaciones de vds debido a que dicha entrada se anula al tener la ley de control mínima, en cambio, en el caso del modelo NL si existe una entrada de vds diferente de cero que proviene de la ley de control mínima. Adicionalmente la ley de control complementaria mínima no se aplica en el modelo LTI por lo que tampoco estarán presentes las variaciones en la tensión vqs debido a dicha ley, (igualmente no es visible en ninguno de los modelos dado que las condiciones iniciales son de ids = 0 y w=0)
+Se observa un comportamiento muy similar entre ambos sistemas.
 
 \paragraph{Comportamiento mecánico $\theta_m$, $\omega_m$ y $T_m$}~\\
 
@@ -1140,7 +1139,7 @@ En el modelo LTI no tenemos variaciones de vds debido a que dicha entrada se anu
 	\label{fig:omega_LTI_NL.png}
 \end{figure}
 
-Como se observa, las respuestas de ambos modelos son casi idénticas a pesar de las diferencias que se evidenciaron anteriormente en las tensiones. Esto demuestra que la elevada inercia del sistema mecánico determina una dinámica mucho más lenta que la del sistema eléctrico y funciona como un filtro pasabajos. Todas aquellas rápidas variaciones eléctricas no logran sostenerse el tiempo suficiente como para vencer la inercia del sistema mecánico y reflejar efectivamente sus efectos sobre el mismo.
+Como se observa, las respuestas de ambos modelos son casi idénticas a pesar de las pequeñas diferencias observadas en los sistemas eléctricos.Esto demuestra que la elevada inercia del sistema mecánico determina una dinámica mucho más lenta que la del sistema eléctrico y funciona como un filtro pasabajos. Todas aquellas rápidas variaciones eléctricas no logran sostenerse el tiempo suficiente como para vencer la inercia del sistema mecánico y reflejar efectivamente sus efectos sobre el mismo.
 
 Esto valida dos aspectos. Por un lado, la eficacia del control vectorial por campo orientado, donde, al aplicar las leyes que fuerzan $i_{ds}^r = 0$, tenemos un torque que se rige casi por completo por $i_{qs}^r$. Por otro lado, confirma que el modelo LTI equivalente aumentado representa una excelente alternativa para realizar las simulaciones del sistema, dado que nuestro enfoque de control no es sobre las corrientes, sino sobre la mecánica del sistema.\\
 
@@ -1160,7 +1159,7 @@ La temperatura del estator $T_s$ presenta una respuesta prácticamente idéntica
 
 \paragraph{Interpretación de la curva paramétrica $T_m$ vs $\omega_m$ y cuadrantes de operación}~\\
 
-La curva paramétrica de la figura \ref{fig:param_Tm_wm} representa la
+La curva paramétrica de la figura \ref{fig:Tm_vs_wm_completa} representa la
 \textbf{trayectoria de operación} del accionamiento durante la maniobra completa:
 cada punto corresponde al par par-velocidad $\big(\omega_m(t),\,T_m(t)\big)$ en un
 instante dado. Es importante remarcar que \emph{no} se trata de la característica
@@ -1170,9 +1169,9 @@ refleja el carácter subamortiguado del sistema y no una relación algebraica
 par-velocidad fija.
 
 El plano $T_m$--$\omega_m$ queda dividido en cuatro cuadrantes según el signo de la
-\textbf{potencia mecánica} $P=T_m\,\omega_m$. Siguiendo el criterio de la guía
-(signos iguales $\Rightarrow$ motorización; signos opuestos $\Rightarrow$ frenado
-regenerativo):
+\textbf{potencia mecánica} $P=T_m\,\omega_m$. Siguiendo el criterio:
+signos iguales $\Rightarrow$ motorización; signos opuestos $\Rightarrow$ frenado
+regenerativo:
 
 \begin{itemize}
 	\item \textbf{Cuadrante I} ($\omega_m>0,\ T_m>0,\ P>0$): motorización en sentido
@@ -1264,12 +1263,12 @@ $\omega_m(t)$ (fig. \ref{fig:w_m_vs_t}) y $T_m(t)$ (fig. \ref{fig:Tm_vs_t}):
 	\item \textbf{Subimpulso (Cuadrante II) y retorno al origen --- $T_l\to0$
 		($t\approx0{,}9$ s):} por el frenado violento y subamortiguado, $\omega_m$ se
 	pasa de cero (subimpulso a $\sim-50$ rad/s); con $\omega_m<0$ y $T_m>0$ se toca
-	brevemente el \textbf{Cuadrante II} (única incursión a velocidad negativa).
+	brevemente el \textbf{Cuadrante II}.
 	Mientras subsiste $T_l$ (con $v_{qs}^r=0$) el sistema se sostiene en un
 	equilibrio de baja velocidad positiva ($\sim$+15 rad/s, instante $t=0{,}8$),
 	donde el frenado generado equilibra a la carga que aún empuja. Al anularse
 	$T_l$ en $t=0{,}9$ desaparece todo aporte externo: el residuo de velocidad se
-	extingue, $T_m\to0$ y la trayectoria espirala hasta el origen $(0,0)$,
+	extingue, $T_m\to0$ y la trayectoria sigue un espiral hasta el origen $(0,0)$,
 	quedando el sistema en reposo en la posición final del brazo.
 \end{enumerate}
 
