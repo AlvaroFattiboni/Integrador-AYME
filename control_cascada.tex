@@ -1,10 +1,10 @@
 \subsection{Diseño, Análisis y Simulación con CONTROLADOR de Movimiento en Cascada con Modulador de Torque equivalente}
 
-\subsubsection*{5.2.1. Modulador de Torque equivalente (Controlador interno de corriente)}
-\subsubsection*{5.2.1. Modulador de Torque equivalente (Controlador interno vectorial de corriente/torque)}
+\subsubsection*{5.2.1. Modula1dor de Torque equivalente (Controlador interno de corriente)}
+
 \addcontentsline{toc}{subsubsection}{5.2.1. Modulador de Torque equivalente}
 
-\paragraph{a) Compensación de todas las retroalimentaciones físicas naturales de estado}~\\
+\paragraph{a) Compensación de todas las retroalimentaciones físicas naturales de estado}~
 
 \subparagraph{Planteo: del desacoplamiento parcial al desacoplamiento completo}~\\
 
@@ -16,8 +16,7 @@ intacta: el eje $q$ conservó su polo natural $-R_{sREF}/L_q$ y siguió
 ``viendo'' la fuerza contraelectromotriz del imán
 $\tfrac{P_p\lambda'_{mr}}{L_q}\omega_m(t)$ como una perturbación interna.
 
-El Modulador de Torque del ítem 5.2.1 persigue un objetivo más ambicioso:
-compensar \textbf{la totalidad} de las retroalimentaciones naturales de estado
+Ahora buscaremos compensar la totalidad de las retroalimentaciones naturales de estado
 hacia la entrada. Partiendo de las ecuaciones de estado no lineales del
 subsistema electromagnético \eqref{eq:nl_dot_iq} y \eqref{eq:nl_dot_id}, se
 identifican tres clases de términos que el controlador debe cancelar:
@@ -100,7 +99,7 @@ en la Figura~\ref{fig:DB_modulador_torque}.
 Se simula a lazo abierto (sin regulador de corriente, que corresponde al
 ítem~5.2.1.b) inyectando el comando de tensión directamente como señal auxiliar,
 con condiciones iniciales nulas excepto $T_s^\circ(0)=T_{amb}^\circ=20\,^\circ$C.
-Las entradas son las mismas del ítem~5.1.6: pulso de consigna
+Las entradas son las mismas que durante el primer segundo del ítem~5.1.6 (aunque se simula durante más de un segundo): pulso de consigna
 $v_{qs}^{r*}: 0 \rightarrow +19{,}596$~V en $t=0{,}1$~s $\rightarrow 0$ en
 $t=0{,}7$~s, doble pulso de torque de carga $T_l: 0 \rightarrow +6{,}28$~N$\cdot$m
 en $t=0{,}3$~s $\rightarrow -6{,}28$~N$\cdot$m en $t=0{,}5$~s $\rightarrow 0$ en
@@ -184,6 +183,8 @@ incondicional, con la temperatura creciendo de forma acelerada. En el modelo
 \emph{fijo}, la corriente se extingue tempranamente, cesa la disipación Joule y
 la temperatura permanece prácticamente en el valor ambiente.
 
+En la figura Fig.~\ref{fig:5_2_1_a_Ts_fijo} se puede observar la variación de la temperatura con $R_s$ fija, a escala apropiada.
+
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.1/A/T_s.png}
@@ -192,14 +193,21 @@ la temperatura permanece prácticamente en el valor ambiente.
 	\label{fig:5_2_1_a_Ts}
 \end{figure}
 
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.1/A/Ts_fijo.png}
+	\caption{Temperatura de estator $T_s^\circ(t)$: $R_s$ fijo (rojo) vs.\
+		$R_s$ variable (azul).}
+	\label{fig:5_2_1_a_Ts_fijo}
+\end{figure}
+
 \subparagraph{Conclusiones}~\\
 
 \begin{enumerate}
 	\item \textbf{La estimación de $R_s(T_s^\circ)$ es condición necesaria para la
 		linealización por retroalimentación NL exacta.} Sólo el controlador con $R_s$
 	variable anula el residuo $\Delta R_s$ y convierte cada eje de corriente en un
-	integrador puro, recuperando la dinámica ideal de diseño. El controlador con
-	$R_s$ nominal logra esta cancelación únicamente con el motor frío.
+	integrador puro, recuperando la dinámica ideal de diseño. 
 	
 	\item \textbf{La degradación con $R_s$ fijo es progresiva, no un sesgo
 		constante.} El residuo $\Delta R_s(t)\,i_{qs}^r(t)$ crece simultáneamente con la
@@ -213,24 +221,9 @@ la temperatura permanece prácticamente en el valor ambiente.
 	como freno parásito que destruye el torque y la velocidad de consigna. Es un
 	síntoma de la falla de compensación, no una virtud.
 	
-	\item \textbf{Diferencia esencial con el ítem 5.1.2.c.VI.} Aquel desacople
-	cancelaba sólo la interacción entre canales, dejando subsistir la dinámica de
-	primer orden de cada corriente. El Modulador de Torque del ítem 5.2.1.a
-	cancela además la dinámica propia de cada eje, dejando integradores puros: la
-	condición ideal sobre la que el ítem 5.2.1.b ubicará los polos de corriente en
-	$p_i = -5000$~rad/s.
 \end{enumerate}
 
-\textbf{Observación sobre las magnitudes.} Los valores absolutos alcanzados
-($\omega_m \sim 3{,}8\times10^4$~rad/s, $T_s^\circ \sim 2{,}3\times10^4\,^\circ$C,
-$i_{qs}^r$ enclavada) son artefactos de evaluar el bloque de desacoplamiento a
-\emph{lazo abierto}: un integrador excitado por un escalón sin lazo regulador
-diverge por construcción. No constituyen un defecto del diseño, sino
-precisamente la motivación para cerrar los lazos de corriente
-(ítem~5.2.1.b) y de movimiento (ítem~5.2.2). Lo significativo de este inciso es
-el contraste \emph{cualitativo} entre ambas estrategias de estimación de $R_s$.
-
-\paragraph{b) Lazos de control de corrientes desacoplados con regulador proporcional}~\\
+\paragraph{b) Lazos de control de corrientes desacoplados con regulador proporcional}~
 
 \subparagraph{Diseño del regulador}~\\
 
@@ -249,8 +242,8 @@ de lazo cerrado resulta:
 	\label{eq:tf_lazo_cerrado}
 \end{equation}
 
-Sistema de \textbf{primer orden con polo en $-K_p$ y ganancia de continua
-	unitaria}. Para ubicar el polo en $p_i = -5000$~rad/s:
+Sistema de primer orden con polo en $-K_p$ y ganancia de continua
+	unitaria. Para ubicar el polo en $p_i = -5000$~rad/s:
 \begin{equation}
 	\boxed{K_p = 5000 \;\text{rad/s}}
 	\label{eq:Kp_corriente}
@@ -265,17 +258,11 @@ condición habilitada únicamente por el integrador puro obtenido en el inciso a
 
 \subparagraph{Cambio de dinámica respecto al ítem 5.1.2.c.VI}~\\
 
-En 5.1.2.c.VI la dinámica de corriente estaba dictada por los parámetros físicos del
-motor: polos naturales en $-R_{sREF}/L_q \approx -176$~rad/s y
-$-R_{sREF}/L_d \approx -154$~rad/s ($\tau \approx 5{,}7$--$6{,}5$~ms), no
-ajustables. El lazo del inciso b desplaza ambos polos a $-5000$~rad/s
-($\tau = 0{,}2$~ms), acelerando la respuesta eléctrica unas \textbf{28 veces}
+En 5.1.2.c.VI la dinámica de corriente estaba dictada por los polos naturales no ajustables. El lazo del inciso b desplaza ambos polos a $-5000$~rad/s
+($\tau = 0{,}2$~ms), acelerando la respuesta eléctrica unas 28 veces
 respecto del polo natural de $i_{qs}^r$. Además, la corriente pasa de ser una
-variable de salida de la planta a ser la \textbf{variable manipulada directa}:
-comandar $i_{qs}^{r*}$ equivale a comandar torque motor, puesto que
-$T_m = \tfrac{3}{2}P_p\lambda'_{mr}i_{qs}^r$ bajo $i_{ds}^r\equiv 0$. Esta es la
-propiedad que funda el concepto de \emph{Modulador de Torque} y habilita el
-diseño del lazo externo de movimiento en el ítem~5.2.2.
+variable de salida de la planta a ser la variable manipulada directa:
+comandar $i_{qs}^{r*}$ equivale a comandar torque motor.
 
 \subparagraph{Resultados de simulación}~\\
 
@@ -322,7 +309,7 @@ $t=0{,}3$~s $\to -T_{l,max}$ en $t=0{,}5$~s $\to 0$ en $t=0{,}9$~s).
 \textit{Corriente $i_{qs}^r(t)$ (Fig.~\ref{fig:5_2_1_b_iqs_E2}):}
 Pulso rectangular perfecto que sigue instantáneamente la referencia,
 sin transitorios perceptibles en los instantes de los escalones de carga.
-El desacoplamiento velocidad$\to$corriente del inciso a elimina el canal
+El desacoplamiento velocidad$\to$corriente del inciso \textit{a} elimina el canal
 por el que $\omega_m$ perturbaba $i_{qs}^r$ en 5.1.6.
 
 
@@ -357,12 +344,12 @@ Se distinguen cinco tramos, gobernados por el balance de la ecuación
 	corriente decaía exponencialmente y la aceleración era mayor al inicio y menor
 	al final.
 	
-	\item \textbf{$t \in [0{,}3;\,0{,}5]$~s:} se aplica $T_l > 0$ (resistente).
+	\item \textbf{$t \in [0{,}3;\,0{,}5]$~s:} se aplica $T_l > 0$.
 	La carga reflejada al eje motor sustrae torque neto, reduciendo la aceleración
 	casi a cero: $\omega_m$ describe una \textbf{meseta}. El torque motor continúa
 	siendo constante porque $i_{qs}^r$ no se altera por la perturbación de carga.
 	
-	\item \textbf{$t \in [0{,}5;\,0{,}7]$~s:} $T_l < 0$ (asistente). El torque de
+	\item \textbf{$t \in [0{,}5;\,0{,}7]$~s:} $T_l < 0$ . El torque de
 	carga ahora \textbf{suma} al torque motor, duplicando aproximadamente el torque
 	neto disponible. La pendiente de aceleración es notablemente mayor que en el
 	tramo 2.
@@ -384,31 +371,24 @@ Se distinguen cinco tramos, gobernados por el balance de la ecuación
 \end{figure}
 
 La disipación Joule es $P_{Joule} = \tfrac{3}{2}R_s(T_s^\circ)\,i_{qs}^{r2}$,
-constante mientras $i_{qs}^r = 1$~A. La constante de tiempo térmica
-$\tau_{ts} = R_{ts-amb}\,C_{ts} = 120$~s es mucho mayor que la ventana de
-simulación, por lo que el régimen transitorio domina y $T_s^\circ$
-\textbf{sube linealmente} a razón $\dot{T}_s^\circ \approx P_{Joule}/C_{ts}$,
-con el término de disipación al ambiente prácticamente despreciable en esta
-escala.
+constante mientras $i_{qs}^r = 1$~A. Cabe destacar que debido a que la constante de tiempo térmica ($\tau = 120s$) es tan grande en comparación al tiempo de simulación, el efecto de la disipación al ambiente es despreciable. 
 
 El rasgo más notable ocurre en $t = 0{,}7$~s: al cortar la referencia de
-corriente, la disipación cesa instantáneamente y la temperatura \textbf{se
-	congela}. Aunque el motor continúa girando (y acelerando) hasta $t=0{,}9$~s,
+corriente, la disipación cesa instantáneamente y la temperatura se
+	estanca. Aunque el motor continúa girando (y acelerando) hasta $t=0{,}9$~s,
 la temperatura no registra ningún cambio apreciable. Esto es consecuencia
 directa del modelo térmico \eqref{eq:nl_dot_temp}: éste captura únicamente
 las pérdidas Joule en el bobinado del estator, que dependen de las corrientes
-$i_{qs}^r$ e $i_{ds}^r$, y no las pérdidas mecánicas por fricción. La
-temperatura de estator es, por tanto, \textbf{ciega al movimiento mecánico}:
-responde a la corriente, no a la velocidad.
+$i_{qs}^r$ e $i_{ds}^r$, y no las pérdidas mecánicas por fricción. Como ahora las corrientes están desacopladas de la acción mecánica, $\omega(t)$ ya no influye indirectamente en la temperatura $T_s(t)$. 
 
 El enfriamiento subsiguiente existe ($\tau_{ts} = 120$~s) pero resulta
 imperceptible en la escala del segundo.
 
-\paragraph{c) Incorporación de la consigna de torque y compensación de la fricción viscosa equivalente}~\\
+\paragraph{c) Incorporación de la consigna de torque y compensación de la fricción viscosa equivalente}~
 
 \subparagraph{La consigna de torque como nueva variable manipulada}~\\
 
-Hasta el inciso b la variable manipulada era la referencia de corriente
+Hasta el inciso \textit{b} la variable manipulada era la referencia de corriente
 $i_{qs}^{r*}$. El Modulador de Torque completa su función al \textbf{elevar la
 	variable manipulada al torque}: se comanda una consigna $T_m^*(t)$ y el bloque la
 traduce internamente a la referencia de corriente necesaria. Partiendo de la
@@ -449,7 +429,7 @@ El subsistema mecánico, reflejado al eje del motor, responde a
 \end{equation*}
 El término $-b_{eq}\,\omega_m$ es una retroalimentación natural de estado
 (la velocidad realimenta como par retardante), análoga a la caída resistiva y la
-fcem que el inciso a canceló en lo eléctrico. Para extenderle el mismo criterio,
+fcem que el inciso \textit{a} canceló en lo eléctrico. Para extenderle el mismo criterio,
 el modulador sintetiza un par electromagnético que \textbf{prealimenta} la
 fricción a partir de la velocidad medida:
 \begin{equation}
@@ -464,21 +444,20 @@ Sustituyendo $T_m$ por $T^*$ en la mecánica, el término de fricción se cancel
 La planta mecánica se reduce a un \textbf{integrador puro de inercia}
 $\omega_m(s)/T_m^*(s) = 1/(J_{eq}\,s)$: el polo mecánico natural
 $-b_{eq}/J_{eq} \approx -1{,}11$~rad/s ($\tau \approx 0{,}90$~s) se desplaza al
-origen. Numéricamente $b_{eq}=21{,}94\times10^{-6}$~N$\cdot$m/(rad/s) y
-$J_{eq}=19{,}79\times10^{-6}$~kg$\cdot$m$^2$. Esta compensación es ciega al
+origen. Esta compensación es ciega al
 reparto de torque entre imán y reluctancia: opera sobre el par total, por lo que
 es independiente del valor de $i_{ds}^{r*}$.
 
 \subparagraph{Cadena de síntesis y observaciones}~\\
 
 El orden de los bloques es: \eqref{eq:comp_friccion} suma la compensación de
-fricción al pedido externo \emph{antes} de la inversión, y
+fricción al pedido externo \emph{antes} de la consigna de corriente, y
 \eqref{eq:inversion_torque} traduce el par resultante a referencia de corriente,
-que alimenta los lazos proporcionales del inciso b
+que alimenta los lazos proporcionales del inciso \textit{b}
 \eqref{eq:tf_lazo_cerrado} y, tras ellos, la ley de desacoplamiento completo
 \eqref{eq:desacople_completo_q}--\eqref{eq:desacople_completo_d}.
 
-% Si se dispone del diagrama actualizado, descomentar:
+
  \begin{figure}[H]
 	 	\centering
 	 	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.1/C/DB_modulador_torque_c.png}
@@ -487,47 +466,22 @@ que alimenta los lazos proporcionales del inciso b
 	 	\label{fig:DB_modulador_torque_c}
 	 \end{figure}
 
-Dos precisiones de implementación:
-\begin{itemize}
-	\item La inversión \eqref{eq:inversion_torque} emplea la \emph{consigna}
-	$i_{ds}^{r*}$ y no la corriente medida, preservando el desacoplamiento
-	$d\to q$ como prealimentación limpia. En régimen permanente
-	$i_{ds}^r = i_{ds}^{r*}$ (planta tipo 1, error nulo), por lo que el torque es
-	exacto; sólo durante el microtransitorio del escalón de campo
-	($\sim 5\tau = 1$~ms) aparece un error acotado por
-	$(L_d-L_q)\,i_{ds}^{r*}/\lambda'_{mr} \leq 2{,}5\%$ para $i_{ds}^{r*}=\pm0{,}5$~A,
-	despreciable y fuera del punto de operación que evalúa el inciso d.
-	\item La inversión es regular en todo el rango de operación: $K_t$ sólo se
-	anularía en $i_{ds}^{r*} = -\lambda'_{mr}/(L_d-L_q) = -20$~A, muy lejos de las
-	consignas de campo previstas.
-\end{itemize}
-
-Este inciso es de \textbf{diseño}: completa la topología del Modulador de Torque
-sin requerir simulación propia. Su verificación dinámica se realiza sobre el
-modulador completo —una vez incorporada la compensación del par gravitatorio del
-inciso d— en la corrida consolidada comparada con el ítem~5.1.6.
-
-\paragraph{d) Compensación del torque de carga por gravedad (\emph{Precomputed Torque})}~\\
+\paragraph{d) Compensación del torque de carga por gravedad}~
 
 \subparagraph{Planteo: linealización por retroalimentación de la carga gravitatoria}~\\
 
-Hasta el inciso c, el modulador había cancelado todas las retroalimentaciones
-naturales de origen eléctrico (caída resistiva, fcem y acoplamientos cruzados, en
-a) y de fricción mecánica (en c). Resta una última retroalimentación de estado,
-de naturaleza no lineal: el \textbf{par recuperador gravitatorio} del brazo. Al
-ser el manipulador un péndulo rígido de 1 GDL, la gravedad ejerce sobre la
+Al ser el manipulador un péndulo rígido de 1 GDL, la gravedad ejerce sobre la
 articulación un par que depende de la \emph{posición}:
 \begin{equation*}
 	T_{grav}(\theta_l) = g\,k_l\sin(\theta_l), \qquad \theta_l = \frac{\theta_m}{r},
 \end{equation*}
-con $g\,k_l = 9{,}80665 \times 0{,}25 = 2{,}4517$~N$\cdot$m (par gravitatorio
-máximo, con el brazo horizontal). Reflejado al eje del motor, este par ingresa en
-la ecuación mecánica \eqref{eq:nl_dot_omega} como una perturbación
+Reflejado al eje del motor, este par ingresa en
+la ecuación mecánica \eqref{eq:nl_dot_omega} como 
 $-\tfrac{1}{r}g\,k_l\sin(\theta_m/r)$ dependiente del estado $\theta_m$ y no lineal
 (seno).
 
-La estrategia de \emph{torque precalculado} (\emph{precomputed torque}) consiste en
-\textbf{prealimentar} esa perturbación: conociendo el modelo gravitatorio y
+La estrategia de \emph{torque precalculado} consiste en
+prealimentar esa perturbación: conociendo el modelo gravitatorio y
 midiendo $\theta_m$, el controlador calcula el par esperado y lo suma a la consigna
 de torque para cancelarlo. Sobre la consigna externa $T_m^{**}$ (nueva variable
 manipulada del modulador) se construye:
@@ -535,18 +489,16 @@ manipulada del modulador) se construye:
 	T_m^{*}(t) = T_m^{**}(t) + \frac{1}{r}\,g\,k_l\sin\!\left(\frac{\theta_m(t)}{r}\right)
 	\label{eq:precomputed_torque}
 \end{equation}
-Esta señal $T_m^{*}$ ingresa al modulador del inciso c, que le añade la
-compensación de fricción y la convierte en referencia de corriente
-\eqref{eq:inversion_torque}. Sustituyendo en la mecánica completa, el término de
+Esta señal $T_m^{*}$ ingresa al modulador del inciso \textit{c}. Sustituyendo en la mecánica completa, el término de
 gravedad del comando cancela exactamente el de la planta y queda:
 \begin{equation}
 	J_{eq}\,\dot\omega_m = T_m^{**} - \frac{1}{r}\,T_{ld}
 	\label{eq:mecanica_linealizada}
 \end{equation}
 La no linealidad trigonométrica desaparece: la mecánica vista desde $T_m^{**}$ es
-un \textbf{integrador de inercia puro}, perturbado únicamente por el par de
+un integrador de inercia puro, perturbado únicamente por el par de
 contacto $T_{ld}$ —genuinamente externo, no precompensable sin medirlo. Esto es la
-\textbf{linealización por retroalimentación del torque de carga}: la no linealidad
+linealización por retroalimentación del torque de carga: la no linealidad
 no se suprime, se reubica fuera del lazo mecánico.
 
 \begin{figure}[H]
@@ -561,7 +513,7 @@ no se suprime, se reubica fuera del lazo mecánico.
 \subparagraph{Escenario de simulación}~\\
 
 Se ejercita únicamente la consigna de torque, con el par gravitatorio
-\textbf{activo} en la planta, para aislar el efecto de la compensación de d. Se
+activo en la planta, para aislar el efecto de la compensación de \textit{d}. Se
 prolongó deliberadamente la consigna hasta $t=2$~s y la ventana hasta $t=5$~s, de
 modo que el brazo complete varias revoluciones y la ondulación gravitatoria
 resulte claramente legible:
@@ -613,13 +565,11 @@ Aquí reside toda la no linealidad reubicada. La corriente exhibe \textbf{dos
 	\emph{gravedad}. El brazo gira, $\sin\theta_l$ oscila, y el modulador inyecta esa
 	sinusoide de corriente para cancelarla.
 \end{itemize}
-El punto conceptual de fondo: la mecánica quedó limpia (la $\omega_m$ lisa)
-\textbf{precisamente porque} la totalidad de la ``suciedad'' —fricción más
+La mecánica quedó limpia (la $\omega_m$ lisa)
+precisamente porque la totalidad de la ``suciedad'' —fricción más
 gravedad— se trasladó a la corriente. Tras cortar $T_m^{**}$ en $t=2$~s, la deriva
 de fricción se congela (pues $\omega_m$ es ahora constante) mientras la ondulación
-gravitatoria persiste (el brazo sigue girando): la corriente pasa de ``rampa
-rizada'' a oscilación de amplitud constante en torno a un valor fijo.
-
+gravitatoria persiste (el brazo sigue girando).
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.1/D/theta_m.png}
@@ -628,10 +578,9 @@ rizada'' a oscilación de amplitud constante en torno a un valor fijo.
 \end{figure}
 
 \textbf{Posición $\theta_m(t)$ (Fig.~\ref{fig:5_2_1_d_theta}).}
-Corolario directo: parábola durante la rampa de velocidad y recta tras la meseta.
+parábola durante la rampa de velocidad y recta tras la meseta.
 Posición monótona, creciente y predecible —el brazo gira a velocidad de crucero.
-Al no existir lazo externo, nada lo detiene: es la planta limpia pero \emph{no
-	autoestable} sobre la que operará el controlador de movimiento del ítem~5.2.2.
+Al no existir lazo externo, nada lo detiene.
 
 \begin{figure}[H]
 	\centering
@@ -641,42 +590,34 @@ Al no existir lazo externo, nada lo detiene: es la planta limpia pero \emph{no
 \end{figure}
 
 \textbf{Temperatura $T_s^\circ(t)$ (Fig.~\ref{fig:5_2_1_d_Ts}).}
-Huella térmica de lo anterior. La temperatura sube de forma sostenida y, a
-diferencia del inciso b, \textbf{no se congela tras $t=2$~s}: la corriente nunca
+La temperatura sube de forma sostenida y, a
+diferencia del inciso b, no se congela tras $t=2$~s: la corriente nunca
 se anula, porque sostener fricción y gravedad compensadas exige corriente mientras
-el brazo gira, de modo que $P_{Joule}\propto (i_{qs}^r)^2$ sigue alimentando la
-térmica. La curvatura inicial (cóncava hacia arriba hasta $\approx2$~s) refleja la
+el brazo gira. La curvatura inicial ( hasta $\approx2$~s) refleja la
 corriente creciente por la deriva de fricción; tras la meseta el calentamiento se
-vuelve casi lineal. El \textbf{rizado sinusoidal tenue} superpuesto es la
-ondulación gravitatoria de $i_{qs}^r$ propagada a la potencia disipada: la firma
-térmica de la compensación de gravedad. Que sea apenas perceptible es esperable,
-pues entra como $(i_{qs}^r)^2$ y la gran inercia térmica ($\tau_{ts}=120$~s) filtra
-fuertemente esa oscilación rápida.
-
-\subparagraph{Síntesis del inciso}~\\
-
-Las cuatro respuestas cuentan una sola historia. La mecánica ($\omega_m$,
-$\theta_m$) quedó lineal y limpia porque las retroalimentaciones naturales
-—fricción (c) y gravedad (d)— fueron canceladas; el precio de esa limpieza es
-visible en $i_{qs}^r$ y $T_s^\circ$, donde la no linealidad reaparece como
-ondulación de corriente y rizado térmico. Esto es la esencia de la linealización
-por retroalimentación: la no linealidad no se elimina, se reubica donde no
-perturba al control de movimiento. Con ello, el Modulador de Torque queda
-completo y entrega al lazo externo (ítem~5.2.2) una cadena de integradores puros
-$T_m^{**}\rightarrow\tfrac{1}{J_{eq}s}\rightarrow\omega_m\rightarrow\tfrac{1}{s}
-\rightarrow\theta_m$.
+vuelve casi lineal. El rizado sinusoidal tenue superpuesto es la
+ondulación gravitatoria de $i_{qs}^r$ propagada a la potencia disipada.
 
 \subparagraph{Estrategia extendida: reforzamiento y debilitamiento de campo ($i_{ds}^{r*}\neq0$)}~\\
 
-Habiéndose conservado el término de reluctancia $(L_d-L_q)\,i_{ds}^{r*}$ en la
-constante de torque \eqref{eq:Kt_campo}, el Modulador de Torque admite sin
-modificación alguna la estrategia extendida $i_{ds}^{r*}\neq0$, correspondiente al
-reforzamiento ($i_{ds}^{r*}>0$) y debilitamiento ($i_{ds}^{r*}<0$) de campo. Para
+Para
 contrastarla con la estrategia base se repite el escenario del inciso d
 —consigna $T_m^{**}=0{,}072$~N$\cdot$m entre $t=0{,}1$~s y $t=2$~s, ventana de
 $5$~s, gravedad activa, condiciones iniciales nulas— agregando un escalón de
 $i_{ds}^{r*}$ a $+2$~A y a $-2$~A en $t=0{,}1$~s, comparados contra la base
-$i_{ds}^{r*}=0$.
+$i_{ds}^{r*}=0$.\\
+
+\textbf{Invarianza del movimiento (Figs.~\ref{fig:5_2_1_d_ext_omega} y
+	\ref{fig:5_2_1_d_ext_theta}).} Las tres curvas de $\omega_m$ y de $\theta_m$ se
+superponen exactamente. Esto se debe a que al introducir
+$i_{ds}^{r*}\neq0$ el modulador recalcula
+$i_{qs}^{r*}=T_m^{*}/K_t(i_{ds}^{r*})$ y el \textbf{torque entregado permanece
+	exactamente igual al comandado}, con independencia del campo. Como la mecánica
+\eqref{eq:mecanica_linealizada} sólo responde al torque —no a cómo éste se reparte
+entre el par del imán y el de reluctancia— la respuesta de velocidad y posición
+es invariante. Esta superposición es la \textbf{prueba directa del desacoplamiento
+	torque--campo}: el flujo puede reforzarse o debilitarse a voluntad sin perturbar
+el movimiento.
 
 \begin{figure}[H]
 	\centering
@@ -694,18 +635,23 @@ $i_{ds}^{r*}=0$.
 	\label{fig:5_2_1_d_ext_theta}
 \end{figure}
 
-\textbf{Invarianza del movimiento (Figs.~\ref{fig:5_2_1_d_ext_omega} y
-	\ref{fig:5_2_1_d_ext_theta}).} Las tres curvas de $\omega_m$ y de $\theta_m$ se
-superponen exactamente. La razón es estructural: la inversión de torque
-\eqref{eq:inversion_torque} emplea $K_t(i_{ds}^{r*})$, de modo que al introducir
-$i_{ds}^{r*}\neq0$ el modulador recalcula
-$i_{qs}^{r*}=T_m^{*}/K_t(i_{ds}^{r*})$ y el \textbf{torque entregado permanece
-	exactamente igual al comandado}, con independencia del campo. Como la mecánica
-\eqref{eq:mecanica_linealizada} sólo responde al torque —no a cómo éste se reparte
-entre el par del imán y el de reluctancia— la respuesta de velocidad y posición
-es invariante. Esta superposición es la \textbf{prueba directa del desacoplamiento
-	torque--campo}: el flujo puede reforzarse o debilitarse a voluntad sin perturbar
-el movimiento.
+\textbf{Redistribución de corrientes (Figs.~\ref{fig:5_2_1_d_ext_ids} y
+	\ref{fig:5_2_1_d_ext_iqs}).} El eje $d$ sigue limpiamente cada consigna
+($0/+2/-2$~A) con el transitorio del lazo de corriente ($\tau=0{,}2$~ms,
+imperceptible a esta escala). En el eje $q$, las tres respuestas comparten la
+misma forma —rampa de fricción con ondulación gravitatoria— pero aparecen
+escaladas de modo distinto, pues $i_{qs}^{r*}=T_m^{*}/K_t(i_{ds}^{r*})$:
+\begin{itemize}
+	\item \textbf{Reforzamiento} ($i_{ds}^{r*}=+2$~A): como $L_d-L_q>0$, el campo
+	positivo \emph{aumenta} $K_t$, por lo que se requiere \emph{menos} $i_{qs}^r$
+	para el mismo torque (curva inferior).
+	\item \textbf{Debilitamiento} ($i_{ds}^{r*}=-2$~A): $K_t$ \emph{disminuye} y se
+	requiere \emph{más} $i_{qs}^r$ (curva superior).
+\end{itemize}
+
+El torque total se conserva, pero su producción se reparte de otra forma: con
+reforzamiento el par de reluctancia colabora y descarga al eje $q$; con
+debilitamiento, se opone y el eje $q$ debe compensarlo.
 
 \begin{figure}[H]
 	\centering
@@ -722,22 +668,14 @@ el movimiento.
 	\label{fig:5_2_1_d_ext_iqs}
 \end{figure}
 
-\textbf{Redistribución de corrientes (Figs.~\ref{fig:5_2_1_d_ext_ids} y
-	\ref{fig:5_2_1_d_ext_iqs}).} El eje $d$ sigue limpiamente cada consigna
-($0/+2/-2$~A) con el transitorio del lazo de corriente ($\tau=0{,}2$~ms,
-imperceptible a esta escala). En el eje $q$, las tres respuestas comparten la
-misma forma —rampa de fricción con ondulación gravitatoria— pero aparecen
-escaladas de modo distinto, pues $i_{qs}^{r*}=T_m^{*}/K_t(i_{ds}^{r*})$:
-\begin{itemize}
-	\item \textbf{Reforzamiento} ($i_{ds}^{r*}=+2$~A): como $L_d-L_q>0$, el campo
-	positivo \emph{aumenta} $K_t$, por lo que se requiere \emph{menos} $i_{qs}^r$
-	para el mismo torque (curva inferior).
-	\item \textbf{Debilitamiento} ($i_{ds}^{r*}=-2$~A): $K_t$ \emph{disminuye} y se
-	requiere \emph{más} $i_{qs}^r$ (curva superior).
-\end{itemize}
-El torque total se conserva, pero su producción se reparte de otra forma: con
-reforzamiento el par de reluctancia colabora y descarga al eje $q$; con
-debilitamiento, se opone y el eje $q$ debe compensarlo.
+\textbf{Costo térmico (Fig.~\ref{fig:5_2_1_d_ext_Ts}).} Ambas corridas con
+$i_{ds}^{r*}\neq0$ se calientan mucho más que la base, porque la disipación incorpora un término $(i_{ds}^r)^2$
+que no produce torque útil. 
+
+El debilitamiento calienta levemente más que el reforzamiento, en
+	coherencia con que exige mayor $i_{qs}^r$: su contribución $(i_{qs}^r)^2$ a las
+	pérdidas también es mayor.
+
 
 \begin{figure}[H]
 	\centering
@@ -747,62 +685,16 @@ debilitamiento, se opone y el eje $q$ debe compensarlo.
 	\label{fig:5_2_1_d_ext_Ts}
 \end{figure}
 
-\textbf{Costo térmico (Fig.~\ref{fig:5_2_1_d_ext_Ts}).} Es la diferencia más
-notable y el resultado central de la comparación. Ambas corridas con
-$i_{ds}^{r*}\neq0$ se calientan mucho más que la base, porque la disipación Joule
-$P_{Joule}\propto (i_{qs}^r)^2+(i_{ds}^r)^2$ incorpora un término $(i_{ds}^r)^2$
-que \textbf{no produce torque útil}. Dos lecturas:
-\begin{itemize}
-	\item El \textbf{signo del campo es casi indiferente para el calentamiento}
-	(reforzamiento y debilitamiento quedan mucho más próximos entre sí que respecto
-	de la base), pues la térmica responde a $(i_{ds}^r)^2$.
-	\item El debilitamiento calienta levemente más que el reforzamiento, en
-	coherencia con que exige mayor $i_{qs}^r$: su contribución $(i_{qs}^r)^2$ a las
-	pérdidas también es mayor.
-\end{itemize}
 
-\subparagraph{Interpretación: ausencia del efecto clásico de campo}~\\
-
-Conviene precisar por qué el reforzamiento y el debilitamiento \textbf{no exhiben
-	aquí su efecto clásico} —aumento de torque y de velocidad, respectivamente. Dicho
-efecto es un fenómeno de \emph{frontera de operación}, que se manifiesta sólo
-contra un límite físico:
-\begin{itemize}
-	\item El debilitamiento clásico extiende la velocidad porque, al reducir el
-	flujo, disminuye la fcem $P_p\lambda'_{mr}\omega_m$ y libera margen de tensión.
-	Esto importa únicamente cuando \textbf{la tensión del inversor está saturada};
-	el modulador comanda corriente sobre una planta sin tope de tensión, de modo que
-	no hay margen que liberar.
-	\item El reforzamiento clásico aporta torque-pico aprovechando la reluctancia
-	cuando $i_{qs}^r$ ya está en su \textbf{máximo admisible}; sin saturación de
-	corriente, todo torque adicional se obtiene simplemente elevando $T_m^{**}$.
-\end{itemize}
-En ausencia de ambas fronteras, el campo queda como un grado de libertad sin
-beneficio mecánico: el torque ya está fijado por la consigna y garantizado por la
-inversión, por lo que mover $i_{ds}^{r*}$ sólo \textbf{redistribuye} la corriente
-entre ejes y paga el costo térmico de $(i_{ds}^r)^2$. El modulador idealizado
-opera siempre en el \emph{interior} de la región factible; el efecto clásico del
-debilitamiento recuperaría su rol de extensor de velocidad recién al imponerse los
-límites de tensión y corriente del accionamiento real.
 
 \subparagraph{Conclusión de la estrategia extendida}~\\
 
-\begin{enumerate}
-	\item \textbf{Torque y campo son grados de libertad independientes.} La
+\textbf{Torque y campo son grados de libertad independientes.} La
 	invarianza de $\omega_m$ y $\theta_m$ frente a $i_{ds}^{r*}$ confirma que el
 	modulador desacopla por completo la producción de torque de la gestión de flujo.
-	\item \textbf{En el modelo idealizado, la estrategia base $i_{ds}^{r*}=0$ es la
-		óptima.} La extensión $i_{ds}^{r*}\neq0$ no mejora el control de movimiento y
-	encarece fuertemente las pérdidas ($\propto (i_{ds}^r)^2$), por lo que la
-	simplicidad y la eficiencia favorecen la estrategia base.
-	\item \textbf{El valor de la estrategia extendida es condicional.} Su utilidad
-	—el debilitamiento de campo como extensor de velocidad— sólo se materializa
-	cuando la fcem satura la tensión disponible, escenario no forzado por estas
-	simulaciones. Queda así caracterizada como una herramienta de frontera, no de
-	operación nominal.
-\end{enumerate}
 
-\paragraph{Nota: Comparación del Modulador de Torque completo con el ítem 5.1.6}~\\
+
+\paragraph{Comparación del Modulador de Torque completo con el ítem 5.1.6}~\\
 
 Se compara el sistema completo —planta NL con compensación de retroalimentaciones
 naturales (inciso a), lazos de corriente (inciso b), modulador de torque (inciso c)
@@ -822,7 +714,7 @@ $T_s^\circ(0)=T_{amb}^\circ=20\,^\circ$C.
 	\item $T_{ld}: 0 \rightarrow +6{,}28$~N$\cdot$m en $t=0{,}3$~s
 	$\rightarrow -6{,}28$~N$\cdot$m en $t=0{,}5$~s $\rightarrow 0$ en $t=0{,}9$~s.
 	\item $T_{amb}^\circ = 20\,^\circ$C, constante.
-	\item Torque gravitatorio \textbf{activo} en la planta: $g\,k_l\sin(\theta_m/r)$.
+	\item Torque gravitatorio activo en la planta: $g\,k_l\sin(\theta_m/r)$.
 \end{itemize}
 
 \textbf{Modelo NL con ley de control de 5.1.2.c.VI (5.1.6):}
@@ -840,8 +732,7 @@ El pulso de carga $T_{ld}$ del modulador reutiliza, en magnitud y temporización
 el mismo $T_l$ de 5.1.6: ambos sistemas reciben así una perturbación de contacto
 equivalente. La diferencia entre ambas corridas es, por tanto, doble y deliberada:
 \textbf{estrategia de control} (tensión a lazo abierto vs.\ torque modulado) y
-\textbf{condición de gravedad} (apagada vs.\ activa y compensada). Esto es lo que
-la comparación busca exhibir, no una limitación del montaje.
+\textbf{condición de gravedad} (apagada vs.\ activa y compensada).
 
 \subparagraph{Resultados}~\\
 
@@ -876,10 +767,7 @@ embalamiento, llevando a $\omega_m$ a una meseta estable y de vuelta a
 $\approx0$ al retirar $v_{qs}^{r*}$. El modulador \textbf{no posee ese freno
 	natural}: con la fricción (c) y la gravedad (d) ya compensadas, ningún término
 físico se opone al torque comandado, y $\omega_m$ crece sin techo hasta
-enclavarse en la meseta impuesta por $T_m^{**}/J_{eq}$. No es una falla del
-diseño, sino la evidencia directa de que la planta quedó reducida a un integrador
-puro: la regulación de velocidad pasa a ser responsabilidad exclusiva del lazo
-externo de movimiento (ítem 5.2.2), inexistente hasta este punto.
+enclavarse en la meseta impuesta por $T_m^{**}/J_{eq}$. 
 
 \begin{figure}[H]
 	\centering
@@ -889,12 +777,10 @@ externo de movimiento (ítem 5.2.2), inexistente hasta este punto.
 	\label{fig:5_2_1_comp_theta}
 \end{figure}
 
-\textbf{Posición $\theta_m(t)$.} Es el corolario directo de lo anterior. El
-modelo de 5.1.6 se \textbf{aplana} tras $t=0{,}7$~s, alcanzando un reposo
-definitivo. El modulador \textbf{diverge}: al no existir freno alguno, la
-posición continúa creciendo de forma parabólica/lineal sin límite. El sistema de
-5.1.6 se detiene por sí mismo; el modulador queda en velocidad de crucero porque
-es, por diseño, un integrador puro sin lazo que lo cierre.
+\textbf{Posición $\theta_m(t)$.} El
+modelo de 5.1.6 se aplana tras $t=0{,}7$~s, alcanzando un reposo
+definitivo. El modulador diverge: al no existir freno alguno, la
+posición continúa creciendo de forma parabólica/lineal sin límite. 
 
 \begin{figure}[H]
 	\centering
@@ -908,24 +794,21 @@ es, por diseño, un integrador puro sin lazo que lo cierre.
 corrientes. El modelo de 5.1.6 calienta a \textbf{saltos}, sincronizados con sus
 picos de corriente, y alcanza valores más altos en el arranque. El modulador
 calienta de forma \textbf{suave y monótona}, consistente con su corriente baja y
-continua. Tras $t=0{,}7$~s, 5.1.6 se \textbf{estanca} (corriente nula, sin más
-disipación Joule) mientras que el modulador \textbf{continúa elevando} su
+continua. Tras $t=0{,}7$~s, 5.1.6 se estanca (corriente nula, sin más
+disipación) mientras que el modulador continúa elevando su
 temperatura: debe sostener corriente para mantener fricción y gravedad
-compensadas mientras el brazo sigue girando. Térmicamente, el control por torque
-evita los picos abruptos pero nunca ``descansa'' eléctricamente.
+compensadas mientras el brazo sigue girando. 
 
 \subparagraph{Conclusión}~\\
 
-La comparación expone el cambio cualitativo de paradigma logrado por el
-Modulador de Torque: en 5.1.6 el sistema se autorregula gracias a las
+En 5.1.6 el sistema se autorregula gracias a las
 realimentaciones físicas naturales de la máquina (fcem, fricción), a costa de
-una respuesta con picos pronunciados y régimen impredecible a priori. En 5.2.1,
+una respuesta con picos pronunciados. En 5.2.1,
 esas mismas realimentaciones —fcem y acoples (a), fricción (c), gravedad (d)—
 fueron deliberadamente canceladas para imponer una dinámica de torque arbitraria
 y predecible, al precio de perder el ``autofrenado'' natural. El sistema queda
 así reducido a una cadena de integradores puros
-($T_m^{**}\to\tfrac{1}{J_{eq}s}\to\omega_m\to\tfrac{1}{s}\to\theta_m$), terreno
-ideal —pero no autoestable— sobre el cual se diseñará el controlador externo de
+($T_m^{**}\to\tfrac{1}{J_{eq}s}\to\omega_m\to\tfrac{1}{s}\to\theta_m$), sobre el cual se diseñará el controlador externo de
 movimiento del ítem 5.2.2.
 
 \subsubsection*{5.2.2. Controlador externo de movimientos (posición/velocidad)}
@@ -954,15 +837,14 @@ desde la consigna de torque $T_m^{**}$ hasta la posición $\theta_m$ es un
 
 Sobre esa planta se cierra un lazo de posición con un controlador PID que actúa
 sobre el error de posición ($e_\theta$, términos proporcional e integral) y de
-velocidad ($e_\omega=\dot e_\theta$, término derivativo), lo que justifica su
-carácter \emph{posición/velocidad}:
+velocidad ($e_\omega=\dot e_\theta$, término derivativo):
 \begin{equation}
 	C(s) = K_{sa} + \frac{K_{si}}{s} + b_a\,s
 	= \frac{b_a\,s^{2}+K_{sa}\,s+K_{si}}{s}
 	\label{eq:pid_movimiento}
 \end{equation}
 donde $b_a$, $K_{sa}$ y $K_{si}$ son las ganancias derivativa, proporcional e
-integral (notación de cátedra). El término integral es necesario para anular el
+integral (desde el punto de vista de la posición). El término integral es necesario para anular el
 error de posición de régimen ante un par de carga constante, que un PD dejaría no
 nulo. Con \eqref{eq:planta_doble_integrador}, la transferencia de seguimiento y la
 de rechazo a perturbación resultan:
@@ -985,7 +867,7 @@ planta más el integrador del PID):
 
 El \textbf{método de sintonía serie} asigna \eqref{eq:caracteristica_movimiento} a
 un par dominante de frecuencia natural $\omega_B$ y un tercer polo real en
-$-\omega_B$, con separación uniforme por un factor $n$ entre las esquinas de las
+$-\omega_B$, con separación uniforme por un factor $n$ entre las
 tres acciones:
 \begin{equation}
 	J_{eq}\,(s+\omega_B)\big(s^{2}+(n-1)\,\omega_B\,s+\omega_B^{2}\big)
@@ -1016,9 +898,9 @@ un círculo de radio $\omega_B$:
 	\qquad s_3 = -800~\text{rad/s}
 	\label{eq:polos_movimiento}
 \end{equation}
-La transferencia de seguimiento \eqref{eq:tf_movimiento} aporta además un par de
+La función transferencia de seguimiento \eqref{eq:tf_movimiento} aporta además un par de
 ceros en $-400\pm j310$ ($\omega_z=\omega_B/\sqrt{n}\approx506$), que incrementan
-levemente el sobrepico respecto de un segundo orden puro.
+levemente el sobrepico.
 
 \paragraph{Ubicación de polos y comparación con la jerarquía de la cascada}~\\
 
@@ -1026,8 +908,7 @@ La Figura~\ref{fig:mapa_polos_522} compara los polos del lazo de posición con l
 de los reguladores de corriente ($-5000$~rad/s, \eqref{eq:Kp_corriente}) y con los
 autovalores dominantes de la planta original del ítem~5.1
 ($\omega_n\approx174$~rad/s, $\zeta\approx0{,}51$, es decir $-88{,}7\pm j150$). Los
-tres grupos quedan escalonados, confirmando la separación de anchos de banda que
-valida el diseño en cascada:
+tres grupos quedan escalonados en sus anchos de banda:
 \begin{equation}
 	\underbrace{5000}_{\text{corriente}}
 	\;\xrightarrow{\div\,6{,}25\;}\;
@@ -1037,16 +918,13 @@ valida el diseño en cascada:
 	\label{eq:jerarquia_bw}
 \end{equation}
 El lazo de posición acelera el sistema $\sim\!4{,}6$ veces respecto de su dinámica
-natural y a la vez lo amortigua ($\zeta$ de $0{,}51$ a $0{,}75$). Los polos de
-corriente, un orden de magnitud a la izquierda, justifican \emph{a posteriori}
-haber tratado al modulador como ganancia unitaria en \eqref{eq:planta_doble_integrador}.
+natural y a la vez lo amortigua ($\zeta$ de $0{,}51$ a $0{,}75$).
 
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.2/Polos_comparacion.png}
 	\caption{Mapa de polos: reguladores de corriente (5.2.1), lazo de posición
-		(5.2.2) y planta original (5.1). Izq.: vista completa (jerarquía de la
-		cascada). Der.: zoom cerca del origen con los ceros de seguimiento.}
+		(5.2.2) y planta original (5.1).} 
 	\label{fig:mapa_polos_522}
 \end{figure}
 
@@ -1061,8 +939,7 @@ haber tratado al modulador como ganancia unitaria en \eqref{eq:planta_doble_inte
 
 Manteniendo el control fijo (ganancias nominales \eqref{eq:ganancias_valores}), se
 evalúa la robustez ante la carga variable de la consigna: carga útil
-$m_l=[0\ldots1{,}5]$~kg —que eleva la inercia según $J_l = 0{,}0833 + m_l\,l_l^{2}$
-con $l_l=0{,}5$~m— y fricción $b_l=0{,}1\pm0{,}03$. Con compensación de fricción
+$m_l=[0\ldots1{,}5]$~kg  y fricción $b_l=0{,}1\pm0{,}03$. Con compensación de fricción
 nominal, la planta real deja de ser un doble integrador puro y el polinomio
 característico pasa a:
 \begin{equation}
@@ -1071,9 +948,7 @@ característico pasa a:
 	\qquad \Delta b_{eq}=\frac{b_l-b_l^{nom}}{r^{2}}
 	\label{eq:caracteristica_migracion}
 \end{equation}
-La variación de $b_l$ resulta \textbf{despreciable}: el reductor la divide por
-$r^{2}$ y la compensación nominal cancela casi todo, dejando
-$\Delta b_{eq}\!\sim\!2\times10^{-6}$ (cinco órdenes por debajo de $b_a$). El efecto
+La variación de $b_l$ resulta \textbf{despreciable}. El efecto
 dominante es la \textbf{inercia}: a carga máxima $J_{eq}^{\text{real}}$ alcanza
 $2{,}3$ veces su valor nominal, y los polos migran hacia el eje imaginario
 (Figura~\ref{fig:migracion_522}):
@@ -1083,9 +958,7 @@ $2{,}3$ veces su valor nominal, y los polos migran hacia el eje imaginario
 	\label{eq:polos_migracion}
 \end{equation}
 El controlador \textbf{conserva la estabilidad} en todo el rango, pero el
-amortiguamiento cae de $0{,}75$ a $\approx0{,}30$: el término derivativo $b_a$, un
-amortiguamiento activo dimensionado para la inercia nominal, resulta insuficiente al
-triplicarse la masa, con el consiguiente aumento de sobrepico. La estabilidad es
+amortiguamiento cae de $0{,}75$ a $\approx0{,}30$. La estabilidad es
 robusta; el desempeño no.
 
 \begin{figure}[H]
