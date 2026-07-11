@@ -4,37 +4,37 @@ Antes de adentrarse en el desarrollo matemático, es fundamental comprender fís
 \subsection{El problema físico general}
 El sistema tiene cuatro grandes bloques interactuando entre sí:
 \begin{enumerate}
-    \item \textbf{La Carga (Brazo Robótico):} Es un péndulo sometido a la gravedad. El gran problema de control aquí es que la gravedad ejerce un torque que cambia dependiendo del ángulo del brazo (no es lo mismo sostener el brazo horizontalmente que dejarlo caer verticalmente). Además, la masa que transporta en la punta ($m_l$) puede variar.
-    \item \textbf{La Transmisión (Caja Reductora):} Como el motor gira muy rápido pero con poco torque, se usa una caja reductora con relación $r=120$. Esto significa que por cada 120 vueltas del motor, el brazo da 1 vuelta. Disminuye la velocidad, pero multiplica la fuerza por 120.
-    \item \textbf{El Motor (PMSM):} Es un Motor Sincrónico de Imanes Permanentes. A diferencia de un motor de continua clásico (DC), este funciona con corriente alterna trifásica. El estator tiene bobinas y el rotor tiene imanes permanentes. Para controlarlo fácilmente, se usa una técnica matemática llamada Transformación de Park.
-    \item \textbf{El Subsistema Térmico:} Al circular corriente por las bobinas del motor, estas se calientan (Efecto Joule). Esto aumenta la resistencia eléctrica ($R_s$), lo cual modifica las ecuaciones eléctricas del motor mientras está funcionando.
+	\item \textbf{La Carga (Brazo Robótico):} Es un péndulo sometido a la gravedad. El gran problema de control aquí es que la gravedad ejerce un torque que cambia dependiendo del ángulo del brazo (no es lo mismo sostener el brazo horizontalmente que dejarlo caer verticalmente). Además, la masa que transporta en la punta ($m_l$) puede variar.
+	\item \textbf{La Transmisión (Caja Reductora):} Como el motor gira muy rápido pero con poco torque, se usa una caja reductora con relación $r=120$. Esto significa que por cada 120 vueltas del motor, el brazo da 1 vuelta. Disminuye la velocidad, pero multiplica la fuerza por 120.
+	\item \textbf{El Motor (PMSM):} Es un Motor Sincrónico de Imanes Permanentes. A diferencia de un motor de continua clásico (DC), este funciona con corriente alterna trifásica. El estator tiene bobinas y el rotor tiene imanes permanentes. Para controlarlo fácilmente, se usa una técnica matemática llamada Transformación de Park.
+	\item \textbf{El Subsistema Térmico:} Al circular corriente por las bobinas del motor, estas se calientan (Efecto Joule). Esto aumenta la resistencia eléctrica ($R_s$), lo cual modifica las ecuaciones eléctricas del motor mientras está funcionando.
 \end{enumerate}
 
-\subsection{Entendiendo el Control Vectorial y los Ejes $q$ y $d$}
+\subsection{Control Vectorial y los Ejes $q$ y $d$}
 Controlar 3 fases de corriente alterna ($a, b, c$) que suben y bajan como ondas senoidales es muy complejo matemáticamente. La Transformación de Park soluciona esto: toma esas 3 ondas que están fijas en el estator y las "proyecta" sobre el rotor que está girando. El resultado es que se pasa a ver el motor como si tuviera solo dos bobinas de corriente continua, las cuales se representan como Eje $d$ y Eje $q$:
 \begin{itemize}
-    \item \textbf{Eje $d$ (Directo):} Está alineado con el campo magnético de los imanes del rotor. La corriente en este eje ($i_{ds}^r$) generaría flujo magnético. Como nuestro motor ya tiene imanes permanentes, no necesitamos gastar energía creando flujo. Por lo tanto, la meta del control es forzar siempre $i_{ds}^r = 0$, si este no fuese el caso, toda la corriente que se aplique en dicho eje no serviría de absolutamente nada y se disiparía en forma de calor en el motor.
-    \item \textbf{Eje $q$ (Cuadratura):} Está a 90 grados del campo magnético. Toda la corriente que inyectemos en este eje ($i_{qs}^r$) se transforma directamente en Torque (fuerza de giro). Esta corriente no debe ser cero ya que si $i_{qs}^r = 0$ entonces el torque también es nulo.
+	\item \textbf{Eje $d$ (Directo):} Está alineado con el campo magnético de los imanes del rotor. La corriente en este eje ($i_{ds}^r$) generaría flujo magnético. Como nuestro motor ya tiene imanes permanentes, no necesitamos gastar energía creando flujo. Por lo tanto, la meta del control es forzar siempre $i_{ds}^r = 0$.
+	\item \textbf{Eje $q$ (Cuadratura):} Está a 90 grados del campo magnético. Toda la corriente que inyectemos en este eje ($i_{qs}^r$) se transforma directamente en Torque (fuerza de giro). Esta corriente no debe ser cero ya que si $i_{qs}^r = 0$ entonces el torque también es nulo.
 \end{itemize}
 Si logramos que $i_{ds}^r = 0$, el motor PMSM se comporta matemáticamente igual que un motor de corriente continua (DC), donde el torque es dependiente de una única corriente, siendo así mucho más sencillo de controlar.
 
 \subsection{Glosario de Parámetros Principales}
 \begin{table}[h]
-    \centering
-    \begin{tabular}{|c|p{11cm}|}
-    \hline
-    \textbf{Símbolo} & \textbf{Significado Físico} \\ \hline
-    $\theta_l, \omega_l$ & Posición (ángulo) y velocidad angular del brazo robótico (carga). \\ \hline
-    $\theta_m, \omega_m$ & Posición y velocidad angular del eje del motor. \\ \hline
-    $J_l, b_l$ & Momento de inercia total y fricción viscosa de la carga. \\ \hline
-    $J_m, b_m$ & Momento de inercia y fricción viscosa interna del motor. \\ \hline
-    $T_m, T_l$ & Torque electromagnético (el que genera el motor) y Torque de carga (el peso que la gravedad tira hacia abajo). \\ \hline
-    $i_{qs}^r, i_{ds}^r$ & Corrientes eléctricas en los ejes $q$ (la que da fuerza) y $d$ (la que queremos anular). \\ \hline
-    $v_{qs}^r, v_{ds}^r$ & Tensiones de control calculadas por nuestro controlador. \\ \hline
-    $R_s, T_s^\circ$ & Resistencia de la bobina y su Temperatura actual. \\ \hline
-    $P_p$ & Pares de polos magnéticos del motor (indica cuántas "vueltas eléctricas" hay por cada vuelta mecánica). \\ \hline
-    $\lambda'_{mr}$ & Flujo magnético que proveen los imanes permanentes del rotor. \\ \hline
-    \end{tabular}
+	\centering
+	\begin{tabular}{|c|p{11cm}|}
+		\hline
+		\textbf{Símbolo} & \textbf{Significado Físico} \\ \hline
+		$\theta_l, \omega_l$ & Posición (ángulo) y velocidad angular del brazo robótico (carga). \\ \hline
+		$\theta_m, \omega_m$ & Posición y velocidad angular del eje del motor. \\ \hline
+		$J_l, b_l$ & Momento de inercia total y fricción viscosa de la carga. \\ \hline
+		$J_m, b_m$ & Momento de inercia y fricción viscosa interna del motor. \\ \hline
+		$T_m, T_l$ & Torque electromagnético (el que genera el motor) y Torque de carga (el peso que la gravedad tira hacia abajo). \\ \hline
+		$i_{qs}^r, i_{ds}^r$ & Corrientes eléctricas en los ejes $q$ (la que da fuerza) y $d$ (la que queremos anular). \\ \hline
+		$v_{qs}^r, v_{ds}^r$ & Tensiones de control calculadas por nuestro controlador. \\ \hline
+		$R_s, T_s^\circ$ & Resistencia de la bobina y su Temperatura actual. \\ \hline
+		$P_p$ & Pares de polos magnéticos del motor (indica cuántas "vueltas eléctricas" hay por cada vuelta mecánica). \\ \hline
+		$\lambda'_{mr}$ & Flujo magnético que proveen los imanes permanentes del rotor. \\ \hline
+	\end{tabular}
 \end{table}
 
 \subsection{Ecuaciones Fundamentales del Sistema}
@@ -42,56 +42,56 @@ A continuación, se listan las ecuaciones dinámicas fundamentales provistas en 
 
 \textbf{Carga Mecánica}
 \begin{equation}
-    J_l \frac{d\omega_l(t)}{dt} = T_q(t) - b_l \omega_l(t) - T_l(t)
-    \label{eq:guia_carga_dinamica}
+	J_l \frac{d\omega_l(t)}{dt} = T_q(t) - b_l \omega_l(t) - T_l(t)
+	\label{eq:guia_carga_dinamica}
 \end{equation}
 \begin{equation}
-    T_l(t) = g k_l \sin(\theta_l(t)) + T_{ld}(t)
-    \label{eq:guia_carga_torque}
+	T_l(t) = g k_l \sin(\theta_l(t)) + T_{ld}(t)
+	\label{eq:guia_carga_torque}
 \end{equation}
 
 \textbf{Tren de Transmisión}
 \begin{equation}
-    \omega_l(t) = \frac{1}{r} \omega_m(t)
-    \label{eq:guia_trans_vel}
+	\omega_l(t) = \frac{1}{r} \omega_m(t)
+	\label{eq:guia_trans_vel}
 \end{equation}
 \begin{equation}
-    T_q(t) = r \cdot T_d(t)
-    \label{eq:guia_trans_torque}
+	T_q(t) = r \cdot T_d(t)
+	\label{eq:guia_trans_torque}
 \end{equation}
 
 \textbf{Máquina Eléctrica (Motor PMSM)} \\
 Dinámica del rotor:
 \begin{equation}
-    J_m \frac{d\omega_m(t)}{dt} = T_m(t) - b_m \omega_m(t) - T_d(t)
-    \label{eq:guia_motor_dinamica}
+	J_m \frac{d\omega_m(t)}{dt} = T_m(t) - b_m \omega_m(t) - T_d(t)
+	\label{eq:guia_motor_dinamica}
 \end{equation}
 Torque electromagnético:
 \begin{equation}
-    T_m(t) = \frac{3}{2} P_p \lambda'_{mr} i_{qs}^r(t) + \frac{3}{2} P_p (L_d - L_q) i_{ds}^r(t) i_{qs}^r(t)
-    \label{eq:guia_motor_torque}
+	T_m(t) = \frac{3}{2} P_p \lambda'_{mr} i_{qs}^r(t) + \frac{3}{2} P_p (L_d - L_q) i_{ds}^r(t) i_{qs}^r(t)
+	\label{eq:guia_motor_torque}
 \end{equation}
 
 Tensiones equivalentes de estator en coordenadas sincrónicas $qd0^r$:
 \begin{equation}
-    v_{qs}^r(t) = R_s(T_s^\circ) i_{qs}^r(t) + L_q \frac{di_{qs}^r(t)}{dt} + [\lambda'_{mr} + L_d i_{ds}^r(t)]\omega_r(t)
-    \label{eq:guia_estator_vq}
+	v_{qs}^r(t) = R_s(T_s^\circ) i_{qs}^r(t) + L_q \frac{di_{qs}^r(t)}{dt} + [\lambda'_{mr} + L_d i_{ds}^r(t)]\omega_r(t)
+	\label{eq:guia_estator_vq}
 \end{equation}
 \begin{equation}
-    v_{ds}^r(t) = R_s(T_s^\circ) i_{ds}^r(t) + L_d \frac{di_{ds}^r(t)}{dt} - L_q i_{qs}^r(t) \omega_r(t)
-    \label{eq:guia_estator_vd}
+	v_{ds}^r(t) = R_s(T_s^\circ) i_{ds}^r(t) + L_d \frac{di_{ds}^r(t)}{dt} - L_q i_{qs}^r(t) \omega_r(t)
+	\label{eq:guia_estator_vd}
 \end{equation}
 \begin{equation}
-    v_{0s}(t) = R_s(T_s^\circ) i_{0s}(t) + L_{ls} \frac{di_{0s}(t)}{dt}
-    \label{eq:guia_estator_v0}
+	v_{0s}(t) = R_s(T_s^\circ) i_{0s}(t) + L_{ls} \frac{di_{0s}(t)}{dt}
+	\label{eq:guia_estator_v0}
 \end{equation}
 
 \textbf{Subsistema Térmico}
 \begin{equation}
-    P_s^{perd}(t) = R_s(T_s^\circ) \frac{3}{2} \left[ (i_{qs}^r(t))^2 + (i_{ds}^r(t))^2 + 2(i_{0s}(t))^2 \right]
-    \label{eq:guia_termico_perdidas}
+	P_s^{perd}(t) = R_s(T_s^\circ) \frac{3}{2} \left[ (i_{qs}^r(t))^2 + (i_{ds}^r(t))^2 + 2(i_{0s}(t))^2 \right]
+	\label{eq:guia_termico_perdidas}
 \end{equation}
 \begin{equation}
-    P_s^{perd}(t) = C_{ts} \frac{dT_s^\circ(t)}{dt} + \frac{1}{R_{ts-amb}}(T_s^\circ(t) - T_{amb}^\circ(t))
-    \label{eq:guia_termico_balance}
+	P_s^{perd}(t) = C_{ts} \frac{dT_s^\circ(t)}{dt} + \frac{1}{R_{ts-amb}}(T_s^\circ(t) - T_{amb}^\circ(t))
+	\label{eq:guia_termico_balance}
 \end{equation}
