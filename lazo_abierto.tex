@@ -887,21 +887,20 @@ De \eqref{eq:FT_vqs_num} y \eqref{eq:FT_Tl_num}:
 	\item $G_T(s) = \theta_m/T_l$: un cero real en $z_1 = -R_{sREF}/L_q = -175{,}86$~rad/s.
 \end{itemize}
 
-% ------------------------------------------------------------------
-% FIGURA: mapa de polos y ceros en el plano s (pzmap del modelo de 5 estados,
-% marcando los 5 autovalores + el cero de G_T). Sugerido: escala log o zoom
-% para que se vea el polo térmico junto a los electromecánicos.
-% \begin{figure}[H]
-	%	\centering
-	%	\includegraphics[width=0.90\linewidth]{Imagenes/5.1.3/mapa_polos_ceros.png}
-	%	\caption{Mapa de polos y ceros del modelo LTI equivalente aumentado en el plano $s$.}
-	%	\label{fig:pzmap_LTI}
-	% \end{figure}
-% ------------------------------------------------------------------
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.85\linewidth]{Imagenes/5.1.3/Polos_Ceros_Nominal.png}
+	\caption{Mapa de polos y ceros en el plano $s$ para carga nominal. Se grafican los
+		polos efectivos del mapa entrada--salida ($s=0$ y $-88{,}49 \pm j\,149{,}94$) y el
+		cero de $G_T(s)$ en $-175{,}86$. Los autovalores $\lambda_4$ y $\lambda_5$
+		(Tabla~\ref{tab:autovalores_LTI}) no aparecen por tratarse de modos ocultos
+		(ítem 5.1.2.e); $G_v(s)$ no posee ceros finitos.}
+	\label{fig:pzmap_LTI}
+\end{figure}
 
 \paragraph{b) Estabilidad y efecto de los ceros}~\\
 
-\textbf{Estabilidad completa:} el sistema \textbf{no es asintóticamente estable}. El
+\textbf{Estabilidad completa:} el sistema no es asintóticamente estable. El
 autovalor $\lambda_1 = 0$ está sobre el eje imaginario (simple, no repetido), por lo
 que el sistema es \textbf{marginalmente estable}: ante un escalón de $v_{qs}^r$ o de
 $T_l$ la posición $\theta_m(t)$ crece indefinidamente en rampa. Tampoco es BIBO
@@ -910,48 +909,100 @@ estable desde ninguna de las dos entradas hacia $\theta_m$.
 \textbf{Estabilidad parcial:} los cuatro autovalores restantes tienen parte real
 estrictamente negativa, de modo que el subsistema
 $\{\omega_m,\,i_{qs}^r,\,i_{ds}^r,\,T_s^\circ\}$ \emph{sí} es asintóticamente
-estable. La inestabilidad marginal es entonces puramente \textbf{cinemática} (el
+estable. La inestabilidad marginal es entonces puramente cinemática (el
 integrador $\dot\theta_m = \omega_m$), no física: la velocidad, las corrientes y la
 temperatura alcanzan régimen permanente acotado. Esto justifica la necesidad del
 lazo cerrado de posición del ítem~5.2.
 
-\textbf{Efecto de los ceros:} $z_1$ es real y de \textbf{fase mínima} (semiplano
+\textbf{Efecto de los ceros:} $z_1$ es real y de fase mínima (semiplano
 izquierdo), por lo que no introduce sobrepico inverso ni penaliza el ancho de banda
-alcanzable. Su interpretación física es directa: $T_l$ entra en la ecuación mecánica
-\emph{sin atravesar} la dinámica eléctrica, de modo que el camino de perturbación
-"puentea" la bobina de eje $q$ y su transferencia decae con una pendiente menor que
-la de $G_v(s)$ en alta frecuencia. Además, al ubicarse casi exactamente sobre
+alcanzable. Además, al ubicarse casi exactamente sobre
 $\omega_n = 174{,}1$~rad/s, atenúa el pico resonante del camino de perturbación: el
 rechazo a $T_l$ resulta menos oscilatorio que el seguimiento desde $v_{qs}^r$.
 
-\paragraph{Migración de propiedades ante variación de la carga}~\\
-Variando la carga útil $m_l = [0 \ldots 1{,}5]$~kg ($J_{eq}$ pasa de
-$1{,}98\times10^{-5}$ a $4{,}58\times10^{-5}$~kg·m$^2$) y la incertidumbre
-$b_l = 0{,}1 \pm 0{,}03$, el par electromecánico migra según:
+\paragraph{Migración de propiedades ante variación de parámetros}~\\
+se procede a separar parte real e imaginaria del par electromecánico:
 \begin{equation}
-	\sigma = -\frac{J_{eq}R_{sREF} + b_{eq}L_q}{2\,J_{eq}L_q} \approx -\frac{R_{sREF}}{2L_q} = -87{,}9~\text{rad/s},
+	\sigma = -\frac{J_{eq}R_{sREF} + b_{eq}L_q}{2\,J_{eq}L_q}
+	\;\approx\; -\frac{R_{sREF}}{2L_q},
 	\qquad
 	\omega_n = \sqrt{\frac{b_{eq}R_{sREF} + \tfrac{3}{2}P_p^2\lambda'^2_{mr}}{J_{eq}L_q}}
 	\label{eq:migracion_LTI}
 \end{equation}
-Como $b_{eq}L_q \ll J_{eq}R_{sREF}$, la \textbf{parte real queda prácticamente fija}
-en $\approx -88$~rad/s y los polos \textbf{migran verticalmente}: con $m_l = 1{,}5$~kg
-resulta $\lambda_{2,3} = -88{,}17 \pm j\,72{,}89$, es decir $\omega_n = 114{,}4$~rad/s
-y $\zeta = 0{,}771$. La variación de $b_l$ es despreciable (desplazamientos $<0{,}1$\%).
-Conclusión: la carga \textbf{amortigua} la respuesta y baja su frecuencia natural,
-pero \textbf{no compromete la estabilidad}; los modos $\lambda_4$ y $\lambda_5$ son
-independientes de la carga.
+Como $b_{eq}L_q \ll J_{eq}R_{sREF}$ (el término $b_{eq}/2J_{eq}=0{,}55$ es despreciable
+frente a $R_{sREF}/2L_q=87{,}9$), la parte real depende sólo de $R_{sREF}/L_q$,
+mientras que $J_{eq}$ y $b_{eq}$ actúan casi exclusivamente sobre $\omega_n$. Esto
+explica los tres barridos:
 
-% ------------------------------------------------------------------
-% FIGURA: migración de los polos electromecánicos al barrer ml = [0...1.5] kg
-% (mostrar el desplazamiento vertical con parte real ~constante).
-% \begin{figure}[H]
-	%	\centering
-	%	\includegraphics[width=0.90\linewidth]{Imagenes/5.1.3/migracion_polos_carga.png}
-	%	\caption{Migración del par de polos electromecánicos al variar $m_l=[0\ldots1{,}5]$~kg.}
-	%	\label{fig:migracion_513}
-	% \end{figure}
-% ------------------------------------------------------------------
+\begin{table}[H]
+	\centering
+	\begin{tabular}{|l|c|c|c|c|c|}
+		\hline
+		\textbf{Parámetro} & \textbf{Rango} & $\boldsymbol{\sigma}$ & $\boldsymbol{\omega_n}$ [rad/s] & $\boldsymbol{\zeta}$ & \textbf{Cero de} $\boldsymbol{G_T}$ \\
+		\hline
+		$J_{eq}$ ($m_l=[0\ldots1{,}5]$~kg) & $1{,}98 \rightarrow 4{,}58 \times10^{-5}$ & $-88{,}5$ (fijo) & $174{,}1 \rightarrow 114{,}4$ & $0{,}508 \rightarrow 0{,}771$ & $-175{,}9$ (fijo) \\
+		\hline
+		$b_{eq}$ ($b_l = 0{,}1 \pm 0{,}03$) & $1{,}99 \rightarrow 2{,}40 \times10^{-5}$ & $-88{,}43 \rightarrow -88{,}54$ & $174{,}05 \rightarrow 174{,}16$ & $0{,}5081 \rightarrow 0{,}5084$ & $-175{,}9$ (fijo) \\
+		\hline
+		$R_s(T_s^\circ)$ & $0{,}88 \rightarrow 1{,}40~\Omega$ & $-76{,}4 \rightarrow -121{,}3$ & $174{,}03 \rightarrow 174{,}31$ & $0{,}439 \rightarrow 0{,}696$ & $-151{,}7 \rightarrow -241{,}4$ \\
+		\hline
+	\end{tabular}
+	\caption{Migración del par de polos electromecánicos y del cero ante variación de parámetros.}
+	\label{tab:migracion_513}
+\end{table}
+
+\begin{itemize}
+	\item \textbf{Inercia ($J_{eq}$):} la carga útil hace migrar los polos
+	verticalmente (Fig.~\ref{fig:migracion_Jeq}): baja $\omega_n$ un 34\% y sube
+	$\zeta$ hasta $0{,}771$. La carga \emph{amortigua} y \emph{ralentiza} la respuesta,
+	pero la velocidad de decaimiento ($\sigma$) no cambia.
+	\item \textbf{Fricción ($b_{eq}$):} irrelevante. Los polos se desplazan menos de
+	$0{,}12$~rad/s en todo el rango de incertidumbre de $b_l$
+	(Fig.~\ref{fig:migracion_beq}); el amortiguamiento varía en el cuarto decimal.
+	\item \textbf{Resistencia ($R_s$):} es el único parámetro que mueve la parte real.
+	Al calentarse el bobinado, $R_s$ crece y los polos migran hacia la
+		izquierda, aumentando $\zeta$ de $0{,}508$ a $0{,}696$: el calentamiento
+	\emph{amortigua} el sistema a costa de mayores pérdidas Joule. El cero de $G_T$
+	acompaña a $-R_s/L_q$. Nótese que, siendo $T_s^\circ \geq T_{amb}$, la rama
+	físicamente alcanzable es $R_s \geq R_{sREF} = 1{,}02~\Omega$.
+\end{itemize}
+
+\textbf{Conclusión:} en todo el rango de operación los polos permanecen en el
+semiplano izquierdo y el cero de $G_T$ sigue siendo de fase mínima. La estabilidad
+(marginal, por el integrador) no se ve comprometida por ninguna variación
+paramétrica: sólo cambia el desempeño.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.90\linewidth]{Imagenes/5.1.3/Variacion_J_eq.png}
+	\hfill
+	\includegraphics[width=0.90\linewidth]{Imagenes/5.1.3/Frec_Amort_Variacion_J_eq.png}
+	\caption{Migración de polos y evolución de $\omega_n$, $\zeta$ al variar $J_{eq}$
+		($m_l = [0\ldots1{,}5]$~kg). Trayectoria vertical: $\sigma$ invariante.}
+	\label{fig:migracion_Jeq}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.90\linewidth]{Imagenes/5.1.3/Variacion_B_eq_ZOOM.png}
+	\hfill
+	\includegraphics[width=0.90\linewidth]{Imagenes/5.1.3/Frec_Amort_Variacion_B_eq.png}
+	\caption{Migración de polos al variar $b_{eq}$ (zoom, nótese la escala: el
+		desplazamiento total es $<0{,}12$~rad/s) y evolución de $\omega_n$, $\zeta$.}
+	\label{fig:migracion_beq}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.90\linewidth]{Imagenes/5.1.3/Variacion_Rs.png}
+	\hfill
+	\includegraphics[width=0.90\linewidth]{Imagenes/5.1.3/Frec_Amort_Variacion_Rs.png}
+	\caption{Migración de polos y del cero de $G_T$ al variar $R_s(T_s^\circ)$, y
+		evolución de $\omega_n$, $\zeta$. Es el único parámetro que altera la parte real.}
+	\label{fig:migracion_Rs}
+\end{figure}
+
+
 
 \subsubsection*{5.1.4. Análisis de Observabilidad completa de estado}
 \addcontentsline{toc}{subsubsection}{5.1.4. Análisis de Observabilidad completa de estado}
@@ -1303,7 +1354,7 @@ Se muestra la comparación temporal de las tensiones $v_{qs}$ entre el modelo LT
 	\label{fig:vqs_LTI_vqs_NL}
 \end{figure}
 
-Se observa una coincidencia exacta entre ambos modelos, esto se debe a que la velocidad $\omega_m$ y corriente $\i_{ds}$ tienen condiciones iniciales nulas, esto hace que el controlador parcial del modelo NL no tenga que entregar tensión adicional para hacer cumplir la ley de control minima \textbf{complementaria} anteriormente diseñada\\
+Se observa una coincidencia exacta entre ambos modelos, esto se debe a que la velocidad $\omega_m$ y corriente $\i_{ds}$ tienen condiciones iniciales nulas, esto hace que el controlador parcial del modelo NL no tenga que entregar tensión adicional para hacer cumplir la ley de control minima complementaria anteriormente diseñada\\
 
 A continuación se presentan las tensiones $v_{as}$, $v_{bs}$ y $v_{cs}$ extraídas del modelo NL
 
