@@ -756,9 +756,202 @@ Ver en One note
 
 \paragraph{e) Funciones de Transferencia para el modelo LTI equivalente aumentado:}~\\
 
+\subparagraph{Estado inicial considerado}~\\
+Las funciones de transferencia se obtienen aplicando la Transformada de Laplace al
+modelo aumentado \eqref{eq:sistema_mecanico_electrico} con \textbf{estado inicial nulo},
+$x(0) = \begin{bmatrix} 0 & 0 & 0 & 0 & 0\end{bmatrix}^T$
 
-\subsubsection*{5.1.3. Análisis de Estabilidad a lazo abierto para el modelo LTI}
+\subparagraph{Obtención}~\\
+Sólo el bloque mecánico-eléctrico de $A_{LTI\text{-}a}$ vincula las entradas con la
+salida $\theta_m(t)$. Transformando dicho bloque:
+\begin{equation}
+	\left\{
+	\begin{aligned}
+		s\,\theta_m(s) &= \omega_m(s)\\
+		(J_{eq}s + b_{eq})\,\omega_m(s) &= \tfrac{3}{2}P_p\lambda'_{mr}\,i_{qs}^r(s) - \tfrac{1}{r}\,T_l(s)\\
+		(L_q s + R_{sREF})\,i_{qs}^r(s) &= v_{qs}^r(s) - P_p\lambda'_{mr}\,\omega_m(s)
+	\end{aligned}
+	\right.
+	\label{eq:laplace_bloque_3x3}
+\end{equation}
+Eliminando $i_{qs}^r(s)$ y $\omega_m(s)$ se obtiene el polinomio característico común
+a ambas transferencias:
+\begin{equation}
+	\Delta(s) = s\,\Big[(J_{eq}s+b_{eq})(L_q s + R_{sREF}) + \tfrac{3}{2}P_p^2\lambda'^{2}_{mr}\Big]
+	\label{eq:delta_ft}
+\end{equation}
+y, por superposición, las funciones de transferencia pedidas:
+\begin{equation}
+	G_v(s) = \left.\frac{\theta_m(s)}{v_{qs}^r(s)}\right|_{T_l=0}
+	= \frac{\tfrac{3}{2}P_p\lambda'_{mr}}{\Delta(s)}
+	\label{eq:FT_vqs}
+\end{equation}
+\begin{equation}
+	G_T(s) = \left.\frac{\theta_m(s)}{T_l(s)}\right|_{v_{qs}^r=0}
+	= \frac{-\dfrac{1}{r}\,(L_q s + R_{sREF})}{\Delta(s)}
+	\label{eq:FT_Tl}
+\end{equation}
+
+\subparagraph{Valores numéricos}~\\
+Con $J_{eq}=1{,}9785\times10^{-5}$~kg·m$^2$ y $b_{eq}=2{,}1944\times10^{-5}$~N·m·s/rad
+(carga nominal), resulta:
+\begin{equation}
+	G_v(s) = \frac{6{,}274\times10^{5}}
+	{s\,\big(s^{2} + 176{,}97\,s + 3{,}0312\times10^{4}\big)}
+	\quad \left[\frac{\text{rad}}{\text{V}}\right]
+	\label{eq:FT_vqs_num}
+\end{equation}
+\begin{equation}
+	G_T(s) = \frac{-\,421{,}2\,\big(s + 175{,}86\big)}
+	{s\,\big(s^{2} + 176{,}97\,s + 3{,}0312\times10^{4}\big)}
+	\quad \left[\frac{\text{rad}}{\text{N·m}}\right]
+	\label{eq:FT_Tl_num}
+\end{equation}
+
+Ambas comparten los mismos tres polos: un integrador en $s=0$ (posición como
+integral de la velocidad) y el par complejo conjugado electromecánico
+$s_{1,2}=-88{,}49 \pm j\,149{,}94$~rad/s ($\omega_n = 174{,}1$~rad/s,
+$\zeta = 0{,}508$). Esto explica la similitud de transitorios observada en las
+respuestas a escalón de tensión y de torque de carga.
+
+$G_v(s)$ no presenta ceros finitos (grado relativo 3). $G_T(s)$ aporta en cambio un
+cero real en $s = -R_{sREF}/L_q = -175{,}86$~rad/s, que coincide con el polo
+eléctrico de la bobina de eje $q$ a rotor bloqueado: la perturbación de carga entra
+directamente en la ecuación mecánica y "puentea" la dinámica eléctrica, de modo que
+el rechazo a $T_l$ en alta frecuencia decae con una pendiente menos pronunciada que
+el seguimiento desde $v_{qs}^r$.
+
+\subparagraph{Estados internos no reflejados en las funciones de transferencia}~\\
+El modelo aumentado es de orden $n=5$, pero $\Delta(s)$ es de \textbf{tercer grado}.
+Los dos estados faltantes son:
+\begin{itemize}
+	\item $i_{ds}^r(t)$: no es alcanzable desde $v_{qs}^r$ ni desde $T_l$, ni observable desde
+	$\theta_m$. Su modo
+	$-R_{sREF}/L_d = -154{,}55$~rad/s se cancela.
+	\item $T_s^\circ(t)$: inobservable desde $\theta_m$ e inalcanzable desde
+	$v_{qs}^r$ (sólo lo excitan las perturbaciones $P_c$ y $T_{amb}$). Su modo
+	$-1/(R_{ts-amb}C_{ts}) = -8{,}33\times10^{-3}$~rad/s ($\tau_{ts}=120$~s) también
+	se cancela.
+\end{itemize}
+Se trata entonces de modos ocultos. Cabe destacar que estos modos sí existen en la planta
+(y $T_s^\circ$ es determinante para la deriva de $R_s$), pero no son visibles desde
+$\theta_m(t)$ ante estas dos entradas.
+
+
+\subsubsection*{5.1.3. Análisis de Estabilidad a lazo abierto para el modelo LTI Equivalente Aumentado}
 \addcontentsline{toc}{subsubsection}{5.1.3. Análisis de Estabilidad a lazo abierto para el modelo LTI}
+
+\paragraph{a) Autovalores, ceros y correspondencia con los subsistemas}~\\
+Por ser $A_{LTI\text{-}a}$ bloque-diagonal, sus autovalores se obtienen bloque a
+bloque, sin necesidad de resolver el polinomio característico de orden 5:
+\begin{equation}
+	\det(sI - A_{LTI\text{-}a}) =
+	\underbrace{s\big(s^{2}+176{,}97\,s+3{,}0312\times10^{4}\big)}_{\text{bloque } \{\theta_m,\,\omega_m,\,i_{qs}^r\}}
+	\cdot
+	\underbrace{\Big(s+\tfrac{R_{sREF}}{L_d}\Big)}_{\text{eje } d}
+	\cdot
+	\underbrace{\Big(s+\tfrac{1}{R_{ts-amb}C_{ts}}\Big)}_{\text{térmico}}
+	\label{eq:polinomio_caracteristico_5}
+\end{equation}
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{|l|c|l|}
+		\hline
+		\textbf{Autovalor [rad/s]} & \textbf{Subsistema} & \textbf{Caracterización} \\
+		\hline
+		$\lambda_1 = 0$ & Cinemático ($\theta_m$) & Integrador puro ($\omega_m \rightarrow \theta_m$) \\
+		\hline
+		$\lambda_{2,3} = -88{,}49 \pm j\,149{,}94$ & Electromecánico & $\omega_n = 174{,}1$~rad/s; $\zeta = 0{,}508$ \\
+		& $\{\omega_m,\,i_{qs}^r\}$ & (subamortiguado) \\
+		\hline
+		$\lambda_4 = -R_{sREF}/L_d = -154{,}55$ & Eléctrico eje $d$ & $\tau_d = L_d/R_{sREF} = 6{,}47$~ms \\
+		\hline
+		$\lambda_5 = -1/(R_{ts-amb}C_{ts}) = -8{,}33\times10^{-3}$ & Térmico & $\tau_{ts} = 120$~s \\
+		\hline
+	\end{tabular}
+	\caption{Autovalores del modelo LTI equivalente aumentado ($n=5$), carga nominal.}
+	\label{tab:autovalores_LTI}
+\end{table}
+
+El par complejo $\lambda_{2,3}$ es el \textbf{único modo oscilatorio}: nace del
+intercambio entre la inercia $J_{eq}$ y la inductancia $L_q$, realimentado por la
+fuerza contraelectromotriz $P_p\lambda'_{mr}\omega_m$. Los modos $\lambda_4$ y
+$\lambda_5$ son de primer orden, no oscilatorios y desacoplados; separados de la
+dinámica principal por más de cuatro órdenes de magnitud en el caso térmico.
+
+\textbf{Ceros:} son propios de cada par entrada--salida, no de la matriz $A$.
+De \eqref{eq:FT_vqs_num} y \eqref{eq:FT_Tl_num}:
+\begin{itemize}
+	\item $G_v(s) = \theta_m/v_{qs}^r$: \emph{sin ceros finitos} (grado relativo 3).
+	\item $G_T(s) = \theta_m/T_l$: un cero real en $z_1 = -R_{sREF}/L_q = -175{,}86$~rad/s.
+\end{itemize}
+
+% ------------------------------------------------------------------
+% FIGURA: mapa de polos y ceros en el plano s (pzmap del modelo de 5 estados,
+% marcando los 5 autovalores + el cero de G_T). Sugerido: escala log o zoom
+% para que se vea el polo térmico junto a los electromecánicos.
+% \begin{figure}[H]
+	%	\centering
+	%	\includegraphics[width=0.90\linewidth]{Imagenes/5.1.3/mapa_polos_ceros.png}
+	%	\caption{Mapa de polos y ceros del modelo LTI equivalente aumentado en el plano $s$.}
+	%	\label{fig:pzmap_LTI}
+	% \end{figure}
+% ------------------------------------------------------------------
+
+\paragraph{b) Estabilidad y efecto de los ceros}~\\
+
+\textbf{Estabilidad completa:} el sistema \textbf{no es asintóticamente estable}. El
+autovalor $\lambda_1 = 0$ está sobre el eje imaginario (simple, no repetido), por lo
+que el sistema es \textbf{marginalmente estable}: ante un escalón de $v_{qs}^r$ o de
+$T_l$ la posición $\theta_m(t)$ crece indefinidamente en rampa. Tampoco es BIBO
+estable desde ninguna de las dos entradas hacia $\theta_m$.
+
+\textbf{Estabilidad parcial:} los cuatro autovalores restantes tienen parte real
+estrictamente negativa, de modo que el subsistema
+$\{\omega_m,\,i_{qs}^r,\,i_{ds}^r,\,T_s^\circ\}$ \emph{sí} es asintóticamente
+estable. La inestabilidad marginal es entonces puramente \textbf{cinemática} (el
+integrador $\dot\theta_m = \omega_m$), no física: la velocidad, las corrientes y la
+temperatura alcanzan régimen permanente acotado. Esto justifica la necesidad del
+lazo cerrado de posición del ítem~5.2.
+
+\textbf{Efecto de los ceros:} $z_1$ es real y de \textbf{fase mínima} (semiplano
+izquierdo), por lo que no introduce sobrepico inverso ni penaliza el ancho de banda
+alcanzable. Su interpretación física es directa: $T_l$ entra en la ecuación mecánica
+\emph{sin atravesar} la dinámica eléctrica, de modo que el camino de perturbación
+"puentea" la bobina de eje $q$ y su transferencia decae con una pendiente menor que
+la de $G_v(s)$ en alta frecuencia. Además, al ubicarse casi exactamente sobre
+$\omega_n = 174{,}1$~rad/s, atenúa el pico resonante del camino de perturbación: el
+rechazo a $T_l$ resulta menos oscilatorio que el seguimiento desde $v_{qs}^r$.
+
+\paragraph{Migración de propiedades ante variación de la carga}~\\
+Variando la carga útil $m_l = [0 \ldots 1{,}5]$~kg ($J_{eq}$ pasa de
+$1{,}98\times10^{-5}$ a $4{,}58\times10^{-5}$~kg·m$^2$) y la incertidumbre
+$b_l = 0{,}1 \pm 0{,}03$, el par electromecánico migra según:
+\begin{equation}
+	\sigma = -\frac{J_{eq}R_{sREF} + b_{eq}L_q}{2\,J_{eq}L_q} \approx -\frac{R_{sREF}}{2L_q} = -87{,}9~\text{rad/s},
+	\qquad
+	\omega_n = \sqrt{\frac{b_{eq}R_{sREF} + \tfrac{3}{2}P_p^2\lambda'^2_{mr}}{J_{eq}L_q}}
+	\label{eq:migracion_LTI}
+\end{equation}
+Como $b_{eq}L_q \ll J_{eq}R_{sREF}$, la \textbf{parte real queda prácticamente fija}
+en $\approx -88$~rad/s y los polos \textbf{migran verticalmente}: con $m_l = 1{,}5$~kg
+resulta $\lambda_{2,3} = -88{,}17 \pm j\,72{,}89$, es decir $\omega_n = 114{,}4$~rad/s
+y $\zeta = 0{,}771$. La variación de $b_l$ es despreciable (desplazamientos $<0{,}1$\%).
+Conclusión: la carga \textbf{amortigua} la respuesta y baja su frecuencia natural,
+pero \textbf{no compromete la estabilidad}; los modos $\lambda_4$ y $\lambda_5$ son
+independientes de la carga.
+
+% ------------------------------------------------------------------
+% FIGURA: migración de los polos electromecánicos al barrer ml = [0...1.5] kg
+% (mostrar el desplazamiento vertical con parte real ~constante).
+% \begin{figure}[H]
+	%	\centering
+	%	\includegraphics[width=0.90\linewidth]{Imagenes/5.1.3/migracion_polos_carga.png}
+	%	\caption{Migración del par de polos electromecánicos al variar $m_l=[0\ldots1{,}5]$~kg.}
+	%	\label{fig:migracion_513}
+	% \end{figure}
+% ------------------------------------------------------------------
 
 \subsubsection*{5.1.4. Análisis de Observabilidad completa de estado}
 \addcontentsline{toc}{subsubsection}{5.1.4. Análisis de Observabilidad completa de estado}
