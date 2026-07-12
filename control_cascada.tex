@@ -1024,14 +1024,15 @@ integradores \eqref{eq:pid_integradores}, y también en las leyes de desacoplami
 del modulador \eqref{eq:desacople_completo_q} y \eqref{eq:desacople_completo_d}. Sin
 embargo, el accionamiento \textbf{no dispone de sensor de velocidad}: sólo se mide
 la posición $\theta_m$ (encoder) y las corrientes $i_{qd}^r$ (para el control
-vectorial). Reconstruir $\omega_m$ derivando la posición medida es inviable: la
-derivación amplifica el ruido de alta frecuencia y lo inyecta en todo el lazo.
+vectorial). Reconstruir $\omega_m$ derivando la posición medida es posible pero amplifica el ruido de alta frecuencia y lo inyecta en todo el lazo.
 
-La alternativa formal es un \textbf{observador de estado}, una réplica del modelo de
+La alternativa formal es un observador de estado, una réplica del modelo de
 la planta que se ejecuta en paralelo y se autocorrige comparando la salida medida
-con la estimada. Para un sistema $\dot x = Ax+Bu,\ y=Cx$, el observador de Luenberger
+con la estimada.\\ Para un sistema $\dot x = Ax+Bu,\ y=Cx$, el observador de Luenberger
 es $\dot{\hat x}=A\hat x+Bu+L\cdot(y-C\hat x)$, cuyo error de estimación
-$e=x-\hat x$ evoluciona según $\dot e=(A-LC)\,e$. Eligiendo $L$ (vector de ganancias del observador) se ubican
+$e=x-\hat x$ evoluciona según $\dot e=(A-LC)\,e$.\\
+
+Eligiendo $L$ (vector de ganancias del observador) se ubican
 libremente los polos de $(A-LC)$; llevándolos al semiplano izquierdo el error se
 extingue y $\hat x$ converge al estado verdadero. Se estima \textbf{sólo la parte
 	mecánica} $\{\theta_m,\omega_m\}$ —no las corrientes, ya sensadas—, por lo que el
@@ -1058,18 +1059,6 @@ observable y los polos del observador se pueden asignar libremente:
 	\label{eq:observabilidad}
 \end{equation}
 
-\paragraph{Uso de $T_m^{**}$ como entrada [ESTO ES PARA NOSOTROS, SE PUEDE SACAR]}~\\
-
-El observador se alimenta con $T_m^{**}$ —el comando \emph{previo} al compensador de
-gravedad \eqref{eq:precomputed_torque}— y no con $T_m^{*}$. La razón es que la planta
-vista desde $T_m^{**}$ ya es el doble integrador puro \eqref{eq:mecanica_linealizada}:
-la gravedad (d) y la fricción (c) fueron compensadas aguas abajo, precisamente para
-que la transferencia $T_m^{**}\!\to\!\theta_m$ sea $1/(J_{eq}s^{2})$. Alimentar con
-$T_m^{*}$ (post-compensación) introduciría un desajuste de modelo, pues sumaría al
-observador un torque —el de gravedad— que su modelo no espera. El compensador, por
-tanto, \textbf{no forma parte del observador}: su efecto ya está incorporado en la
-estructura de la planta que el observador replica.
-
 \paragraph{Diseño: asignación de polos y ganancias}~\\
 
 Con $L=[K_{o\theta}\ \ K_{o\omega}]^{T}$, la dinámica del error queda gobernada por
@@ -1087,7 +1076,7 @@ se obtienen las ganancias:
 	\boxed{\,K_{o\omega}=1{,}024\times10^{7}~\tfrac{1}{\text{s}^{2}}\,}
 	\label{eq:ganancias_observador}
 \end{equation}
-Nótese que $L$ \textbf{no depende de $J_{eq}$}: como $C$ sólo observa la posición,
+Nótese que $L$ no depende de $J_{eq}$: como $C$ sólo observa la posición,
 la dinámica del error de estimación es inmune a la variación de carga analizada en
 \eqref{eq:polos_migracion}. Las ecuaciones del observador, en forma escalar lista
 para implementar como dos integradores, resultan:
@@ -1099,11 +1088,10 @@ para implementar como dos integradores, resultan:
 \end{align}
 El \textit{error de salida} $e_\theta=\theta_m-\hat\theta_m$ corrige ambos estimados; el estimado
 $\hat\theta_m$ converge al medido y no se usa para controlar (la posición se toma del
-sensor, limpio), mientras que $\hat\omega_m$ \textbf{sustituye a $\omega_m$ en todas
-	las realimentaciones}: el error de velocidad del lazo externo y los términos de
+sensor, limpio), mientras que $\hat\omega_m$ sustituye a $\omega_m$ en todas
+	las realimentaciones: el error de velocidad del lazo externo y los términos de
 desacoplamiento \eqref{eq:desacople_completo_q}--\eqref{eq:desacople_completo_d} del
-modulador. Al no existir sensor de velocidad, ningún bloque puede usar $\omega_m$
-directamente.
+modulador. 
 
 \paragraph{Implementación en Simulink}~\\
 
@@ -1134,28 +1122,10 @@ corriente y el lazo de movimiento, extendiendo la jerarquía de la cascada
 	\underbrace{174}_{\text{planta natural}}~\text{[rad/s]}
 	\label{eq:jerarquia_observador}
 \end{equation}
-El observador es $3200/800=4$ veces más rápido que el lazo de posición: por el
-\textbf{principio de separación}, el error de estimación se extingue antes de que la
+El observador es $3200/800=4$ veces más rápido que el lazo de posición, esto permite que el error de estimación se extinga antes de que la
 dinámica de control lo perciba, y los polos de lazo cerrado del sistema completo son
-la unión de los del controlador \eqref{eq:polos_movimiento} y los del observador. Un
-factor mayor aceleraría la convergencia pero elevaría $L$ y con ella la sensibilidad
-al ruido de medición; ubicarlos en $-3200$ cumple el compromiso pedido por la
-consigna de ``no interferir demasiado con el controlador de estado''.
+la unión de los del controlador \eqref{eq:polos_movimiento} y los del observador.
 
-\paragraph{Observaciones}~\\
-
-\begin{itemize}
-	\item El observador modela la planta nominal compensada, sin el par de contacto
-	$T_l$ ni residuos de compensación de gravedad. Cualquier torque no modelado
-	aparece como una discrepancia que $K_{o\omega}\,e_\theta$ corrige,
-	con el mismo criterio con que la acción integral rechaza $T_l$ como perturbación
-	externa.
-	\item Al inyectar $\hat\omega_m$ en el desacoplamiento del modulador, la
-	linealización deja de ser exacta \emph{durante el transitorio} en que
-	$e\neq0$. Dada la convergencia del observador —cuatro veces más rápida que el
-	lazo controlado— y la inicialización con error nulo, este efecto es
-	despreciable.
-\end{itemize}
 
 \subsubsection*{5.2.4. Simulación en tiempo continuo con modelo completo NL}
 
@@ -1168,23 +1138,22 @@ consigna de ``no interferir demasiado con el controlador de estado''.
 
 \paragraph{Escenario de simulación}~\\
 
-Se cierra por primera vez la cascada completa sobre el modelo \textbf{no lineal}:
+Se cierra por primera vez la cascada completa sobre el modelo no lineal:
 generador de consigna, controlador de movimiento \eqref{eq:pid_integradores},
 modulador de torque \eqref{eq:comp_friccion}--\eqref{eq:inversion_torque} con
 precompensación de gravedad \eqref{eq:precomputed_torque}, y observador reducido
-\eqref{eq:obs_theta}--\eqref{eq:obs_omega} alimentando \textbf{todas} las
+\eqref{eq:obs_theta}--\eqref{eq:obs_omega} alimentando todas las
 realimentaciones de velocidad con el estado estimado $\hat\omega_m$ (salida del
-primer integrador del observador). La consigna es el perfil \textbf{trapezoidal en
-	posición} $q_1^{*}(t)$ (reposo, rampa de subida $[1,6]$~s, meseta $[6,11]$~s,
-rampa de bajada $[11,16]$~s, reposo), reflejado al eje del motor por
-\eqref{eq:setpoint_q1}. Se usan valores nominales de carga ($m_l=0$,
-$b_l=b_l^{nom}$, $T_{ld}=0$) y condiciones iniciales nulas con $\hat\omega_m(0)=0$.
-El modelo se corre \textbf{idealizado} (sin saturación de corriente/tensión); los
-límites físicos se verifican \emph{a posteriori} en el ítem~5.2.5.
+primer integrador del observador).\\ 
+La consigna es el perfil trapezoidal en
+	posición $q_1^{*}(t)$ 
+\eqref{eq:setpoint_q1} mostrado en la figura \ref{fig:5_2_4_theta}. \\
+Se usan valores nominales de carga y condiciones iniciales nulas con $\hat\omega_m(0)=0$.
+
 
 \paragraph{Seguimiento de posición}~\\
 
-A escala global (Fig.~\ref{fig:5_2_4_theta}) las tres trazas —referencia
+A escala global (Fig.~\ref{fig:5_2_4_theta}) las tres curvas: referencia
 $\theta_m^{*}$, posición real $\theta_m$ y estimada $\hat\theta_m$— resultan
 \textbf{indistinguibles}: el brazo reproduce el trapecio, recorriendo
 $0\rightarrow240\pi$~rad ($120$ vueltas del motor) y de vuelta. El seguimiento
@@ -1202,19 +1171,16 @@ analiza más abajo.
 
 \paragraph{Velocidad y estimación de velocidad}~\\
 
-La velocidad (Fig.~\ref{fig:5_2_4_wm_obs}) sigue el \textbf{perfil rectangular}
+La velocidad (Fig.~\ref{fig:5_2_4_wm_obs}) sigue el perfil rectangular
 esperado —derivada de un trapecio de posición—, conmutando entre $0$, $+150{,}80$
 y $-150{,}80$~rad/s, con un sobrepico transitorio en cada esquina (respuesta del
 lazo al \emph{escalón} de velocidad de referencia). El valor de crucero coincide
 con $\omega_m^{*}=r\cdot 2\pi/\Delta t_{ramp}=150{,}796$~rad/s.
 
 El detalle importante aparece al ampliar el tramo de crucero
-(Fig.~\ref{fig:5_2_4_wm_zoom}): la estimada y la real \textbf{no coinciden
-	exactamente}. El observador entrega $\hat\omega_m=150{,}79645$~rad/s, igual a
-$\omega_m^{*}$ \emph{con todos sus decimales} —la acción integral del PID anula el
-error de velocidad \textbf{sobre la señal que realimenta}—, mientras que la
-velocidad física real es levemente mayor, $\omega_m=150{,}7966$~rad/s. La
-diferencia es un \textbf{sesgo de estimación} de $\approx1{,}5\times10^{-4}$~rad/s
+(Fig.~\ref{fig:5_2_4_wm_zoom}): la estimada y la real no coinciden
+	exactamente. La
+diferencia es un sesgo de estimación de $\approx1{,}5\times10^{-4}$~rad/s
 que el observador no ve y que el motor sí tiene. Su origen se explica en el
 próximo apartado.
 
@@ -1235,37 +1201,25 @@ próximo apartado.
 	\label{fig:5_2_4_wm_zoom}
 \end{figure}
 
-\paragraph{Error de seguimiento: un offset residual en las rampas}~\\
+\paragraph{Error de seguimiento en rampas}~\\
 
 El error $e=\theta_m^{*}-\theta_m$ (Fig.~\ref{fig:5_2_4_error_ref}) está dominado
-por \textbf{impulsos de esquina} ($\pm0{,}07$~rad) en $t=\{1,6,11,16\}$~s: la
-planta no puede seguir la \textbf{aceleración impulsiva} de una consigna
+por impulsos de esquina ($\pm0{,}07$~rad) en $t=\{1,6,11,16\}$~s: la
+planta no puede seguir la aceleración impulsiva de una consigna
 trapezoidal, y allí el error se dispara para reabsorberse enseguida. Hasta acá,
 lo esperado. Pero el \emph{zoom} sobre una rampa (Fig.~\ref{fig:5_2_4_error_zoom})
-revela lo que a escala global parece cero: un \textbf{offset constante de
-	$\approx2{,}45\times10^{-3}$~rad} durante todo el tramo de subida, que no se
+revela lo que a escala global parece cero: un offset constante de
+	$\approx2{,}45\times10^{-3}$~rad durante todo el tramo de subida, que no se
 reabsorbe.
 
 El lazo de movimiento es un PID de
-velocidad: \textbf{no realimenta posición}, sino que la reconstruye integrando
-$\hat\omega_m$ a lazo abierto. El valor de $\hat\theta_m$ se obtiene en el observador integrando \eqref{eq:obs_theta}. En cambio, el valor  se ve que esa
+velocidad que no realimenta posición, sino que la reconstruye integrando
+$\hat\omega_m$ a lazo abierto. El valor de $\hat\theta_m$ se obtiene en el observador integrando \eqref{eq:obs_theta}, esa
 reconstrucción difiere de $\hat\theta_m$ en la corrección acumulada,
 $\int\hat\omega_m\,dt=\hat\theta_m-K_{o\theta}\!\int e_\theta\,dt$. 
+ Como la salida que usamos en el observador para realimentar el PID es $\omega_{obs}$ y no $\dot\theta_{obs}$, en la rama de posición del PID se omite el error: $K_{0\theta} \cdot \int(e_{\theta})$ el cual se debe al retraso presente en la planta por el lazo de corriente que no esta contemplado en el observador. 
 
-\emph{¿Y por qué $e_\theta\neq0$ si $T_{ld}=0$?} Porque el observador se alimenta
-con el torque \emph{comandado} $T_m^{**}$, mientras la mecánica real recibe el
-torque que el lazo de corriente alcanza a entregar, con su retardo
-$\tau_i=1/K_p=0{,}2$~ms. Esa diferencia es una \textbf{entrada desconocida} para
-el observador —el mismo mecanismo por el que un $T_l$ no medido lo sesgaría— y es
-la que sostiene $e_\theta\neq0$. Reflejado al brazo, el offset es
-$2{,}45\times10^{-3}/r\approx2\times10^{-5}$~rad ($\sim0{,}001^\circ$):
-despreciable en la práctica, pero conceptualmente es la \textbf{firma de
-	reconstruir la velocidad en lugar de medirla}.
-
-EXPLICACIÓN PARA NOSOTROS ***********
-El motivo por el que se observa el error de estado estacionario se debe a que la salida que usamos en el observador para realimentar el PID es $\omega_{obs}$ y no $\dot\theta_{obs}$. Esto genera que en la rama de posición del PID se omita el error: $K_{0\theta} \cdot \int(e_{\theta})$ debido al retraso presente en la planta por el lazo de corriente que no esta contemplado en el observador. 
-
-dicho error ocurre solo cuando la consigna Tm** del PID cambia y luego desaparece lo que ocasiona que el offset sea constante en lugar de seguir creciendo. 
+Dicho error ocurre solo cuando la consigna Tm** del PID cambia y luego desaparece, lo que ocasiona que el offset sea constante en lugar de seguir creciendo. 
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/A/error_seguimiento.png}
@@ -1285,15 +1239,8 @@ dicho error ocurre solo cuando la consigna Tm** del PID cambia y luego desaparec
 \paragraph{Verificación por contraste: realimentación directa de $\omega_m$}~\\
 
 Para confirmar que el offset es estructural (y no un error de implementación) se
-repite la corrida realimentando la velocidad \textbf{real de la planta} en lugar
-de $\hat\omega_m$. El error de seguimiento sobre las rampas
-\textbf{colapsa a cero} (Fig.~\ref{fig:5_2_4_error_sin_obs}): al integrar la misma
-velocidad que efectivamente tiene la planta, $\int\omega_m\,dt=\theta_m$ y
-reaparece la propiedad de tipo~3 con error nulo. La diferencia entre ambas
-corridas aísla el fenómeno: el offset es el precio de cerrar el lazo con una
-velocidad \emph{estimada}, no una falla del diseño. (En una implementación real
-$\omega_m$ no está disponible —no hay sensor de velocidad—, por lo que se conserva
-$\hat\omega_m$; el contraste es sólo diagnóstico.)
+repite la corrida realimentando la velocidad real de la planta en lugar
+de $\hat\omega_m$. El error de seguimiento sobre las rampas colapsa a cero.
 
 \begin{figure}[H]
 	\centering
@@ -1303,10 +1250,10 @@ $\hat\omega_m$; el contraste es sólo diagnóstico.)
 	\label{fig:5_2_4_error_sin_obs}
 \end{figure}
 
-\paragraph{Corrientes: la no linealidad reubicada}~\\
+\paragraph{Corrientes}~\\
 
 Las corrientes en ejes $qd0$ (Fig.~\ref{fig:5_2_4_iqs_ids_i0s}) muestran
-\textbf{dónde fue a parar} la no linealidad que la mecánica ya no exhibe. La
+dónde fue a parar la no linealidad que la mecánica ya no exhibe. La
 homopolar $i_{0s}^{r}$ es idénticamente nula (sistema equilibrado). La cuadratura
 $i_{qs}^{r}$, fuera de las esquinas, es la superposición de las dos
 retroalimentaciones que el modulador sintetiza como corriente; combinando
@@ -1320,31 +1267,21 @@ retroalimentaciones que el modulador sintetiza como corriente; combinando
 	\label{eq:iqs_descomposicion}
 \end{equation}
 De aquí, las dos componentes visibles en el zoom de $i_{qs}^{r}$
-(Fig.~\ref{fig:5_2_4_iqs_zoom}): una \textbf{ondulación sinusoidal} (gravedad) de
-un período completo por vuelta y amplitud
-\begin{equation}
-	A_{grav}=\frac{g\,k_l}{r\,K_t}\approx0{,}284~\text{A},
-	\label{eq:iqs_amp_grav}
-\end{equation}
-montada sobre una \textbf{continua} (fricción)
-\begin{equation}
-	I_{dc}=\frac{b_{eq}\,\omega_{m,\text{cru}}}{K_t}\approx0{,}046~\text{A}.
-	\label{eq:iqs_dc}
-\end{equation}
-En la \textbf{meseta} ambas se anulan ($\omega_m=0$ y $\theta_l=2\pi$, cero de
-$\sin$); en la \textbf{bajada} la continua de fricción se invierte (depende del
+(Fig.~\ref{fig:5_2_4_iqs_zoom}): una ondulación sinusoidal (gravedad) montada sobre una continua (fricción)
+
+En la meseta ambas se anulan ($\omega_m=0$ y $\theta_l=2\pi$, cero de
+$seno$); en la bajada la continua de fricción se invierte (depende del
 signo de $\omega_m$), mientras la senoide de gravedad no cambia de signo sino que
-se recorre en orden inverso (depende sólo de la posición). Los \textbf{pinchos}
+se recorre en orden inverso (depende sólo de la posición). Los picos
 de esquina ($\sim54$~A) son la corriente que produce el torque del escalón de
-velocidad; exceden el límite $I_{s,max}=2$~A, consecuencia de la consigna no suave
-—se cuantifica y restringe en 5.2.5.
+velocidad.
 
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/A/corrientes.png}
-	\caption{Corrientes en ejes rotóricos. $i_{qs}^{r}$: pinchos de esquina más
+	\caption{Corrientes en ejes rotóricos. $i_{qs}^{r}$: picos de esquina más
 		senoide de gravedad y continua de fricción. $i_{0s}^{r}$ nula. $i_{ds}^{r}$:
-		nula salvo picos de esquina (ver texto).}
+		nula salvo picos de esquina.}
 	\label{fig:5_2_4_iqs_ids_i0s}
 \end{figure}
 
@@ -1359,23 +1296,19 @@ velocidad; exceden el límite $I_{s,max}=2$~A, consecuencia de la consigna no su
 \subparagraph{Los picos de $i_{ds}^{r}$}~\\
 
 La corriente directa debería mantenerse nula ($i_{ds}^{r*}\equiv0$), y en efecto
-lo es \emph{salvo picos de $\sim-0{,}7$~A en las esquinas}. Tienen la misma causa
+lo es salvo picos de $\sim-0{,}7$~A en las esquinas. Tienen la misma causa
 raíz que el offset de posición. La ley mínima de desacoplamiento
-\eqref{eq:desacople_completo_d} se calcula con la velocidad \emph{estimada},
+\eqref{eq:desacople_completo_d} se calcula con la velocidad estimada,
 $v_{ds}^{r}=-P_p L_q\,\hat\omega_m\,i_{qs}^{r}$, mientras la planta contiene el
 término real $+P_p L_q\,\omega_m\,i_{qs}^{r}$. El residuo sin cancelar es un
-\textbf{producto}:
+producto:
 \begin{equation}
 	\Delta v_{ds}^{r}=P_p\,L_q\,(\omega_m-\hat\omega_m)\,i_{qs}^{r}
 	\label{eq:residuo_ids}
 \end{equation}
 que sólo es apreciable cuando \emph{ambos} factores lo son: en las esquinas, donde
 $i_{qs}^{r}\sim50$~A coincide con el transitorio de estimación de velocidad. En
-crucero $\omega_m-\hat\omega_m\sim10^{-4}$~rad/s y el residuo es imperceptible. La
-confirmación es directa: realimentando $\omega_m$ real, $\omega_m-\hat\omega_m=0$
-y $i_{ds}^{r}$ cae a $\sim10^{-7}$~A —ruido numérico del \emph{solver}—
-(Fig.~\ref{fig:5_2_4_ids_sin_obs}). No es un defecto del desacoplamiento: es su
-comportamiento esperado al alimentarlo con $\hat\omega_m$.
+crucero $\omega_m-\hat\omega_m\sim10^{-4}$~rad/s y el residuo es imperceptible.
 
 \begin{figure}[H]
 	\centering
@@ -1385,12 +1318,10 @@ comportamiento esperado al alimentarlo con $\hat\omega_m$.
 	\label{fig:5_2_4_ids_sin_obs}
 \end{figure}
 
-\paragraph{Huella térmica}~\\
+\paragraph{Comportamiento térmico}~\\
 
-La temperatura de estator (Fig.~\ref{fig:5_2_4_Ts}) integra las pérdidas Joule y
-adopta forma de \textbf{escalera}: cada peldaño ($\sim+5\,^\circ$C) coincide con
-una esquina, donde el pincho de corriente deposita un pulso de energía
-($P_{Joule}\propto i^2$). Entre esquinas el calentamiento por la corriente de
+La temperatura de estator (Fig.~\ref{fig:5_2_4_Ts})adopta una forma escalonada: cada peldaño ($\sim+5\,^\circ$C) coincide con
+una esquina, donde el pico de corriente deposita un pulso de energía. Entre esquinas el calentamiento por la corriente de
 crucero es tenue, y en la meseta la temperatura apenas desciende
 ($\sim0{,}4\,^\circ$C): la inercia térmica ($\tau_{ts}=120$~s) frente a la escala
 de segundos del ensayo vuelve despreciable el enfriamiento. El nivel alcanzado
@@ -1407,24 +1338,19 @@ de segundos del ensayo vuelve despreciable el enfriamiento. El nivel alcanzado
 \paragraph{Error de estimación del observador}~\\
 
 El error $e_\theta=\theta_m-\hat\theta_m$ (Fig.~\ref{fig:5_2_4_error_obs}) está
-dominado por \textbf{microtransitorios de esquina} de $\sim\pm4{,}4\times10^{-3}$~rad,
+dominado por transitorios de esquina de $\sim\pm4{,}4\times10^{-3}$~rad,
 que se extinguen de inmediato gobernados por los polos del observador en
 $-3200$~rad/s. Entre esquinas, el zoom (Fig.~\ref{fig:5_2_4_error_obs_zoom})
-muestra un residuo \textbf{del orden de $10^{-8}$~rad}, con forma cosenoidal de
+muestra un residuo del orden de $10^{-8}$~rad, con forma cosenoidal de
 período una vuelta: es el retardo del lazo de corriente persiguiendo la senoide de
-gravedad, actuando como entrada desconocida
-$d\approx\tau_i\,\dot i_{qs}^{r*}\,K_t\approx5\times10^{-6}$~N$\cdot$m, que sesga
-la estimación en $e_\theta=d/(J_{eq}K_{o\omega})\approx2{,}4\times10^{-8}$~rad.
-La convergencia es la esperada por el \textbf{principio de separación}
-\eqref{eq:jerarquia_observador} (observador $\sim4\times$ más rápido que el lazo
-de posición); el sesgo residual no nulo —consistente con la
-Nota del ítem~4.b de la consigna— es el que se traslada, amplificado por
-$K_{o\theta}$, al offset de posición ya discutido.
+gravedad, actuando como entrada desconocida que sesga
+la estimación en $e_\theta$.
+
 
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/A/error_estimacion.png}
-	\caption{Error de estimación $e_\theta=\theta_m-\hat\theta_m$: microtransitorios
+	\caption{Error de estimación $e_\theta=\theta_m-\hat\theta_m$: transitorios
 		de esquina ($\sim4{,}4\times10^{-3}$~rad), nulos entre ellas a esta escala.}
 	\label{fig:5_2_4_error_obs}
 \end{figure}
@@ -1433,31 +1359,9 @@ $K_{o\theta}$, al offset de posición ya discutido.
 	\centering
 	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/A/error_estimacion_zoom.png}
 	\caption{Zoom del error de estimación en crucero: residuo cosenoidal de
-		$\sim2{,}5\times10^{-8}$~rad (entrada desconocida por retardo del lazo de
-		corriente sobre la senoide de gravedad).}
+		$\sim2{,}5\times10^{-8}$~rad.}
 	\label{fig:5_2_4_error_obs_zoom}
 \end{figure}
-
-\paragraph{Síntesis del inciso}~\\
-
-La corrida integrada valida la cascada sobre el modelo no lineal completo, con una
-lectura más fina que el simple ``seguimiento perfecto''. La mecánica sigue la
-consigna \textbf{con error nulo sobre la variable que el lazo observa}
-($\hat\omega_m=\omega_m^{*}$ exacto, $\int\hat\omega_m\,dt\to\theta_m^{*}$),
-mientras que la posición \emph{física} conserva un offset estructural de
-$\approx2{,}45\times10^{-3}$~rad ($\sim2\times10^{-5}$~rad en el brazo): la huella
-de reconstruir la velocidad por integración a lazo abierto de una estimación
-sesgada por el retardo del lazo de corriente. Esa misma diferencia
-$\omega_m-\hat\omega_m$ explica los picos de $i_{ds}^{r}$ vía el residuo de
-desacoplamiento \eqref{eq:residuo_ids}, y el contraste con la realimentación
-directa de $\omega_m$ —que anula ambos— confirma que se trata de una propiedad de
-la arquitectura con observador, no de un error de simulación. Toda la no
-linealidad se reubicó en $i_{qs}^{r}$ (continua de fricción más senoide de
-gravedad); los picos de corriente y el rizado térmico son su contracara, y los
-transitorios de esquina, la firma de una consigna no suave. El sistema queda
-validado en seguimiento nominal; su robustez ante perturbaciones y variación de
-carga se evalúa en el inciso siguiente.
-
 
 % =====================================================================
 %  CONTENIDO DEL INCISO 5.2.4.b  -  Rechazo a perturbaciones (escalón)
@@ -1481,16 +1385,16 @@ resto de las condiciones del inciso~5.2.4.a.
 
 \paragraph{Respuesta de la mecánica}~\\
 
-La respuesta observada es la firma característica de un lazo que \textbf{no controla
-	posición}: la cascada regula velocidad (la consigna de posición se deriva a
+La respuesta observada es lo esperado de un lazo que no controla
+	posición: la cascada regula velocidad (la consigna de posición se deriva a
 $\omega_m^{*}$ antes del PID \eqref{eq:pid_integradores}), y la posición medida
 $\theta_m$ sólo entra al observador, nunca a un lazo de realimentación de posición.
-En consecuencia, la perturbación produce un \textbf{corrimiento permanente} de la
+En consecuencia, la perturbación produce un corrimiento permanente de la
 posición: mientras $T_{ld}$ actúa, $\theta_m$ deriva en rampa
 (Fig.~\ref{fig:5_2_4b_theta}), separándose de la referencia $\theta_m^{*}$ que
 permanece fija; al retirarse la perturbación en $t=12$~s la deriva se detiene, pero
-el offset acumulado \textbf{no se recupera}. El error de seguimiento
-$e_\theta=\theta_m^{*}-\theta_m$ (Fig.~\ref{fig:5_2_4b_error_seg}) es, por tanto,
+el offset acumulado no se recupera. El error de seguimiento
+$e_\theta=\theta_m^{*}-\theta_m$ (Fig.~\ref{fig:5_2_4b_error_seg}) es, por lo tanto,
 una rampa durante la ventana perturbada que se congela en su valor final
 $\approx 5{,}25$~rad en el eje del motor ($5{,}25/r\approx0{,}044$~rad~$\approx2{,}5^\circ$
 en el brazo).
@@ -1514,14 +1418,14 @@ en el brazo).
 
 \paragraph{Origen y propagación del error de estado estacionario}~\\
 
-El punto conceptual central del inciso es \emph{por qué} la velocidad real se
+Buscamos explicar por qué la velocidad real se
 estanca en un valor no nulo constante (Fig.~\ref{fig:5_2_4b_omega}) mientras el
-controlador ``cree'' estar en régimen. El error nace en el observador y se
-propaga al lazo en cuatro pasos.
+controlador ``cree'' estar en régimen.\\ El error nace en el observador y se
+propaga al lazo en cuatro etapas.
 
-\emph{(1) La perturbación es una entrada desconocida para el observador.} El
+\emph{(1) La perturbación es una entrada desconocida para el observador.}\\ El
 observador \eqref{eq:obs_theta}--\eqref{eq:obs_omega} replica la planta nominal
-alimentada con $T_m^{**}$, pero $T_{ld}$ entra \textbf{sólo en la planta física},
+alimentada con $T_m^{**}$, pero $T_{ld}$ entra ólo en la planta física,
 no en el modelo. Con $x=[\theta_m\ \omega_m]^{T}$ y $\hat x$ el estimado, el error
 $e=x-\hat x$ evoluciona según
 \begin{equation}
@@ -1529,9 +1433,7 @@ $e=x-\hat x$ evoluciona según
 	\label{eq:error_obs_pert}
 \end{equation}
 donde el término $Bu$ se cancela (observador y planta comparten $T_m^{**}$) pero el
-término de perturbación \textbf{no}, porque el observador lo ignora. A diferencia
-del caso nominal —donde $e\to0$—, con $d$ constante el error converge a un
-\textbf{valor de régimen no nulo}. Imponiendo $\dot e=0$ en \eqref{eq:error_obs_pert}:
+término de perturbación no, porque el observador lo ignora. Imponiendo $\dot e=0$ en \eqref{eq:error_obs_pert}:
 \begin{equation}
 	e_{\theta,ss} = -\frac{d}{J_{eq}\,K_{o\omega}} \approx -2{,}06\times10^{-4}~\text{rad},
 	\qquad
@@ -1539,7 +1441,7 @@ del caso nominal —donde $e\to0$—, con $d$ constante el error converge a un
 	\label{eq:error_ss_obs}
 \end{equation}
 
-\emph{(2) El error vive en la velocidad, no en la posición.} La estructura del
+\emph{(2) El error está en la velocidad, no en la posición.} \\La estructura del
 observador reparte el sesgo de forma muy asimétrica: en posición es
 \textbf{despreciable} ($\sim\!10^{-4}$~rad, imperceptible en $\theta$), pero en
 velocidad es \textbf{grande} ($-1{,}32$~rad/s). Esto se confirma en la
@@ -1547,17 +1449,13 @@ Fig.~\ref{fig:5_2_4b_error_est}: $\varepsilon_\theta=\theta_m-\hat\theta_m$ se
 estabiliza exactamente en $-2{,}05\times10^{-4}$~rad durante la perturbación,
 coincidiendo con \eqref{eq:error_ss_obs}.
 
-\emph{(3) El controlador regula la variable equivocada.} Al no existir sensor de
+\emph{(3) El controlador regula la variable equivocada.}\\ Al no existir sensor de
 velocidad, el PID realimenta $\hat\omega_m$, no $\omega_m$. Sus integradores hacen
 su trabajo con precisión \emph{sobre el estimado}: fuerzan $\hat\omega_m\to
 \omega_m^{*}=0$. Pero como $\omega_m=\hat\omega_m+e_{\omega,ss}$, la velocidad
-\textbf{real} queda clavada en $e_{\omega,ss}\approx-1{,}32$~rad/s. En la
-Fig.~\ref{fig:5_2_4b_omega} se ve el mecanismo con toda claridad: $\hat\omega_m$
-(azul) permanece en cero —para el controlador todo está en régimen— mientras
-$\omega_m$ (rojo) se sostiene en $-1{,}32$~rad/s. El control es literalmente ciego
-a ese error.
+\textbf{real} queda estancada en $e_{\omega,ss}\approx-1{,}32$~rad/s. 
 
-\emph{(4) Se integra en un offset permanente de posición.} Una velocidad real
+\emph{(4) Se integra en un offset permanente de posición.}\\ Una velocidad real
 constante no nula, integrada durante los 4~s de perturbación, produce el
 corrimiento $\lvert e_{\omega,ss}\rvert\cdot 4\,\text{s}\approx5{,}3$~rad del eje
 del motor que domina las Figs.~\ref{fig:5_2_4b_theta}--\ref{fig:5_2_4b_error_seg}.
@@ -1584,31 +1482,18 @@ nada la recupera.
 	\label{fig:5_2_4b_error_est}
 \end{figure}
 
-La conclusión de diseño es que la \textbf{acción integral del PID no rechaza esta
-	perturbación}, porque opera sobre una estimación que el propio observador
-``limpia'' del efecto de $T_{ld}$. El sesgo es estructural: cualquier entrada
-no modelada por el observador (par de carga, residuos de compensación) rompe la
-cancelación en \eqref{eq:error_obs_pert} y aparece como error persistente. La
-solución canónica —aumentar el observador con un estado de perturbación
-$\hat T_l$ que estime y realimente el par desconocido— se aborda en el
-inciso~5.2.5.b.
+La conclusión a la que se llega es que la acción integral del PID no rechaza esta
+	perturbación, porque opera sobre una estimación que el propio observador
+``limpia'' del efecto de $T_{ld}$.
 
 \paragraph{Corriente y factibilidad}~\\
 
 La corriente de cuadratura (Fig.~\ref{fig:5_2_4b_iqs}) confirma que el accionamiento
-\textbf{sí produce} el par para oponerse a la carga: durante $[8,12]$~s se establece
-en
-\begin{equation}
-	i_{qs}^{r} = \frac{d}{K_t} = \frac{T_{ld}}{r\,K_t}\approx 0{,}578~\text{A},
-	\label{eq:iqs_pert}
-\end{equation}
-con $K_t=\tfrac{3}{2}P_p\lambda'_{mr}=0{,}072$~N$\cdot$m/A \eqref{eq:Kt_campo}. El
-valor queda cómodamente por debajo de $I_{s,max}=2$~A: la perturbación es
-físicamente sostenible. Sobre este nivel se superpone una leve pendiente
-descendente, coherente con \eqref{eq:iqs_descomposicion}: al derivar el brazo en
-$\approx-0{,}044$~rad desde $\theta_l=2\pi$, la gravedad deja de ser nula y reduce
-la demanda de corriente en $\sim\!0{,}013$~A. Tras $t=12$~s persiste un pequeño
-offset negativo ($\approx-0{,}01$~A): el par gravitatorio residual necesario para
+sí produce el par para oponerse a la carga durante $[8,12]$s. 
+Sobre este nivel se superpone una leve pendiente
+descendente donde la gravedad deja de ser nula y reduce levemente
+la demanda de corriente. Tras $t=12$~s persiste un pequeño
+offset negativo que es el par gravitatorio residual necesario para
 sostener el brazo en su nueva posición. Los ejes $d$ y $0$ permanecen nulos.
 
 \begin{figure}[H]
@@ -1620,15 +1505,11 @@ sostener el brazo en su nueva posición. Los ejes $d$ y $0$ permanecen nulos.
 	\label{fig:5_2_4b_iqs}
 \end{figure}
 
-\paragraph{Huella térmica}~\\
+\paragraph{Comportamiento térmico}~\\
 
-A diferencia del reposo nominal (corriente nula), aquí circula corriente sostenida
+Tenemos una circulación de corriente sostenida
 durante los 4~s de perturbación, de modo que la temperatura de estator
-(Fig.~\ref{fig:5_2_4b_Ts}) crece de forma \textbf{aproximadamente lineal} —el
-calentamiento Joule $P\propto i^2$ es constante y la inercia térmica
-($\tau_{ts}=120$~s) hace despreciable la disipación al ambiente en esta escala—.
-El nivel alcanzado ($\sim32{,}2~^\circ$C) queda muy por debajo del límite
-$T_{s,max}=115~^\circ$C.
+(Fig.~\ref{fig:5_2_4b_Ts}) crece de forma \textbf{aproximadamente lineal}.
 
 \begin{figure}[H]
 	\centering
@@ -1642,27 +1523,25 @@ $T_{s,max}=115~^\circ$C.
 
 Se repite el ensayo de perturbación llevando la carga a su valor máximo
 ($m_l=1{,}5$~kg $\Rightarrow J_l=0{,}458$~kg$\cdot$m$^2$, $k_l=1{,}0$~kg$\cdot$m), y
-se contrasta contra el caso nominal ($m_l=0$) analizado arriba. El resultado es, a
-primera vista, contraintuitivo: \textbf{con más carga, todos los errores durante la
-	perturbación disminuyen}. La cadena causal que lo explica es directa y parte de un
-único hecho: la inercia equivalente se triplica
-($J_{eq}^{\text{max}}\approx2{,}3\,J_{eq}^{\text{nom}}$).
+se contrasta contra el caso nominal ($m_l=0$) analizado arriba. \\El resultado es, a
+primera vista, contraintuitivo: con más carga, todos los errores durante la
+	perturbación disminuyen. A continuación se desarrolla el por qué de dicha afirmación.\\
 
 \emph{(1) Más inercia $\Rightarrow$ menor sesgo de estimación.} El sesgo de régimen
-del observador \eqref{eq:error_ss_obs} es \textbf{inversamente proporcional a
-	$J_{eq}$}: el par de contacto $d$ es fijo, pero sobre una inercia mayor imprime
+del observador \eqref{eq:error_ss_obs} es inversamente proporcional a
+	$J_{eq}$: el par de contacto $d$ es fijo, pero sobre una inercia mayor imprime
 \emph{menos aceleración}, de modo que la discrepancia que el observador debe
 sostener en régimen es más chica. El error de estimación de posición cae de
 $-2{,}05\times10^{-4}$~rad a $\approx-8{,}9\times10^{-5}$~rad
 (Fig.~\ref{fig:5_2_4b_error_est_ml}), en la proporción esperada
-$J_{eq}^{\text{nom}}/J_{eq}^{\text{max}}$.
+$J_{eq}^{\text{nom}}/J_{eq}^{\text{max}}$.\\
 
 \emph{(2) Menor sesgo de estimación $\Rightarrow$ menor offset de velocidad.} Como
 $e_{\omega,ss}=K_{o\theta}\,e_{\theta,ss}$, la velocidad real queda clavada en un
 valor más pequeño: $\approx-0{,}57$~rad/s frente a los $-1{,}32$~rad/s del caso
-nominal (Fig.~\ref{fig:5_2_4b_omega_ml}). El mecanismo es idéntico —$\hat\omega_m$
-sigue regulada a cero y $\omega_m$ real queda sesgada— pero la magnitud del sesgo se
-reduce a menos de la mitad.
+nominal (Fig.~\ref{fig:5_2_4b_omega_ml}). El mecanismo es idéntico $\hat\omega_m$
+sigue regulada a cero y $\omega_m$ real queda sesgada pero la magnitud del sesgo se
+reduce a menos de la mitad.\\
 
 \emph{(3) Menor offset de velocidad $\Rightarrow$ menor corrimiento de posición.} El
 offset permanente de posición es la integral de esa velocidad sesgada durante los
@@ -1708,33 +1587,10 @@ y el error de seguimiento en régimen se reduce en la misma proporción.
 	\label{fig:5_2_4b_error_seg_ml}
 \end{figure}
 
-\paragraph{Síntesis del inciso}~\\
-
-El ensayo revela el límite de la arquitectura nominal: ante un escalón de carga, la
-cascada de velocidad con observador de estado \textbf{no rechaza la perturbación en
-	régimen}. El accionamiento entrega el par correcto \eqref{eq:iqs_pert} y se opone
-a la carga, pero la posición sufre un \textbf{corrimiento permanente} porque (i) no
-hay lazo de posición que lo corrija y (ii) la acción integral realimenta un estimado
-del que el observador ha ``filtrado'' el efecto del par desconocido
-\eqref{eq:error_obs_pert}. El sesgo se localiza en la velocidad estimada y se
-propaga a la posición real por integración.
-
-La variación de carga no altera esta conclusión estructural: al llevar $m_l$ a su
-máximo, todos los errores de la perturbación \emph{disminuyen} —por ser
-$e_{ss}\propto1/J_{eq}$, una inercia mayor absorbe mejor un par de contacto fijo—
-pero \textbf{el rechazo en régimen sigue siendo nulo}. Cambia la magnitud del sesgo,
-no su existencia: no hay ningún mecanismo en la arquitectura nominal que lleve el
-error de posición a cero, con carga nominal o máxima.
-
-Este comportamiento —correcto y esperable dado el diseño— motiva la mejora del
-inciso~5.2.5.b: la incorporación de un \textbf{observador de perturbación} que
-estime $\hat T_l$ y lo compense, la única vía para restaurar el rechazo en estado
-estacionario e independizar el desempeño del valor de la carga.
-
 \subsubsection*{5.2.5. Verificación de desempeño y/o mejoras}
 \paragraph{5.2.5.a — Verificación de especificaciones de operación}~\\
 
-Se audita el escenario más exigente simulado contra el seguimiento del perfil
+Se analiza el escenario más exigente simulado contra el seguimiento del perfil
 trapezoidal del inciso~5.2.4.a, contrastando
 cada variable física contra sus valores límite de operación. El criterio distingue \textbf{régimen continuo} (durante las rampas
 y la meseta) de \textbf{picos transitorios de corta duración} (las esquinas
@@ -1743,9 +1599,9 @@ corresponde, un límite continuo y uno pico independientes.
 
 \subparagraph{Origen de los valores}~\\
 
-Los límites de corriente y tensión del PDF están en valor eficaz; se convierten
+Los límites de corriente y tensión de la guía están en valor eficaz por lo que se convierten
 a valor de pico instantáneo para comparar con las señales en coordenadas
-$qd0^{r}$: $I_{s,max}^{pk}=\sqrt2\,I_{s,max}=2{,}83$~A y
+$qd0^{r}$:\\ $I_{s,max}^{pk}=\sqrt2\,I_{s,max}=2{,}83$~A y
 $V_{sl,max}^{pk,fase}=\sqrt{2/3}\,V_{sl,max}=39{,}19$~V.
 
 \begin{table}[H]
@@ -1769,16 +1625,16 @@ $V_{sl,max}^{pk,fase}=\sqrt{2/3}\,V_{sl,max}=39{,}19$~V.
 	\end{tabular}
 \end{table}
 
-Se observa un resultado muy claro: en \textbf{régimen continuo} todas las
-variables operan holgadamente por debajo de sus límites, con márgenes amplios. En cambio, en las \textbf{esquinas} de la consigna se violan
+Se observa un resultado muy claro: en régimen continuo todas las
+variables operan holgadamente por debajo de sus límites, con márgenes amplios. En cambio, en las esquinas de la consigna se violan
 simultáneamente tres límites pico: torque de caja ($132$ vs $45$~N$\cdot$m),
 corriente de estator ($53{,}9$ vs $2{,}83$~A) y tensión de inversor ($2403$ vs
 $39{,}19$~V). Que las tres transgresiones sean simultáneas y coincidan en el
-tiempo anticipa una \textbf{causa única}, que se analiza a continuación.
+tiempo anticipa una causa única, que se analiza a continuación.
 
-\subparagraph{Causa primera}~\\
+\subparagraph{Causa probable}~\\
 
-La consigna trapezoidal \emph{en posición} tiene
+La consigna trapezoidal en posición tiene una
 velocidad discontinua: al derivarse a $\omega_m^{*}$ antes del lazo, produce un
 \textbf{escalón} de referencia de velocidad de $\pm150{,}8$~rad/s en cada esquina
 $t=\{1,6,11,16\}$~s. Como la planta no puede cambiar su velocidad
@@ -1786,12 +1642,7 @@ instantáneamente, la realimentación $\hat\omega_m$ no acompaña ese salto y el
 error $e_\omega=\omega_m^{*}-\hat\omega_m$ salta a $\approx150{,}8$~rad/s. Ese
 error golpea directamente la rama proporcional del PID (ganancia $b_a$),
 comandando un torque $T_m^{**}\approx b_a\,e_\omega\approx6$~N$\cdot$m, es decir
-$\approx83$~A de comando —que se manifiestan como el pico de corriente y, por la
-mecánica ($T_q\approx\tfrac{J_l}{r}\dot\omega_m$), como el pico de torque de caja—.
-El origen no es una falla del controlador ni del observador: es que la
-\textbf{referencia de velocidad es discontinua}, exigiendo a la planta un cambio
-instantáneo que ningún lazo de banda finita puede seguir sin un transitorio de
-esfuerzo elevado.
+$\approx83$~A de comando.
 
 
 \begin{figure}[H]
@@ -1804,24 +1655,22 @@ esfuerzo elevado.
 \subparagraph{Restricción impuesta: perfil trapezoidal de velocidad}~\\
 
 Puesto que el problema está en la consigna, la corrección se impone sobre ella y
-no sobre el actuador (saturar el torque degradaría el seguimiento e introduciría
-\emph{windup}). Se reemplaza el trapecio de posición por un \textbf{perfil
-	trapezoidal de velocidad}: los saltos de $\omega_m^{*}$ se sustituyen por rampas
+no sobre el actuador.\\ 
+Se reemplaza el trapecio de posición por un perfil
+	trapezoidal de velocidad: los saltos de $\omega_m^{*}$ se sustituyen por rampas
 de pendiente acotada $\alpha_{max}$, de modo que la aceleración de referencia
-queda limitada por diseño. El generador produce las tres consignas coherentes
-—$\alpha_m^{*}\!\to\!\int\!\to\!\omega_m^{*}\!\to\!\int\!\to\!\theta_m^{*}$— por
-doble integración de un tren de pulsos de aceleración, garantizando
-$\omega_m^{*}=\dot\theta_m^{*}$ (a diferencia de un filtro pasabajos, que no
-acota la aceleración ni preserva la consistencia entre señales). La consigna de
+queda limitada por diseño.\\ El generador produce las tres consignas por medio de integración
+—$\alpha_m^{*}\!\to\!\int\!\to\!\omega_m^{*}\!\to\!\int\!\to\!\theta_m^{*}$. 
+La consigna de
 velocidad ya rampada se inyecta directamente al PID.
 
-El valor de $\alpha_{max}$ se dimensiona desde el presupuesto de corriente: el
+El valor de $\alpha_{max}$ se dimensiona desde un calculo de corriente máxima: el
 torque disponible para acelerar es el que resta tras vencer fricción y gravedad,
 \begin{equation}
 	\alpha_{max}=\frac{K_t\,i_{qs}^{pk}-b_{eq}\,\omega_{cru}-g\,k_l/r}{J_{eq}},
 	\label{eq:alpha_max}
 \end{equation}
-con $K_t=\tfrac{3}{2}P_p\lambda'_{mr}=0{,}072$~N$\cdot$m/A. Evaluada en el peor
+Evaluada en el peor
 caso de carga ($m_l=1{,}5$~kg) con $i_{qs}^{pk}=I_{s,max}^{pk}=2{,}83$~A resulta
 $\alpha_{max}\approx2{,}6\times10^{3}$~rad/s$^2$; se adopta
 $\boxed{\alpha_{max}=2000~\text{rad/s}^2}$, dejando $\sim\!30\%$ de margen. El
@@ -1847,7 +1696,7 @@ $\pm150{,}8$~rad/s y $\alpha_m^{*}$ acotada a $\pm2000$~rad/s$^2$.
 
 El efecto sobre las variables críticas es contundente (Tabla~\ref{tab:5_2_5_a_comparacion}):
 la velocidad del motor (Fig.~\ref{fig:5_2_5a_wm}) alcanza el crucero en rampa
-\textbf{sin el sobrepico} del $42\%$ que producía el escalón anterior. La
+sin el sobrepico del $42\%$ que producía el escalón anterior. La
 corriente $i_{qs}^{r}$ (Fig.~\ref{fig:5_2_5a_iqs}) reduce su pico de $53{,}9$~A a
 $\approx0{,}78$~A: los impulsos de esquina desaparecen, quedando sólo un breve
 transitorio del lazo en cada quiebre de aceleración, montado sobre la senoide de
@@ -1908,46 +1757,24 @@ límites con una única restricción.
 	\label{fig:5_2_5a_vqd}
 \end{figure}
 
-\subparagraph{Síntesis del inciso}~\\
-
-La auditoría reveló que el diseño nominal viola tres límites pico (torque de
-caja, corriente y tensión) en las esquinas de la consigna trapezoidal de
-posición. Identificada la causa primera —aceleración de referencia impulsiva— la
-restricción de acotar dicha aceleración mediante un perfil trapezoidal de
-velocidad, dimensionada desde el presupuesto de corriente
-\eqref{eq:alpha_max}, lleva las tres variables a cumplir simultáneamente, con
-márgenes amplios y sin degradar el seguimiento (el brazo completa el mismo
-recorrido $75$~ms más lento). Las variables no críticas (velocidades, frecuencia,
-temperatura) ya cumplían con holgura y conservan su margen. Se mejora además el
-seguimiento, al eliminarse el sobrepico de velocidad asociado al escalón de
-referencia.
-
-
 \paragraph{5.2.5.b — Observador: rechazo de perturbación en régimen}~\\
 
-La consigna pide verificar si el observador presenta error de estimación de
-régimen permanente ante una perturbación de carga. El ensayo del inciso~5.2.4.b ya
-lo constató: ante el escalón $T_{ld}$, el error de estimación \textbf{no converge a
-	cero} sino a un valor de régimen no nulo \eqref{eq:error_ss_obs}. Este apartado
-diagnostica su causa estructural y propone el esquema que lo lleva a cero para
-perturbación constante.
-
-\subparagraph{Diagnóstico: falta acción integral sobre el par desconocido}~\\
+El ensayo del inciso~5.2.4.b ya
+lo constató la presencia de un error estacionario. Ante el escalón $T_{ld}$, el error de estimación no converge a
+	cero sino a un valor de régimen no nulo \eqref{eq:error_ss_obs}. 
 
 El observador de orden reducido corrige sus estimados con la realimentación
 \emph{proporcional} $L\,e_\theta$ del error de salida
 \eqref{eq:obs_theta}--\eqref{eq:obs_omega}. Ante un par de carga $d=T_{ld}/r$ que su
 modelo no contempla, la dinámica del error queda forzada \eqref{eq:error_obs_pert}
-y —como toda corrección puramente proporcional frente a una entrada constante— se
-estabiliza en un sesgo: el observador \emph{necesita} sostener un $e_\theta\neq0$
-para generar la corrección que suple el torque faltante. La solución es dotarlo de
-\textbf{acción integral} sobre esa perturbación.
+y —nte a una entrada constante se
+estabiliza en un error de estado estacionario: el observador \emph{necesita} sostener un $e_\theta\neq0$
+para generar la corrección que suple el torque faltante. La solución es aplicar una \textbf{acción integral} sobre esa perturbación.
 
 \subparagraph{Observador aumentado con estado de perturbación}~\\
 
-Se modela como estado adicional la \emph{aceleración de perturbación}
-$a_d=d/J_{eq}$ —la aceleración que el par de carga desconocido imprime al eje—,
-constante ($\dot a_d=0$, válido para perturbación en escalón). Estimar la
+Se modela como estado adicional la aceleración de perturbación
+$a_d=d/J_{eq}$; es decir, la aceleración que el par de carga desconocido imprime al eje. Además se le define una dinámica constante ($\dot a_d=0$, válido para perturbación en escalón). Estimar la
 aceleración, y no el par, permite descontar $\hat a_d$ directamente de la
 aceleración estimada, sin arrastrar $J_{eq}$ en las ganancias. El estado se amplía
 a $x=[\theta_m\ \omega_m\ a_d]^{T}$:
@@ -1961,7 +1788,7 @@ El sistema aumentado conserva la observabilidad —$\operatorname{rango}(\mathca
 con $\det(\mathcal{O}_a)=-1\neq0$—, de modo que los tres polos del observador
 se asignan libremente. La ventaja decisiva es que, al incorporar la perturbación
 como estado estimado, deja de ser una entrada no modelada y el error aumentado
-evoluciona \textbf{sin término de forzamiento}:
+no presenta términos de forzamiento:
 \begin{equation}
 	\dot e=(A_a-L_aC_a)\,e \;\xrightarrow{\text{polos en SPI}}\; e\to0,\ \text{incluyendo }\hat a_d\to a_d.
 	\label{eq:error_aumentado}
@@ -1987,9 +1814,8 @@ El polinomio característico del observador aumentado resulta
 	\label{eq:carac_aumentado}
 \end{equation}
 Igualando al polinomio deseado
-$(s+3200)^{3}=s^{3}+9600\,s^{2}+3{,}072\times10^{7}\,s+3{,}2768\times10^{10}$
-—los tres polos reales iguales en $-3200$~rad/s, coherente con la jerarquía del
-observador base— se obtienen las ganancias:
+$(s+3200)^{3}=s^{3}+9600\,s^{2}+3{,}072\times10^{7}\,s+3{,}2768\times10^{10}$\\
+tenemos los tres polos reales iguales en $-3200$~rad/s, con esto, se obtienen las ganancias:
 \begin{equation}
 	\boxed{K_{o\theta}=9600~\tfrac{1}{\text{s}}}\qquad
 	\boxed{K_{o\omega}=3{,}072\times10^{7}~\tfrac{1}{\text{s}^{2}}}\qquad
@@ -1998,26 +1824,23 @@ observador base— se obtienen las ganancias:
 \end{equation}
 Las tres ganancias salen directamente de los coeficientes de $(s+3200)^{3}$, sin
 arrastrar $J_{eq}$. Al pasar de un polinomio de segundo a tercer grado, las dos
-mecánicas \textbf{se recalculan} respecto de \eqref{eq:ganancias_observador}:
+mecánicas se recalculan respecto de \eqref{eq:ganancias_observador}:
 $K_{o\theta}$ pasa de $6400$ a $9600$ y $K_{o\omega}$ de $1{,}024\times10^{7}$ a
-$3{,}072\times10^{7}$. El signo $K_{od}<0$ es \emph{necesario}: el término
-independiente $-K_{od}$ debe ser positivo (igual a $3200^{3}$) para que el polinomio
-sea Hurwitz.
+$3{,}072\times10^{7}$.
 
 \subparagraph{Verificación}~\\
 
 Se repite el ensayo de perturbación del inciso~5.2.4.b (escalón $T_{ld}=5$~N$\cdot$m
 en $[8,12]$~s, carga nominal) con el observador aumentado. El error de estimación
 de posición, que antes se estancaba en $-2{,}05\times10^{-4}$~rad, ahora
-\textbf{converge a cero} durante la perturbación (Fig.~\ref{fig:5_2_5b_error_est}),
+converge a cero durante la perturbación (Fig.~\ref{fig:5_2_5b_error_est}),
 y el estado de perturbación converge a la aceleración que la carga imprime al eje,
 $\hat a_d\to d/J_{eq}\approx2{,}11\times10^{3}$~rad/s$^2$ (equivalente al par
 referido $d=T_{ld}/r\approx4{,}17\times10^{-2}$~N$\cdot$m al multiplicar por $J_{eq}$)
-(Fig.~\ref{fig:5_2_5b_d}). Como $\hat\omega_m$ deja de estar sesgada, el PID —que
-regula $\hat\omega_m\to0$— arrastra ahora la velocidad \textbf{real} a cero: el
+(Fig.~\ref{fig:5_2_5b_d}). Como $\hat\omega_m$ deja de estar sesgada, el PID que
+regula $\hat\omega_m\to0$, arrastra ahora la velocidad real a cero: el
 sesgo de $-1{,}32$~rad/s de 5.2.4.b desaparece en régimen
-(Fig.~\ref{fig:5_2_5b_omega}). La corriente de crucero no cambia
-($i_{qs}^{r}=d/K_t\approx0{,}578$~A, \eqref{eq:iqs_pert}): el accionamiento entrega
+(Fig.~\ref{fig:5_2_5b_omega}). La corriente de crucero no cambia; el accionamiento entrega
 el mismo par contra la carga, pero el observador ya no lo ``filtra'' de la señal
 que realimenta.
 
@@ -2048,24 +1871,12 @@ que realimenta.
 	\label{fig:5_2_5b_omega}
 \end{figure}
 
-\subparagraph{Síntesis del inciso}~\\
-
-El observador aumentado con estado de perturbación restaura el rechazo en régimen
-que la arquitectura nominal no lograba: lleva el error de estimación a cero para
-carga constante \eqref{eq:error_aumentado} y, al des-sesgar $\hat\omega_m$, habilita
-a la acción integral del PID a anular la deriva de velocidad. El único residuo es el
-corrimiento de posición acumulado durante el breve transitorio de convergencia del
-observador —despreciable frente al de 5.2.4.b por la rapidez de los polos en
-$-3200$~rad/s—, no recuperable sin un lazo de posición dedicado, fuera del alcance
-de este inciso.
-
-
 \paragraph{5.2.5.c — Comportamiento térmico en operación continua repetitiva}~\\
 
 Se verifica que la temperatura del bobinado de estator no supere el límite
 admisible $T_{s,max}^\circ = 115\,^\circ$C durante operación continua repetitiva
 con el ciclo de movimiento del inciso~5.2.5.a. La clave del análisis es la
-\textbf{separación de escalas de tiempo}: el subsistema térmico
+separación de escalas de tiempo: el subsistema térmico
 \eqref{eq:nl_dot_temp} tiene constante $\tau_{ts}=R_{ts\text{-}amb}C_{ts}=120$~s,
 muy superior al período de un ciclo de movimiento ($16$~s). 
 
@@ -2082,8 +1893,7 @@ carga útil ($m_l=0$, nominal) y con carga máxima en el extremo ($m_l=1{,}5$~kg
 
 La temperatura crece desde el ambiente (20°C) y se estaciona en
 $\bar T_s^\circ\approx27{,}5\,^\circ$C (Fig.~\ref{fig:5_2_5c_Ts_nom}), con un
-rizado de diente de sierra de amplitud reducida. Ese rizado es la \textbf{huella
-	térmica del ciclo de trabajo}: la disipación se concentra en los tramos de
+rizado de amplitud reducida. La disipación se concentra en los tramos de
 crucero y cae a cero en las pausas ( donde $\omega=0$ y la
 corriente de se anula), de modo que $T_s^\circ$ sube al mover y decae al
 frenar. Su amplitud es pequeña porque $\tau_{ts}\gg16$~s (el subsistema térmico se demora en responder). El
@@ -2106,16 +1916,14 @@ $\bar T_s^\circ\approx177\,^\circ$C (Fig.~\ref{fig:5_2_5c_Ts_max}),
 \textbf{superando el límite en $\sim62\,^\circ$C}. Se observa el rizado es marcadamente mayor
 (más energía disipada por ciclo).
 
-[OPCIONAL] Además se observa que la convergencia es \emph{más lenta} —la curva
-aún tiene leve pendiente positiva a los $1000$~s—. Esto último se debe a la
+Además se observa que la convergencia es más lenta. La curva
+aún tiene leve pendiente positiva a los $1000$~s. Esto último se debe a la
 realimentación térmica positiva $R_s(T_s^\circ)$ del modelo
 \eqref{eq:nl_dot_temp}: al calentarse el cobre aumenta su resistencia, lo que
 incrementa la disipación y corre el polo térmico efectivo a
-$\tau_{eff}\approx200$~s. 
---------
-El sistema aún \textbf{converge} (el enfriamiento al
-ambiente domina en promedio) es decir que no hay fuga térmica (disparo de la temperatura)
-[Si decimos lo de los polos acá podemos agregar lo siguiente]pero opera cerca de ese borde.
+$\tau_{eff}\approx200$~s. \\
+
+El sistema aún converge es decir que no hay fuga térmica (disparo de la temperatura) pero opera cerca de ese borde.
 
 \begin{figure}[H]
 	\centering
@@ -2143,31 +1951,28 @@ superior.
 \subparagraph{Verificación y causa del incumplimiento}~\\
 
 La verificación se resume en comparar la corriente eficaz del ciclo
-$I_{qs,RMS}^{ciclo}$ contra la \textbf{corriente nominal continua}
+$I_{qs,RMS}^{ciclo}$ contra la corriente nominal continua
 $I_{s,nom}=0{,}4$~A$_{rms}$, que no es otra cosa que el límite de
 $115\,^\circ$C expresado en unidades de corriente: es la corriente eficaz que lleva el
 bobinado justo al máximo admisible en régimen. Como la máquina sólo ``ve'' la
-eficaz del ciclo, el criterio colapsa a una desigualdad escalar
+eficaz del ciclo, el criterio se reduce a una desigualdad escalar
 $I_{qs,RMS}^{ciclo}\lessgtr I_{s,nom}$, coherente con lo simulado: nominal queda
 por debajo (cumple), carga máxima por encima (no cumple).
 
-La causa del incumplimiento es puramente el \textbf{par de gravedad}. Ambos
-casos ejecutan la \emph{misma} consigna de movimiento —idénticas posiciones,
-velocidades y aceleraciones—, pero el torque que el motor debe entregar a lo
+La causa del incumplimiento es puramente el par de gravedad. Ambos
+casos ejecutan la misma consigna de movimiento. Idénticas posiciones,
+velocidades y aceleraciones, pero el torque que el motor debe entregar a lo
 largo de esa trayectoria no es el mismo: la carga útil agrega masa en el extremo
 y cuadruplica el coeficiente de gravedad $k_l=m\,l_{cm}+m_l\,l_l$ (de $0{,}25$ a
-$1{,}00$~kg·m). Para seguir el mismo recorrido, el accionamiento debe vencer un
-par gravitatorio mayor, lo que exige proporcionalmente \textbf{más corriente}.
-Y como la disipación Joule crece con el \emph{cuadrado} de la corriente
-\eqref{eq:nl_dot_temp}, ese aumento se amplifica en la potencia térmica, y la
-realimentación $R_s(T_s^\circ)$ lo refuerza. Así, un exceso moderado de corriente eficaz
-sobre la nominal se traduce, por la no linealidad cuadrática y la realimentación
-térmica, en una sobre-elevación que supera el límite en más de $60\,^\circ$C. En
+$1{,}00$~kg·m).\\ 
+Para seguir el mismo recorrido, el accionamiento debe vencer un
+par gravitatorio mayor, lo que exige proporcionalmente más corriente.
+Y como la disipación crece con el cuadrado de la corriente, ese aumento se amplifica en la potencia térmica, y la realimentación $R_s(T_s^\circ)$ lo refuerza. Así, un exceso moderado de corriente eficaz sobre la nominal se traduce, por la no linealidad cuadrática y la realimentación térmica, en una sobre-elevación que supera el límite en más de $60\,^\circ$C. En
 síntesis: el accionamiento es térmicamente apto para operación continua
-repetitiva sin carga útil, pero \textbf{no admite operación continua con carga
-	máxima}, que quedaría restringida a ciclos intermitentes con pausas de
+repetitiva sin carga útil, pero no admite operación continua con carga
+	máxima, que quedaría restringida a ciclos intermitentes con pausas de
 enfriamiento o a un perfil de movimiento menos exigente.
-=======
+
 % =====================================================================
 %  INCISO 5.2.5.d  -  Sensores y acondicionadores de señal no ideales
 %  Apertura: modelado + análisis a priori (previo a simulación)
@@ -2176,9 +1981,11 @@ enfriamiento o a un perfil de movimiento menos exigente.
 \paragraph{5.2.5.d — Sensores y acondicionadores de señal no ideales}~\\
 
 Hasta aquí los tres canales de medición se asumieron ideales, $G(s)\equiv1$: la
-señal medida coincidía instantáneamente con la variable física. Se reemplaza ahora
-ese modelo por filtros pasabajos (LP) de ganancia unitaria implementados en espacio
-de estados, con los parámetros de la consigna:
+señal medida coincidía instantáneamente con la variable física. En un sistema real
+esto no se cumple; los sensores y acondicionadores presentan ancho de banda limitado
+y se comportan como filtros pasabajos (LP) de ganancia unitaria, que atenúan y
+atrasan la señal. Se reemplaza entonces el modelo ideal por realizaciones LP en
+espacio de estados con los parámetros de la consigna:
 
 \begin{itemize}
 	\item Corrientes $i_{as},i_{bs},i_{cs}$: LP de 2\textsuperscript{o} orden,
@@ -2188,11 +1995,52 @@ de estados, con los parámetros de la consigna:
 	\item Temperatura $T_s^\circ$: LP de 1\textsuperscript{er} orden, $\tau=20$~s.
 \end{itemize}
 
-Las condiciones iniciales de cada integrador se fijan externamente en el valor
-inicial de la señal a medir ($0$ para corrientes y posición, $20\,^\circ$C para
-temperatura), de modo de no inyectar transitorios de medición espurios en $t=0$.
+Los sensores de corriente y de posición se modelan como filtros LP de
+2\textsuperscript{o} orden. A partir de su función de transferencia
 
-\subparagraph{Análisis a priori: el sensor como retardo dentro del lazo}~\\
+\begin{equation}
+	G(s)=\frac{Y(s)}{U(s)}=\frac{\omega_n^{2}}{s^{2}+2\zeta\omega_n s+\omega_n^{2}},
+	\label{eq:tf_lp2}
+\end{equation}
+reordenando y antitransformando se obtiene la ecuación diferencial
+\begin{equation}
+	\ddot{y}+2\zeta\omega_n\,\dot{y}+\omega_n^{2}\,y=\omega_n^{2}\,u.
+	\label{eq:edo_lp2}
+\end{equation}
+Definiendo el vector de estados $\mathbf{x}=\begin{bmatrix}y & \dot{y}\end{bmatrix}^{\mathsf T}$,
+la representación en espacio de estados resulta
+\begin{equation}
+	\begin{cases}
+		\dot{\mathbf{x}}=
+		\begin{bmatrix} 0 & 1 \\ -\omega_n^{2} & -2\zeta\omega_n \end{bmatrix}\mathbf{x}
+		+\begin{bmatrix} 0 \\ \omega_n^{2} \end{bmatrix}u, \\[2.5ex]
+		y=\begin{bmatrix} 1 & 0 \end{bmatrix}\mathbf{x}.
+	\end{cases}
+	\label{eq:ss_lp2}
+\end{equation}
+
+El sensor de temperatura se modela como filtro LP de 1\textsuperscript{er} orden. De
+\begin{equation}
+	G(s)=\frac{Y(s)}{U(s)}=\frac{1}{\tau s+1}
+	\;\Longrightarrow\;
+	\tau\,\dot{y}+y=u,
+	\label{eq:edo_lp1}
+\end{equation}
+y tomando $x=y$ se obtiene
+\begin{equation}
+	\begin{cases}
+		\dot{x}=-\dfrac{1}{\tau}\,x+\dfrac{1}{\tau}\,u, \\[1.8ex]
+		y=x.
+	\end{cases}
+	\label{eq:ss_lp1}
+\end{equation}
+
+En ambas realizaciones el estado coincide con la salida del sensor, por lo que la
+condición inicial de cada integrador se fija directamente en el valor inicial de la
+señal a medir ($0$ para corrientes y posición, $20\,^\circ$C para temperatura),
+evitando transitorios de medición espurios en $t=0$.
+
+\subparagraph{Análisis inicial: el sensor como retardo dentro del lazo}~\\
 
 Un filtro pasabajos no sólo atenúa: introduce un \textbf{retardo de fase} entre la
 variable física y su medición. El controlador deja de corregir el error actual y
@@ -2213,30 +2061,27 @@ cascada:
 	alimenta \emph{dos} bloques a la vez. Por un lado la corrección del observador
 	$e_\theta=\theta_{m}-\hat\theta_m$, cuyos polos están en $-3200$~rad/s
 	($\tau\approx0{,}31$~ms): el observador es \emph{más rápido que el sensor que lo
-		alimenta} y $\hat\omega_m$ se propaga al PID y a los desacoplamientos. Por otro,
+		alimenta} y $\hat\omega_m$ se propaga al PID y a los desacoplamientos.\\ Por otro,
 	el ángulo de las transformaciones de Park $\theta_r=P_p\,\theta_m$: un retardo
 	$\tau_d$ a velocidad de crucero desalinea los ejes $qd$ en
 	\begin{equation}
 		\Delta\theta_r \approx \omega_r\,\tau_d = P_p\,\omega_m\,\tau_d,
 		\label{eq:desalineacion_park}
 	\end{equation}
-	que para $\omega_m\approx150$~rad/s alcanza $\Delta\theta_r\approx0{,}45$~rad
-	($\sim26^\circ$). Esa desalineación proyecta parte de la tensión de eje $q$
+	Esa desalineación proyecta parte de la tensión de eje $q$
 	sobre el eje $d$ real, genera $i_{ds}^{r}\neq0$ espuria y degrada el
 	desacoplamiento de campo orientado.
 	
 	\item \textbf{Sensores de corriente.} Alimentan los lazos internos, cuyo polo
 	está en $-5000$~rad/s ($\tau=0{,}2$~ms). Con $\tau_d\approx0{,}33$~ms el sensor
-	es \emph{más lento que el propio lazo}: el primer orden de diseño
-	\eqref{eq:tf_lazo_cerrado} pasa a tercer orden con margen de fase comprometido,
-	y se esperan oscilaciones de corriente de alta frecuencia.
+	es más lento que el propio lazo: se esperan oscilaciones de corriente de alta frecuencia.
 	
 	\item \textbf{Sensor de temperatura.} No cierra ningún lazo dinámico rápido:
 	sólo alimenta la estimación $R_s(T_s^\circ)$. Frente a la inercia térmica real
 	($\tau_{ts}=120$~s), un sensor con $\tau=20$~s atrasa la lectura pero el residuo
-	de compensación $\Delta R_s$ es pequeño y lento —degradación progresiva y no
-	desestabilizante, ya caracterizada en 5.2.1.a—. Su efecto es de
-	\textbf{protección}, no de estabilidad: el monitoreo atrasado podría no advertir
+	de compensación $\Delta R_s$ es pequeño y lento, deberíamos tener una degradación progresiva pero no
+	desestabilizante. Su efecto es de
+	\textbf{protección}, no de estabilidad, si el monitoreo se atrasa podría no advertir
 	a tiempo un acercamiento a $T_{s,max}=115\,^\circ$C.
 \end{itemize}
 
@@ -2247,7 +2092,6 @@ sin simular:
 	\underbrace{5000}_{\text{lazo corr.}}\gtrsim
 	\underbrace{3000}_{\text{sens. corr.}}\;>\;
 	\underbrace{3200}_{\text{observador}}\;>\;
-	\underbrace{2000}_{\text{sens. pos.}}\;\gtrsim\;
 	\underbrace{1000}_{\text{sens. pos. efect.}}\;>\;
 	\underbrace{800}_{\text{movimiento}}~\text{[rad/s]}
 	\label{eq:jerarquia_rota}
@@ -2270,13 +2114,12 @@ El sistema sigue la consigna a baja velocidad, pero al establecerse el régimen 
 crucero la desalineación de la transformación de Park \eqref{eq:desalineacion_park}
 inyecta una corriente de eje $d$ espuria —$i_{ds}^{r}$ alcanza $\approx-180$~A frente
 al valor nominal $\approx0$ que exige el campo orientado
-(Fig.~\ref{fig:5_2_5d_c1_iqd})—, rompiendo el desacoplamiento y volviendo inestable
-al lazo vectorial. La inestabilidad crece durante el crucero hasta divergir en
-$t\approx1{,}05$~s: $i_{qs}^{r}$ se dispara a $\approx-500$~A y
+(Fig.~\ref{fig:5_2_5d_c1_iqd}). La inestabilidad crece durante el crucero hasta divergir en
+$t\approx1{,}05$~s.\\ $i_{qs}^{r}$ se dispara a $\approx-500$~A y
 $|v_{qd}^{r}|$ supera $2\times10^{6}$~V (Fig.~\ref{fig:5_2_5d_c1_vqd}). El observador
-pierde el seguimiento —$\hat\omega_m$ no acompaña a $\omega_m$ y el error de
+pierde el seguimiento y el error de
 estimación salta a $\approx0{,}04$~rad (Figs.~\ref{fig:5_2_5d_c1_omega} y
-\ref{fig:5_2_5d_c1_eest})— y la posición real se fuga de la consigna
+\ref{fig:5_2_5d_c1_eest}) y la posición real se fuga de la consigna
 (Fig.~\ref{fig:5_2_5d_c1_eseg}). La temperatura estimada crece sin cota como
 consecuencia del disparo de corrientes (Fig.~\ref{fig:5_2_5d_c1_Ts}). Superado el
 punto de divergencia la simulación carece de sentido físico y se interrumpe.
@@ -2400,13 +2243,7 @@ Se triplican los anchos de banda de los filtros de posición ($\to6000$~rad/s) y
 corriente ($\to18000$~rad/s). El sistema \textbf{recupera la estabilidad} y sigue el
 ciclo trapezoidal completo con un desempeño prácticamente idéntico al ideal. El
 observador vuelve a rastrear —$\hat\omega_m$ se superpone a $\omega_m$ y el error de
-estimación es nulo (Figs.~\ref{fig:5_2_5d_c3_omega} y \ref{fig:5_2_5d_c3_eest})— y
-la corriente de eje $d$ retorna a un residuo despreciable ($\approx0{,}03$~A,
-Fig.~\ref{fig:5_2_5d_c3_iqd}): con el sensor de posición a $6000$~rad/s la
-desalineación de Park \eqref{eq:desalineacion_park} cae a $\approx9^\circ$ en crucero
-y el desacoplamiento de campo orientado queda restaurado. El seguimiento presenta
-error nulo salvo microtransitorios de esquina de $\approx1{,}7\times10^{-3}$~rad
-(Fig.~\ref{fig:5_2_5d_c3_eseg}).
+estimación es nulo (Figs.~\ref{fig:5_2_5d_c3_omega} y \ref{fig:5_2_5d_c3_eest}).
 
 Los picos de esquina —$i_{qs}^{r}\approx1{,}1$~A y $|v_{qd}^{r}|\approx12$~V
 (Figs.~\ref{fig:5_2_5d_c3_iqd} y \ref{fig:5_2_5d_c3_vqd})— son algo mayores que los
@@ -2464,439 +2301,19 @@ Fig.~\ref{fig:5_2_5d_c3_Ts}).
 	\label{fig:5_2_5d_c3_Ts}
 \end{figure}
 
-\subparagraph{Síntesis del inciso}~\\
+\subparagraph{conclusiones del inciso}~\\
 
-El barrido confirma la predicción a priori \eqref{eq:jerarquia_rota}: con anchos de
-banda nominales el sistema diverge, con $\times2$ mejora pero permanece inestable, y
-sólo con $\times3$ se restaura el desempeño. La causa es la \textbf{ruptura de la
-	jerarquía de anchos de banda} de la cascada; triplicar los filtros la reordena,
-dejando cada sensor por encima del lazo que alimenta:
-\begin{equation}
-	\underbrace{18000}_{\text{sens. corr.}}>\underbrace{5000}_{\text{lazo corr.}}
-	\qquad
-	\underbrace{6000}_{\text{sens. pos.}}>\underbrace{3200}_{\text{observador}}>
-	\underbrace{800}_{\text{movimiento}}~\text{[rad/s]}.
-	\label{eq:jerarquia_restaurada}
-\end{equation}
-El \textbf{sensor de posición} es el elemento crítico: su retardo no queda contenido
-en el lazo de posición, sino que se propaga —vía el ángulo de la transformación de
-Park y la realimentación de $\hat\omega_m$ del observador— a todo el control
+El sensor de posición es el elemento crítico: su retardo no queda contenido
+en el lazo de posición, sino que se propaga vía el ángulo de la transformación de
+Park y la realimentación de $\hat\omega_m$ del observador a todo el control
 vectorial. Por eso su degradación desalinea los ejes $qd$ e inyecta $i_{ds}^{r}$
 espuria, mientras que su recuperación es la que devuelve la estabilidad.
 
-El \textbf{sensor de temperatura} constituye un caso aparte: no cierra ningún lazo
+El sensor de temperatura constituye un caso aparte: no cierra ningún lazo
 dinámico rápido, sino que alimenta la estimación de $R_s$. Su lentitud ($\tau=20$~s)
-no afecta la estabilidad —de ahí que quede fuera del barrido—, sino sólo la
+no afecta la estabilidad (de ahí que quede fuera del barrido), sino sólo la
 fidelidad del monitoreo térmico; frente a la inercia térmica de la máquina
 ($\tau_{ts}=120$~s) resulta adecuado para su función de protección.
-
-Desde la implementación física, el factor $\times3$ representa un límite práctico
-razonable: incrementos mayores mejoran el desempeño de forma marginal a costa de
-hardware más caro (ADC y sensores de mayor gama) y mayor susceptibilidad al ruido
-electromagnético, por lo que $\times3$ constituye el compromiso adecuado para la
-etapa de sensado.
-
-% =====================================================================
-%  INCISO 5.2.5.d  -  Sensores y acondicionadores de señal no ideales
-%  Documento completo: apertura + Caso 1 + Caso 2 + Caso 3 + síntesis
-%  Figuras en Imagenes/5.2.5/D/  (nombres con espacios)
-% =====================================================================
-
-\paragraph{5.2.5.d — Sensores y acondicionadores de señal no ideales}~\\
-
-Hasta aquí los tres canales de medición se asumieron ideales, $G(s)\equiv1$: la
-señal medida coincidía instantáneamente con la variable física. En un sistema real
-esto no se cumple; los sensores y acondicionadores presentan ancho de banda limitado
-y se comportan como filtros pasabajos (LP) de ganancia unitaria, que atenúan y
-atrasan la señal. Se reemplaza entonces el modelo ideal por realizaciones LP en
-espacio de estados.
-
-Los sensores de corriente y de posición se modelan como filtros LP de
-2\textsuperscript{o} orden. A partir de su función de transferencia
-\begin{equation}
-	G(s)=\frac{Y(s)}{U(s)}=\frac{\omega_n^{2}}{s^{2}+2\zeta\omega_n s+\omega_n^{2}},
-	\label{eq:tf_lp2}
-\end{equation}
-reordenando y antitransformando se obtiene la ecuación diferencial
-\begin{equation}
-	\ddot{y}+2\zeta\omega_n\,\dot{y}+\omega_n^{2}\,y=\omega_n^{2}\,u.
-	\label{eq:edo_lp2}
-\end{equation}
-Definiendo el vector de estados $\mathbf{x}=\begin{bmatrix}y & \dot{y}\end{bmatrix}^{\mathsf T}$,
-la representación en espacio de estados resulta
-\begin{equation}
-	\begin{cases}
-		\dot{\mathbf{x}}=
-		\begin{bmatrix} 0 & 1 \\ -\omega_n^{2} & -2\zeta\omega_n \end{bmatrix}\mathbf{x}
-		+\begin{bmatrix} 0 \\ \omega_n^{2} \end{bmatrix}u, \\[2.5ex]
-		y=\begin{bmatrix} 1 & 0 \end{bmatrix}\mathbf{x}.
-	\end{cases}
-	\label{eq:ss_lp2}
-\end{equation}
-
-El sensor de temperatura se modela como filtro LP de 1\textsuperscript{er} orden. De
-\begin{equation}
-	G(s)=\frac{Y(s)}{U(s)}=\frac{1}{\tau s+1}
-	\;\Longrightarrow\;
-	\tau\,\dot{y}+y=u,
-	\label{eq:edo_lp1}
-\end{equation}
-y tomando $x=y$ se obtiene
-\begin{equation}
-	\begin{cases}
-		\dot{x}=-\dfrac{1}{\tau}\,x+\dfrac{1}{\tau}\,u, \\[1.8ex]
-		y=x.
-	\end{cases}
-	\label{eq:ss_lp1}
-\end{equation}
-
-En ambas realizaciones el estado coincide con la salida del sensor, por lo que la
-condición inicial de cada integrador se fija directamente en el valor inicial de la
-señal a medir ($0$ para corrientes y posición, $20\,^\circ$C para temperatura),
-evitando transitorios de medición espurios en $t=0$.
-
-Los parámetros adoptados, según la consigna, son:
-\begin{itemize}
-	\item Corrientes $i_{as},i_{bs},i_{cs}$: $\omega_n=6000$~rad/s, $\zeta=1$.
-	\item Posición $\theta_m$: $\omega_n=2000$~rad/s, $\zeta=1$.
-	\item Temperatura $T_s^\circ$: $\tau=20$~s.
-\end{itemize}
-
-\subparagraph{Análisis a priori: el sensor como retardo dentro del lazo}~\\
-
-Un filtro pasabajos no sólo atenúa: introduce un \textbf{retardo de fase} entre la
-variable física y su medición. El controlador deja de corregir el error actual y
-pasa a corregir uno ya extinguido, consumiendo margen de fase del lazo que
-realimenta; si el retardo es comparable a la constante de tiempo del lazo, la
-respuesta oscila y puede volverse inestable. Para un LP críticamente amortiguado
-($\zeta=1$) el retardo equivalente a baja frecuencia es
-\begin{equation}
-	\tau_d \approx \frac{2\zeta}{\omega_n}=\frac{2}{\omega_n},
-	\label{eq:tau_sensor}
-\end{equation}
-que da $\tau_d\approx1$~ms para el sensor de posición y $\tau_d\approx0{,}33$~ms para
-los de corriente. La clave es dónde inyecta cada sensor ese retardo dentro de la
-cascada:
-
-\begin{itemize}
-	\item \textbf{Sensor de posición (el más crítico).} Su medición atrasada
-	alimenta \emph{dos} bloques a la vez. Por un lado la corrección del observador
-	$e_\theta=\theta_{m}-\hat\theta_m$, cuyos polos están en $-3200$~rad/s
-	($\tau\approx0{,}31$~ms): el observador es \emph{más rápido que el sensor que lo
-		alimenta} y $\hat\omega_m$ se propaga al PID y a los desacoplamientos. Por otro,
-	el ángulo de las transformaciones de Park $\theta_r=P_p\,\theta_m$: un retardo
-	$\tau_d$ a velocidad de crucero desalinea los ejes $qd$ en
-	\begin{equation}
-		\Delta\theta_r \approx \omega_r\,\tau_d = P_p\,\omega_m\,\tau_d,
-		\label{eq:desalineacion_park}
-	\end{equation}
-	que para $\omega_m\approx150$~rad/s alcanza $\Delta\theta_r\approx0{,}45$~rad
-	($\sim26^\circ$). Esa desalineación proyecta parte de la tensión de eje $q$
-	sobre el eje $d$ real, genera $i_{ds}^{r}\neq0$ espuria y degrada el
-	desacoplamiento de campo orientado.
-	
-	\item \textbf{Sensores de corriente.} Alimentan los lazos internos, cuyo polo
-	está en $-5000$~rad/s ($\tau=0{,}2$~ms). Con $\tau_d\approx0{,}33$~ms el sensor
-	es \emph{más lento que el propio lazo}: el primer orden de diseño
-	\eqref{eq:tf_lazo_cerrado} pasa a tercer orden con margen de fase comprometido,
-	y se esperan oscilaciones de corriente de alta frecuencia.
-	
-	\item \textbf{Sensor de temperatura.} No cierra ningún lazo dinámico rápido:
-	sólo alimenta la estimación $R_s(T_s^\circ)$. Frente a la inercia térmica real
-	($\tau_{ts}=120$~s), un sensor con $\tau=20$~s atrasa la lectura pero el residuo
-	de compensación $\Delta R_s$ es pequeño y lento —degradación progresiva y no
-	desestabilizante, ya caracterizada en 5.2.1.a—. Su efecto es de
-	\textbf{protección}, no de estabilidad: el monitoreo atrasado podría no advertir
-	a tiempo un acercamiento a $T_{s,max}=115\,^\circ$C.
-\end{itemize}
-
-Intercalando el ancho de banda efectivo de cada sensor ($\approx1/\tau_d$) en la
-jerarquía de la cascada \eqref{eq:jerarquia_observador}, el diagnóstico se anticipa
-sin simular:
-\begin{equation}
-	\underbrace{5000}_{\text{lazo corr.}}\gtrsim
-	\underbrace{3000}_{\text{sens. corr.}}\;>\;
-	\underbrace{3200}_{\text{observador}}\;>\;
-	\underbrace{2000}_{\text{sens. pos.}}\;\gtrsim\;
-	\underbrace{1000}_{\text{sens. pos. efect.}}\;>\;
-	\underbrace{800}_{\text{movimiento}}~\text{[rad/s]}
-	\label{eq:jerarquia_rota}
-\end{equation}
-La jerarquía queda \textbf{quebrada} en dos puntos: el sensor de corriente cae al
-nivel del lazo que cierra y el sensor de posición se ubica por debajo del observador
-y apenas por encima del lazo de movimiento. Se prevé por lo tanto una degradación
-severa —probable divergencia— con los valores nominales, y que la recuperación
-exija elevar $\omega_n$ hasta restaurar la separación de anchos de banda. Las
-simulaciones siguientes verifican esta predicción.
-
-% ---------------------------------------------------------------------
-\subparagraph{Caso 1 — Anchos de banda nominales}~\\
-
-Se simula la cascada completa con los tres sensores no ideales en sus valores
-nominales, sobre el escenario de seguimiento de 5.2.5.a (perfil trapezoidal de
-velocidad, carga nominal). El resultado confirma la predicción de
-\eqref{eq:jerarquia_rota}: el sistema \textbf{diverge}.
-
-El sistema sigue la consigna a baja velocidad, pero al establecerse el régimen de
-crucero la desalineación de la transformación de Park \eqref{eq:desalineacion_park}
-inyecta una corriente de eje $d$ espuria —$i_{ds}^{r}$ alcanza $\approx-180$~A frente
-al valor nominal $\approx0$ que exige el campo orientado
-(Fig.~\ref{fig:5_2_5d_c1_iqd})—, rompiendo el desacoplamiento y volviendo inestable
-al lazo vectorial. La inestabilidad crece durante el crucero hasta divergir en
-$t\approx1{,}05$~s: $i_{qs}^{r}$ se dispara a $\approx-500$~A y
-$|v_{qd}^{r}|$ supera $2\times10^{6}$~V (Fig.~\ref{fig:5_2_5d_c1_vqd}). El observador
-pierde el seguimiento —$\hat\omega_m$ no acompaña a $\omega_m$ y el error de
-estimación salta a $\approx0{,}04$~rad (Figs.~\ref{fig:5_2_5d_c1_omega} y
-\ref{fig:5_2_5d_c1_eest})— y la posición real se fuga de la consigna
-(Fig.~\ref{fig:5_2_5d_c1_eseg}). La temperatura estimada crece sin cota como
-consecuencia del disparo de corrientes (Fig.~\ref{fig:5_2_5d_c1_Ts}). Superado el
-punto de divergencia la simulación carece de sentido físico y se interrumpe.
-
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/corrientes qd0 caso 1.png}
-	\caption{Corrientes $i_{qd0s}^{r}$ (Caso 1): $i_{ds}^{r}$ espuria de
-		$\approx-180$~A por desalineación de Park e $i_{qs}^{r}$ divergente.}
-	\label{fig:5_2_5d_c1_iqd}
-\end{figure}
-
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/omega caso 1.png}
-	\caption{Velocidad real $\omega_m$ y estimada $\hat\omega_m$ (Caso 1): el
-		observador pierde el seguimiento al divergir la planta.}
-	\label{fig:5_2_5d_c1_omega}
-\end{figure}
-
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/error de estimacion caso 1.png}
-	\caption{Error de estimación $\theta_m-\hat\theta_m$ (Caso 1).}
-	\label{fig:5_2_5d_c1_eest}
-\end{figure}
-
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/Error de seguimiento caso 1.png}
-	\caption{Error de seguimiento $\theta_l^{*}-\theta_l$ (Caso 1).}
-	\label{fig:5_2_5d_c1_eseg}
-\end{figure}
-
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/v_qd caso 1.png}
-	\caption{Módulo de tensión $|v_{qd}^{r}|$ (Caso 1): divergente.}
-	\label{fig:5_2_5d_c1_vqd}
-\end{figure}
-
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/Ts caso 1.png}
-	\caption{Temperatura de estator $T_s^\circ$ (Caso 1): crece sin cota por el
-		disparo de corrientes.}
-	\label{fig:5_2_5d_c1_Ts}
-\end{figure}
-
-% ---------------------------------------------------------------------
-\subparagraph{Caso 2 — Anchos de banda $\times2$}~\\
-
-Se duplican los anchos de banda de los filtros de posición ($\to4000$~rad/s) y de
-corriente ($\to12000$~rad/s), manteniendo el de temperatura. La medida
-\textbf{no resulta suficiente en esta arquitectura}: el sistema continúa divergiendo.
-Respecto del Caso 1, la divergencia se retrasa —de $t\approx1{,}05$~s a
-$t\approx1{,}25$~s— y se torna marcadamente más oscilatoria. El sensor de posición a
-$4000$~rad/s reduce a la mitad la desalineación de Park \eqref{eq:desalineacion_park}
-($\approx13^\circ$ en crucero), lo que acerca el modo inestable al eje imaginario
-—de ahí el retraso y el carácter oscilatorio— pero no lo lleva al semiplano
-izquierdo. El observador ($3200$~rad/s) sigue realimentando $\hat\omega_m$ al
-desacoplamiento a partir de una posición aún insuficientemente rápida, propagando el
-retardo a toda la cascada. El resultado confirma que el sensor de posición es el
-elemento crítico y que se requiere un factor de incremento mayor.
-
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/Corrientes caso 2.png}
-	\caption{Corrientes $i_{qd0s}^{r}$ (Caso 2, $\times2$): la divergencia persiste,
-		con transitorio oscilatorio previo más prolongado.}
-	\label{fig:5_2_5d_c2_iqd}
-\end{figure}
-
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/omega caso 2.png}
-	\caption{Velocidad real $\omega_m$ y estimada $\hat\omega_m$ (Caso 2, $\times2$).}
-	\label{fig:5_2_5d_c2_omega}
-\end{figure}
-
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/error de estimacion caso 2.png}
-	\caption{Error de estimación $\theta_m-\hat\theta_m$ (Caso 2, $\times2$).}
-	\label{fig:5_2_5d_c2_eest}
-\end{figure}
-
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/error seguimiento caso 2.png}
-	\caption{Error de seguimiento $\theta_m^{*}-\theta_m$ (Caso 2, $\times2$).}
-	\label{fig:5_2_5d_c2_eseg}
-\end{figure}
-
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/v_qd caso 2.png}
-	\caption{Módulo de tensión $|v_{qd}^{r}|$ (Caso 2, $\times2$): divergente.}
-	\label{fig:5_2_5d_c2_vqd}
-\end{figure}
-
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/Ts caso 2.png}
-	\caption{Temperatura de estator $T_s^\circ$ (Caso 2, $\times2$): crece sin cota.}
-	\label{fig:5_2_5d_c2_Ts}
-\end{figure}
-
-% ---------------------------------------------------------------------
-\subparagraph{Caso 3 — Anchos de banda $\times3$}~\\
-
-Se triplican los anchos de banda de los filtros de posición ($\to6000$~rad/s) y de
-corriente ($\to18000$~rad/s). El sistema \textbf{recupera la estabilidad} y sigue el
-ciclo trapezoidal completo con un desempeño prácticamente idéntico al ideal. El
-observador vuelve a rastrear —$\hat\omega_m$ se superpone a $\omega_m$ y el error de
-estimación es nulo (Figs.~\ref{fig:5_2_5d_c3_omega} y \ref{fig:5_2_5d_c3_eest})— y
-la corriente de eje $d$ retorna a un residuo despreciable ($\approx0{,}03$~A,
-Fig.~\ref{fig:5_2_5d_c3_iqd}): con el sensor de posición a $6000$~rad/s la
-desalineación de Park \eqref{eq:desalineacion_park} cae a $\approx9^\circ$ en crucero
-y el desacoplamiento de campo orientado queda restaurado. El seguimiento presenta
-error nulo salvo microtransitorios de esquina de $\approx1{,}7\times10^{-3}$~rad
-(Fig.~\ref{fig:5_2_5d_c3_eseg}).
-
-Los picos de esquina —$i_{qs}^{r}\approx1{,}1$~A y $|v_{qd}^{r}|\approx12$~V
-(Figs.~\ref{fig:5_2_5d_c3_iqd} y \ref{fig:5_2_5d_c3_vqd})— son algo mayores que los
-del caso ideal de 5.2.5.a ($0{,}78$~A y $8{,}1$~V) por el transitorio añadido de los
-sensores, pero se mantienen holgadamente dentro de los límites operativos
-($2{,}83$~A, $39{,}19$~V y, en consecuencia, $T_q\ll45$~N$\cdot$m). La temperatura
-evoluciona acotada desde su valor inicial ($20\to20{,}4\,^\circ$C en el ensayo,
-Fig.~\ref{fig:5_2_5d_c3_Ts}).
-
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/Corrientes caso 3.png}
-	\caption{Corrientes $i_{qd0s}^{r}$ (Caso 3, $\times3$): $i_{ds}^{r}$ vuelve a un
-		residuo despreciable e $i_{qs}^{r}$ sigue la senoide de gravedad con picos de
-		esquina dentro de límite.}
-	\label{fig:5_2_5d_c3_iqd}
-\end{figure}
-
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/omega caso 3.png}
-	\caption{Velocidad real $\omega_m$ y estimada $\hat\omega_m$ (Caso 3, $\times3$):
-		superpuestas sobre el perfil trapezoidal $\pm150{,}8$~rad/s.}
-	\label{fig:5_2_5d_c3_omega}
-\end{figure}
-
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/error de estimacion caso 3.png}
-	\caption{Error de estimación $\theta_m-\hat\theta_m$ (Caso 3, $\times3$): nulo.}
-	\label{fig:5_2_5d_c3_eest}
-\end{figure}
-
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/error de seguimiento caso 3.png}
-	\caption{Error de seguimiento $\theta_m^{*}-\theta_m$ (Caso 3, $\times3$):
-		microtransitorios de esquina de $\approx1{,}7\times10^{-3}$~rad.}
-	\label{fig:5_2_5d_c3_eseg}
-\end{figure}
-
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/v_qd caso 3.png}
-	\caption{Módulo de tensión $|v_{qd}^{r}|$ (Caso 3, $\times3$): crucero
-		$\approx7{,}5$~V y picos de esquina $\approx12$~V, dentro del límite.}
-	\label{fig:5_2_5d_c3_vqd}
-\end{figure}
-
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/Ts caso 3.png}
-	\caption{Temperatura de estator $T_s^\circ$ (Caso 3, $\times3$): acotada, desde
-		$20\,^\circ$C.}
-	\label{fig:5_2_5d_c3_Ts}
-\end{figure}
-
-% =====================================================================
-%  REEMPLAZO 5.2.5.d  -  Sensor de temperatura: elección de tau
-%  Insertar como subparagraph DESPUÉS del Caso 3 (última figura Ts caso 3)
-%  y ANTES de "Síntesis del inciso".
-%  Luego, en la síntesis, reemplazar el párrafo del sensor de temperatura
-%  por la versión de una línea que se incluye al final de este archivo.
-%  Figuras en Imagenes/5.2.5/D/  (nombres con espacios)
-% =====================================================================
-
-\subparagraph{Sensor de temperatura: elección de $\tau$}~\\
-
-A diferencia de los sensores de posición y corriente, el de temperatura no
-interviene en ningún lazo dinámico rápido —sólo alimenta la estimación de $R_s$—,
-por lo que su ancho de banda no incide en la estabilidad y queda fuera del barrido
-anterior. Su constante $\tau$ se elige, en cambio, por la \textbf{fidelidad del
-	monitoreo térmico}, relevante para la función de protección de la máquina.
-
-Con el valor nominal $\tau=20$~s (Fig.~\ref{fig:5_2_5d_Ts_tau20}) la medición filtra
-y atrasa marcadamente la temperatura real: al cabo del ensayo la lectura
-($\approx20{,}4\,^\circ$C) queda $\approx0{,}5\,^\circ$C por debajo del valor real
-($\approx20{,}95\,^\circ$C) y no refleja su estructura. Aunque aquí la discrepancia
-es pequeña en valor absoluto, en operación sostenida a alta temperatura ese atraso
-produciría una subestimación peligrosa en las cercanías de $T_{s,max}=115\,^\circ$C.
-Reduciendo la constante a $\tau=0{,}05$~s (Fig.~\ref{fig:5_2_5d_Ts_tau005}) la
-medición se superpone a la temperatura real, recuperando un monitoreo fiel. Dado que
-el canal térmico no presenta las restricciones de costo y ruido de la instrumentación
-eléctrica, esta reducción no conlleva penalización, por lo que se adopta
-$\tau=0{,}05$~s.
-
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/comparativa Ts tau=20s.png}
-	\caption{Temperatura real y medida con el sensor nominal $\tau=20$~s: la medición
-		atrasa y subestima ($\approx0{,}5\,^\circ$C al final del ensayo).}
-	\label{fig:5_2_5d_Ts_tau20}
-\end{figure}
-
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.5/D/Comparativa Ts tau=0.05.png}
-	\caption{Temperatura real y medida con $\tau=0{,}05$~s: la medición se superpone
-		a la real, restaurando la fidelidad del monitoreo.}
-	\label{fig:5_2_5d_Ts_tau005}
-\end{figure}
-
-
-% ---------------------------------------------------------------------
-\subparagraph{Síntesis del inciso}~\\
-
-El barrido confirma la predicción a priori \eqref{eq:jerarquia_rota}: con anchos de
-banda nominales el sistema diverge, con $\times2$ mejora pero permanece inestable, y
-sólo con $\times3$ se restaura el desempeño. La causa es la \textbf{ruptura de la
-	jerarquía de anchos de banda} de la cascada; triplicar los filtros la reordena,
-dejando cada sensor por encima del lazo que alimenta:
-\begin{equation}
-	\underbrace{18000}_{\text{sens. corr.}}>\underbrace{5000}_{\text{lazo corr.}}
-	\qquad
-	\underbrace{6000}_{\text{sens. pos.}}>\underbrace{3200}_{\text{observador}}>
-	\underbrace{800}_{\text{movimiento}}~\text{[rad/s]}.
-	\label{eq:jerarquia_restaurada}
-\end{equation}
-El \textbf{sensor de posición} es el elemento crítico: su retardo no queda contenido
-en el lazo de posición, sino que se propaga —vía el ángulo de la transformación de
-Park y la realimentación de $\hat\omega_m$ del observador— a todo el control
-vectorial. Por eso su degradación desalinea los ejes $qd$ e inyecta $i_{ds}^{r}$
-espuria, mientras que su recuperación es la que devuelve la estabilidad.
-
-El \textbf{sensor de temperatura}, por su parte, no interviene en la estabilidad
-—de ahí que quede fuera del barrido— y su constante se fija por fidelidad de
-monitoreo, adoptándose $\tau=0{,}05$~s según se justificó.
 
 Desde la implementación física, el factor $\times3$ representa un límite práctico
 razonable: incrementos mayores mejoran el desempeño de forma marginal a costa de
@@ -2946,7 +2363,7 @@ arranque cero.
 	\label{fig:5_2_5e_DB_modulador}
 \end{figure}
 
-\subparagraph{Análisis a priori: el retardo del inversor cae dentro del lazo de corriente}~\\
+\subparagraph{Análisis inicial: el retardo del inversor cae dentro del lazo de corriente}~\\
 
 El razonamiento es análogo al del sensor de posición en el inciso~d, pero ahora
 el elemento lento es el \emph{actuador}. El filtro del inversor introduce un
@@ -2970,23 +2387,24 @@ separación. La simulación siguiente lo confirma.
 
 Con el inversor en su valor nominal, sobre el mismo escenario de seguimiento de
 5.2.5.a (perfil trapezoidal de velocidad, carga nominal), el sistema entra en un
-\textbf{ciclo límite sostenido}. El lazo de corriente, con margen de fase
+ciclo límite sostenido. El lazo de corriente, con margen de fase
 insuficiente, se vuelve oscilatorio; la tensión demandada crece hasta topar los
 $\pm39{,}19$~V y el saturador la recorta, convirtiendo la señal en una onda
 cuasi-cuadrada tipo conmutación \emph{on/off}
-(Fig.~\ref{fig:5_2_5e_tension_c1}). La saturación \emph{no causa} el problema
-—la demanda de tensión en régimen es de apenas $\sim8$~V—, sino que \textbf{acota}
+(Fig.~\ref{fig:5_2_5e_tension_c1}). \\
+Nótese que la saturación no causa el problema,
+la demanda de tensión en régimen es de apenas $\sim8$~V—, sino que acota
 la inestabilidad que ya está presente por el retardo del filtro: sin ella, la
 tensión divergiría.
 
-Este punto se verificó desglosando el modelo. Con \textbf{sólo el filtro} (sin
+Este punto se verificó desglosando el modelo. Con sólo el filtro (sin
 saturador) el sistema diverge, replicando el mecanismo del Caso~1 del inciso~d;
-con \textbf{sólo el saturador} (sin filtro) el comportamiento es prácticamente
+con sólo el saturador (sin filtro) el comportamiento es prácticamente
 idéntico al ideal, porque la tensión nunca alcanza el límite. Queda así aislada
-la causa raíz: el \textbf{ancho de banda} del inversor, no la saturación.
+la causa raíz: el ancho de banda del inversor, no la saturación.
 
 La consecuencia sobre las variables físicas es la esperada: la posición sigue el
-trapecio \emph{en promedio}, pero montada sobre un rizado permanente
+trapecio en promedio, pero montada sobre un rizado permanente
 (Fig.~\ref{fig:5_2_5e_theta_c1}), y las corrientes exhiben un pico de arranque de
 $\approx35$~A y una banda sostenida muy por encima del límite continuo
 (Fig.~\ref{fig:5_2_5e_corriente_c1}). El ciclo límite persiste incluso con el
@@ -3029,7 +2447,7 @@ se explica porque el inversor parte de un $\omega_n$ nominal más alto que el se
 de posición, de modo que un solo salto ya lo separa del lazo de corriente.
 
 El resultado es contundente. La tensión vuelve a la zona lineal, oscilando en
-$\pm15$~V \textbf{sin tocar el límite} de saturación
+$\pm15$~V sin tocar el límite de saturación
 (Figs.~\ref{fig:5_2_5e_tension_c2} y \ref{fig:5_2_5e_tension_zoom_c2}): el
 modulador deja de comportarse como llave. La velocidad sigue el perfil trapezoidal
 $\pm150{,}8$~rad/s sin oscilación (Fig.~\ref{fig:5_2_5e_omega_c2}) y la posición se
