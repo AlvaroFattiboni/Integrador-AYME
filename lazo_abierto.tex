@@ -524,6 +524,15 @@ donde $P_c (t)$ representa las perturbaciones por efecto Joule y vale:
 	P_c (t) = i_{qs}^r (t)^2 + i_{ds}^r (t)^2
 \end{equation}
 
+A continuación se muestra el diagrama de bloques del sistema LTI equivalente aumentado con ley de control mínima implícita incorporda (ecuaciones \eqref{eq:sistema_mecanico_electrico})
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\linewidth]{Imagenes/DB_SistemaLTI/LTI_aumentado_Ley_implicita.png}
+	\caption{Sistema LTI equivalente aumentado con ley de control mínima implícita. Se pierde acceso a $V_{ds}$.}
+	\label{fig:LTI_aumentado_implicito}
+\end{figure}
+
 \paragraph{d) Comparación modelo LTI equivalente aumentado vs modelo LPV}~\\
 
 El análisis se divide en dos etapas fundamentales: la validación del modelo linealizado bajo la estrategia de campo orientado ($I_{ds}^r \equiv 0$) y la evaluación de regímenes de debilitamiento y reforzamiento de campo ($I_{ds}^r \neq 0$)
