@@ -1217,9 +1217,9 @@ velocidad que no realimenta posición, sino que la reconstruye integrando
 $\hat\omega_m$ a lazo abierto. El valor de $\hat\theta_m$ se obtiene en el observador integrando \eqref{eq:obs_theta}, esa
 reconstrucción difiere de $\hat\theta_m$ en la corrección acumulada,
 $\int\hat\omega_m\,dt=\hat\theta_m-K_{o\theta}\!\int e_\theta\,dt$. 
- Como la salida que usamos en el observador para realimentar el PID es $\omega_{obs}$ y no $\dot\theta_{obs}$, en la rama de posición del PID se omite el error: $K_{0\theta} \cdot \int(e_{\theta})$ el cual se debe al retraso presente en la planta por el lazo de corriente que no esta contemplado en el observador. 
+ Como la salida que usamos en el observador para realimentar el PID es $\hat\omega$ y no $\dot{\hat\theta}$, en la rama de posición del PID se omite el error: $K_{0\theta} \cdot \int(e_{\theta})$ el cual se debe al retraso presente en la planta por el lazo de corriente que no esta contemplado en el observador. 
 
-Dicho error ocurre solo cuando la consigna Tm** del PID cambia y luego desaparece, lo que ocasiona que el offset sea constante en lugar de seguir creciendo. 
+Dicho error ocurre solo cuando la consigna $T_m**$ del PID cambia y luego desaparece, lo que ocasiona que el offset sea constante en lugar de seguir creciendo. 
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/A/error_seguimiento.png}
@@ -1257,7 +1257,7 @@ dónde fue a parar la no linealidad que la mecánica ya no exhibe. La
 homopolar $i_{0s}^{r}$ es idénticamente nula (sistema equilibrado). La cuadratura
 $i_{qs}^{r}$, fuera de las esquinas, es la superposición de las dos
 retroalimentaciones que el modulador sintetiza como corriente; combinando
-\eqref{eq:comp_friccion}, \eqref{eq:precomputed_torque} e
+\eqref{eq:comp_friccion}, \eqref{eq:precomputed_torque} y
 \eqref{eq:inversion_torque}, con $T_m^{**}\approx0$ en crucero:
 \begin{equation}
 	i_{qs}^{r*}=\frac{1}{K_t}\Big[\underbrace{T_m^{**}}_{\approx\,0}
@@ -1320,7 +1320,7 @@ crucero $\omega_m-\hat\omega_m\sim10^{-4}$~rad/s y el residuo es imperceptible.
 
 \paragraph{Comportamiento térmico}~\\
 
-La temperatura de estator (Fig.~\ref{fig:5_2_4_Ts})adopta una forma escalonada: cada peldaño ($\sim+5\,^\circ$C) coincide con
+La temperatura de estator (Fig.~\ref{fig:5_2_4_Ts}) adopta una forma escalonada: cada peldaño ($\sim+5\,^\circ$C) coincide con
 una esquina, donde el pico de corriente deposita un pulso de energía. Entre esquinas el calentamiento por la corriente de
 crucero es tenue, y en la meseta la temperatura apenas desciende
 ($\sim0{,}4\,^\circ$C): la inercia térmica ($\tau_{ts}=120$~s) frente a la escala
@@ -2301,7 +2301,20 @@ Fig.~\ref{fig:5_2_5d_c3_Ts}).
 	\label{fig:5_2_5d_c3_Ts}
 \end{figure}
 
-\subparagraph{conclusiones del inciso}~\\
+\subparagraph{Conclusiones del inciso}~\\
+
+El ensayo confirma la predicción a priori \eqref{eq:jerarquia_rota}: con anchos de
+banda nominales el sistema diverge, con $\times2$ mejora pero permanece inestable, y
+sólo con $\times3$ se restaura el desempeño. La causa es la \textbf{ruptura de la
+	jerarquía de anchos de banda} de la cascada; triplicar los filtros la reordena,
+dejando cada sensor por encima del lazo que alimenta:
+\begin{equation}
+	\underbrace{18000}_{\text{sens. corr.}}>\underbrace{5000}_{\text{lazo corr.}}
+	\qquad
+	\underbrace{6000}_{\text{sens. pos.}}>\underbrace{3200}_{\text{observador}}>
+	\underbrace{800}_{\text{movimiento}}~\text{[rad/s]}.
+	\label{eq:jerarquia_restaurada}
+\end{equation}
 
 El sensor de posición es el elemento crítico: su retardo no queda contenido
 en el lazo de posición, sino que se propaga vía el ángulo de la transformación de
@@ -2533,7 +2546,7 @@ como solución definitiva de la etapa de modulación.
 % =====================================================================
 
 \subsubsection*{5.2.6: Discretización del Controlador completo}
-\addcontentsline{toc}{subsubsection}{5.2.6. Versión final: Discretización del Controlador completo}
+\addcontentsline{toc}{subsubsection}{5.2.6.  Discretización del Controlador completo}
 
 \paragraph{Planteo}~\\
 
@@ -2546,13 +2559,13 @@ $t_k=k\,T_s,\ k\in\mathbb{Z}$.
 
 Se discretiza \textbf{únicamente el controlador}, dejando planta, sensores e inversor
 en tiempo continuo. En la frontera se muestrean las señales de los sensores y se
-retienen las señales de control mediante un \textbf{retenedor de orden cero (ZOH)},
+retienen las señales de control mediante un retenedor de orden cero (ZOH),
 que mantiene constante cada valor calculado entre instantes de muestreo consecutivos,
 emulando la conversión A/D y D/A reales.
 
 \paragraph{Método de Tustin}~\\
 
-Toda la dinámica propia del controlador reside en sus \textbf{siete integradores}: dos
+Toda la dinámica propia del controlador reside en sus siete integradores: dos
 en el generador de consigna ($\alpha\!\to\!\omega_m^{*}\!\to\!\theta_m^{*}$), dos en el
 PID de movimiento \eqref{eq:pid_integradores} y tres en el observador aumentado
 \eqref{eq:obs_aum_theta}--\eqref{eq:obs_aum_d}. Los lazos de corriente no requieren
@@ -2560,8 +2573,8 @@ discretización: son algebraicos (regulador proporcional $K_p$
 \eqref{eq:Kp_corriente} más desacoplamiento) y sólo pasan a evaluarse a tasa $T_s$.
 
 Cada operador $1/s$ se reemplaza por su equivalente discreto mediante el
-\textbf{método de Tustin} (transformación bilineal), que aproxima la integral por la
-\textbf{regla de los trapecios}: el área incorporada entre dos muestras es la del
+método de Tustin (transformación bilineal), que aproxima la integral por la
+regla de los trapecios: el área incorporada entre dos muestras es la del
 trapecio de bases $u[n-1]$ y $u[n]$,
 \begin{equation}
 	y[n] = y[n-1] + \frac{T_s}{2}\Big(u[n]+u[n-1]\Big).
@@ -2576,7 +2589,7 @@ discreto y la sustitución equivalente que mapea el plano $s$ al plano $z$:
 	\label{eq:tustin_z}
 \end{equation}
 Se adopta Tustin porque mapea todo el semiplano izquierdo de $s$ dentro del círculo
-unitario de $z$: un controlador continuo estable produce un discreto estable para
+unitario de $z$: un controlador continuo estable produce un controlador discreto estable para
 cualquier $T_s$, preservando la respuesta en frecuencia en la banda de interés.
 
 \begin{figure}[H]
@@ -2589,7 +2602,7 @@ cualquier $T_s$, preservando la respuesta en frecuencia en la banda de interés.
 \end{figure}
 
 La Figura~\ref{fig:5_2_6_DB_integrador} muestra la realización en bloques de
-\eqref{eq:tustin_trapecio}; en Simulink se emplea el bloque
+\eqref{eq:tustin_trapecio}. En Simulink se emplea el bloque
 \texttt{Discrete-Time Integrator} en su modo trapezoidal, que la implementa de forma
 idéntica con período $T_s$.
 
@@ -2611,10 +2624,10 @@ idéntica con período $T_s$.
 
 \paragraph{Selección del período de muestreo}~\\
 
-La dinámica más rápida que el controlador debe reproducir es el \textbf{lazo de
-	corriente} ($-5000$~rad/s, \eqref{eq:Kp_corriente}). El teorema de Nyquist--Shannon
-fija la cota inferior estricta $\omega_s>2\cdot5000$; en control digital se
-sobremuestrea entre $10$ y $20$ veces para no degradar la reconstrucción. Adoptando un
+La dinámica más rápida que el controlador debe reproducir es el lazo de
+	corriente ($-5000$~rad/s, \eqref{eq:Kp_corriente}). El teorema de Nyquist--Shannon
+fija la cota inferior estricta $\omega_s>2\cdot5000$. Sin embargo, en control digital se suele
+sobremuestrear entre $10$ y $20$ veces para no degradar la reconstrucción. Adoptando un
 factor $12$:
 \begin{equation}
 	\omega_s = 12\cdot 5000 = 60000~\text{rad/s}
@@ -2630,11 +2643,11 @@ elemento continuo más rápido que alimenta al muestreador es el sensor de corri
 \paragraph{Ajuste del inversor: el ZOH como retardo adicional del lazo}~\\
 
 Simulado con $T_s$ de \eqref{eq:Ts_muestreo} y el inversor en $\omega_n=12000$~rad/s
-—valor adoptado como definitivo en 5.2.5.e—, el sistema exhibe \textbf{rizado
-	permanente en la posición y saturación de las tensiones}, reproduciendo el ciclo
+—valor adoptado como definitivo en 5.2.5.e—, el sistema exhibe rizado
+	permanente en la posición y saturación de las tensiones, reproduciendo el ciclo
 límite del Caso nominal de aquel inciso. El comportamiento, ausente en tiempo
-continuo, tiene una causa directa: \textbf{el ZOH introduce un retardo que antes no
-	existía}. Al mantener constante la tensión comandada durante todo un período, la
+continuo, se debe a que el ZOH introduce un retardo que antes no
+	existía. Al mantener constante la tensión comandada durante todo un período, la
 acción de control llega a la planta con un atraso medio de $T_s/2\approx52~\mu$s, y
 ese retardo cae \emph{dentro} del lazo de corriente, junto al del propio inversor
 ($\approx2/\omega_n$):
@@ -2650,8 +2663,7 @@ En 5.2.5.e el factor $\times2$ bastaba porque el único retardo era el del filtr
 margen resultante era suficiente pero escaso. Al discretizar, el ZOH consume esa
 reserva y la jerarquía de anchos de banda vuelve a quebrarse. La corrección es la
 misma que en los incisos~d y~e: acelerar el elemento más lento del lazo. Llevando el
-inversor a $\omega_n\times3=18000$~rad/s se recupera un retardo comparable al del caso
-continuo y el desempeño se restablece por completo:
+inversor a $\omega_n\times3=18000$~rad/s el desempeño se restablece por completo:
 \begin{equation}
 	\underbrace{18000}_{\text{sens. corr.}}\;=\;
 	\underbrace{18000}_{\text{inversor}}\;>\;
@@ -2661,10 +2673,8 @@ continuo y el desempeño se restablece por completo:
 Cabe notar que reducir $T_s$ constituye una alternativa formalmente válida —ataca
 directamente el término del ZOH—, pero de rendimiento decreciente: aun con muestreo
 infinitamente rápido persistirían los $167~\mu$s del inversor a $12000$~rad/s. Actuar
-sobre el elemento dominante es, por lo tanto, la vía eficiente. Se adopta entonces
-$\omega_n=18000$~rad/s para el inversor en la versión digital, prolongando la
-conclusión de 5.2.5.e —donde el $\times3$ se juzgó de ganancia marginal— que en tiempo
-discreto pasa a ser \textbf{necesaria}.
+sobre el elemento dominante es, por lo tanto, la mejor opción. Se adopta entonces
+$\omega_n=18000$~rad/s para el inversor.
 
 \begin{figure}[H]
 	\centering
@@ -2679,9 +2689,7 @@ discreto pasa a ser \textbf{necesaria}.
 
 Se replica el escenario de seguimiento del ítem~5.2.5 (perfil trapezoidal de
 velocidad, carga nominal), con $T_s$ de \eqref{eq:Ts_muestreo} e inversor a
-$18000$~rad/s. La consigna se aplica sobre la articulación,
-$q_1^{*}=\tfrac{1}{r}\theta_m^{*}$ \eqref{eq:setpoint_q1}, de modo que el motor recorre
-$\theta_m=r\cdot2\pi\approx754$~rad. La posición se superpone a la referencia sin
+$18000$~rad/s. La posición se superpone a la referencia sin
 rizado apreciable (Fig.~\ref{fig:5_2_6_theta_ref}).
 
 \begin{figure}[H]
@@ -2693,10 +2701,7 @@ rizado apreciable (Fig.~\ref{fig:5_2_6_theta_ref}).
 \end{figure}
 
 El detalle ampliado de la señal de posición a la entrada del controlador
-(Fig.~\ref{fig:5_2_6_theta_zoom}) exhibe el escalonado característico del ZOH. El
-salto por escalón, $\approx1{,}6\times10^{-2}$~rad a la velocidad de crucero
-$\omega_m=150{,}8$~rad/s, verifica el $T_s$ de \eqref{eq:Ts_muestreo}.
-
+(Fig.~\ref{fig:5_2_6_theta_zoom}) exhibe el escalonado característico del ZOH.
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.9\linewidth]{Imagenes/5.2.6/theta_m_pre_post_ZOH.png}
@@ -2707,10 +2712,7 @@ $\omega_m=150{,}8$~rad/s, verifica el $T_s$ de \eqref{eq:Ts_muestreo}.
 
 El error de seguimiento (Fig.~\ref{fig:5_2_6_error}) es nulo sobre rampas y mesetas y
 sólo presenta microtransitorios de $\approx\pm1{,}9\times10^{-3}$~rad en las cuatro
-esquinas de la consigna, donde la aceleración conmuta. A diferencia del caso continuo
-(Fig.~\ref{fig:5_2_5e_error_c2}), tras cada pico se observa una breve
-\textbf{oscilación amortiguada} que se extingue en menos de $0{,}5$~s: es la firma del
-menor margen del lazo de corriente, ya sin consecuencias sobre el desempeño. El orden
+esquinas de la consigna, donde la aceleración conmuta. El orden
 de magnitud del error se conserva, confirmando que la discretización no degrada la
 precisión.
 
@@ -2724,13 +2726,10 @@ precisión.
 \end{figure}
 
 Las corrientes (Fig.~\ref{fig:5_2_6_corrientes}) circulan sólo durante el movimiento y
-su envolvente presenta \textbf{dos lóbulos por tramo}: al recorrer la articulación un
+su envolvente presenta dos lóbulos por tramo: al recorrer la articulación un
 giro completo, la demanda de par gravitatorio sigue $|\!\sin\theta_l|$, anulándose en
 $\theta_l=0$ y $\theta_l=2\pi$ —de ahí la corriente nula durante la meseta y el reposo
-final—. Los picos ($\approx1{,}2$~A) quedan dentro del límite pico de $2{,}83$~A. Las
-tensiones (Fig.~\ref{fig:5_2_6_tensiones}) oscilan en $\pm8$~V con transitorios de
-esquina de $\pm13$~V, coherentes con el ítem~5.2.5.d y \textbf{holgadamente por debajo
-	de la saturación} del inversor ($\pm39{,}19$~V): el saturador ya no actúa.
+final—. Los picos ($\approx1{,}2$~A) quedan dentro del límite pico de $2{,}83$~A. 
 
 \begin{figure}[H]
 	\centering
@@ -2739,7 +2738,10 @@ esquina de $\pm13$~V, coherentes con el ítem~5.2.5.d y \textbf{holgadamente por
 		por tramo (compensación de gravedad), picos dentro del límite.}
 	\label{fig:5_2_6_corrientes}
 \end{figure}
-
+Las
+tensiones (Fig.~\ref{fig:5_2_6_tensiones}) oscilan en $\pm8$~V con transitorios de
+esquina de $\pm13$~V, coherentes con el ítem~5.2.5.d y holgadamente por debajo
+	de la saturación del inversor ($\pm39{,}19$~V): el saturador ya no actúa.
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.6/Tensiones_abc.png}
@@ -2751,7 +2753,7 @@ esquina de $\pm13$~V, coherentes con el ítem~5.2.5.d y \textbf{holgadamente por
 Finalmente, la temperatura del bobinado (Fig.~\ref{fig:5_2_6_temp}) sube
 $\approx1\,^\circ$C en el ciclo, siguiendo la potencia disipada por las corrientes, y
 queda muy lejos del límite $T_{s,max}^\circ=115\,^\circ$C. Sus trazas pre y post ZOH se
-superponen de forma exacta, resultado esperado: la constante térmica de la máquina
+superponen de forma exacta. Esto es esperable ya que la constante térmica de la máquina
 ($\tau_{ts}=120$~s) es varios órdenes de magnitud mayor que $T_s$, por lo que el
 escalón del ZOH sobre esta señal resulta despreciable. El muestreo es transparente para
 el canal térmico.
@@ -2764,7 +2766,7 @@ el canal térmico.
 	\label{fig:5_2_6_temp}
 \end{figure}
 
-\paragraph{Síntesis del inciso}~\\
+\paragraph{Conclusión del inciso}~\\
 
 El controlador completo se discretizó reemplazando sus siete integradores por el
 equivalente de Tustin e incorporando muestreo y ZOH en la frontera con la planta
@@ -2776,8 +2778,7 @@ margen con que operaba el inversor de 5.2.5.e, provocando rizado y saturación. 
 su ancho de banda a $\omega_n\times3=18000$~rad/s restituye la jerarquía
 \eqref{eq:jerarquia_discreta} y devuelve el desempeño íntegro. Con este ajuste, las
 respuestas del esquema digital reproducen las del continuo sin degradación apreciable
-en seguimiento, corrientes, tensiones ni temperatura, validando la implementabilidad
-del controlador en hardware digital de tiempo real.
+en seguimiento, corrientes, tensiones ni temperatura.
 
 % =====================================================================
 %  INCISO 5.2.7 - Codificación de Software de Control
