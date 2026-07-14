@@ -1,6 +1,6 @@
 \subsection{Diseño, Análisis y Simulación con CONTROLADOR de Movimiento en Cascada con Modulador de Torque equivalente}
 
-\subsubsection*{5.2.1. Modula1dor de Torque equivalente (Controlador interno de corriente)}
+\subsubsection*{5.2.1. Modulador de Torque equivalente (Controlador interno de corriente)}
 
 \addcontentsline{toc}{subsubsection}{5.2.1. Modulador de Torque equivalente}
 
@@ -943,7 +943,7 @@ característico pasa a:
 	\label{eq:caracteristica_migracion}
 \end{equation}
 La variación de $b_l$ resulta \textbf{despreciable}. El efecto
-dominante es la \textbf{inercia}: a carga máxima $J_{eq}^{\text{real}}$ alcanza
+dominante es la inercia: a carga máxima $J_{eq}^{\text{real}}$ alcanza
 $2{,}3$ veces su valor nominal, y los polos migran hacia el eje imaginario
 (Figura~\ref{fig:migracion_522}):
 \begin{equation}
@@ -951,7 +951,7 @@ $2{,}3$ veces su valor nominal, y los polos migran hacia el eje imaginario
 	\quad s_3=-438~\text{rad/s}
 	\label{eq:polos_migracion}
 \end{equation}
-El controlador \textbf{conserva la estabilidad} en todo el rango, pero el
+El controlador conserva la estabilidad en todo el rango, pero el
 amortiguamiento cae de $0{,}75$ a $\approx0{,}30$. La estabilidad es
 robusta; el desempeño no.
 
@@ -1212,11 +1212,11 @@ reabsorbe.
 El lazo de movimiento es un PID de
 velocidad que no realimenta posición, sino que la reconstruye integrando
 $\hat\omega_m$ a lazo abierto. El valor de $\hat\theta_m$ se obtiene en el observador integrando \eqref{eq:obs_theta}, esa
-reconstrucción difiere de $\hat\theta_m$ en la corrección acumulada,
+reconstrucción difiere del $\hat\theta_m$ real en la corrección acumulada,
 $\int\hat\omega_m\,dt=\hat\theta_m-K_{o\theta}\!\int e_\theta\,dt$. 
  Como la salida que usamos en el observador para realimentar el PID es $\hat\omega$ y no $\dot{\hat\theta}$, en la rama de posición del PID se omite el error: $K_{0\theta} \cdot \int(e_{\theta})$ el cual se debe al retraso presente en la planta por el lazo de corriente que no esta contemplado en el observador. 
 
-Dicho error ocurre solo cuando la consigna $T_m**$ del PID cambia y luego desaparece, lo que ocasiona que el offset sea constante en lugar de seguir creciendo. 
+Dicho error ocurre solo cuando la consigna $T_m^{**}$ del PID cambia y luego desaparece, lo que ocasiona que el offset sea constante en lugar de seguir creciendo. 
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.4/A/error_seguimiento.png}
@@ -1368,9 +1368,8 @@ la estimación en $e_\theta$.
 
 \paragraph{5.2.4.b — Rechazo a perturbaciones (cambios en escalón)}~\\
 
-Se evalúa la respuesta de la cascada ante un par de carga externo aplicado como
-escalón. Sobre la consigna trapezoidal \eqref{eq:setpoint_q1}, con el brazo ya
-detenido en la meseta ($\theta_l=2\pi$, $\omega_m^{*}=0$), se inyecta en el eje de
+Para evaluar la respuesta de la cascada ante un par de carga externo aplicado como
+escalón, se utilizará solo el primer giro de la respuesta trapezoidal aplicando en el inciso anterior (manteniendo la posición en $2\cdot \pi$ a partir de los 6 segundos). Se inyecta en el eje de
 salida un par de contacto $T_{ld}=5$~N$\cdot$m durante la ventana $[8,12]$~s.
 Referido al eje del motor por la reducción, la perturbación que ve la mecánica es
 \begin{equation}
@@ -1382,10 +1381,7 @@ resto de las condiciones del inciso~5.2.4.a.
 
 \paragraph{Respuesta de la mecánica}~\\
 
-La respuesta observada es lo esperado de un lazo que no controla
-	posición: la cascada regula velocidad (la consigna de posición se deriva a
-$\omega_m^{*}$ antes del PID \eqref{eq:pid_integradores}), y la posición medida
-$\theta_m$ sólo entra al observador, nunca a un lazo de realimentación de posición.
+El lazo de movimiento cierra sobre la posición reconstruida integrando $\hat\omega_m$ que no coincide con $\theta_m$. La posición medida entra sólo al observador."
 En consecuencia, la perturbación produce un corrimiento permanente de la
 posición: mientras $T_{ld}$ actúa, $\theta_m$ deriva en rampa
 (Fig.~\ref{fig:5_2_4b_theta}), separándose de la referencia $\theta_m^{*}$ que
@@ -1418,9 +1414,9 @@ en el brazo).
 Buscamos explicar por qué la velocidad real se
 estanca en un valor no nulo constante (Fig.~\ref{fig:5_2_4b_omega}) mientras el
 controlador ``cree'' estar en régimen.\\ El error nace en el observador y se
-propaga al lazo en cuatro etapas.
+propaga al lazo en cuatro etapas.\\
 
-\emph{(1) La perturbación es una entrada desconocida para el observador.}\\ El
+\emph{(1) La perturbación es una entrada desconocida para el observador.}\\\\ El
 observador \eqref{eq:obs_theta}--\eqref{eq:obs_omega} replica la planta nominal
 alimentada con $T_m^{**}$, pero $T_{ld}$ entra ólo en la planta física,
 no en el modelo. Con $x=[\theta_m\ \omega_m]^{T}$ y $\hat x$ el estimado, el error
@@ -1438,21 +1434,21 @@ término de perturbación no, porque el observador lo ignora. Imponiendo $\dot e
 	\label{eq:error_ss_obs}
 \end{equation}
 
-\emph{(2) El error está en la velocidad, no en la posición.} \\La estructura del
+\emph{(2) El error está en la velocidad, no en la posición.} \\\\La estructura del
 observador reparte el sesgo de forma muy asimétrica: en posición es
-\textbf{despreciable} ($\sim\!10^{-4}$~rad, imperceptible en $\theta$), pero en
-velocidad es \textbf{grande} ($-1{,}32$~rad/s). Esto se confirma en la
+despreciable ($\sim\!10^{-4}$~rad, imperceptible en $\theta$), pero en
+velocidad es grande ($-1{,}32$~rad/s). Esto se confirma en la
 Fig.~\ref{fig:5_2_4b_error_est}: $\varepsilon_\theta=\theta_m-\hat\theta_m$ se
 estabiliza exactamente en $-2{,}05\times10^{-4}$~rad durante la perturbación,
-coincidiendo con \eqref{eq:error_ss_obs}.
+coincidiendo con \eqref{eq:error_ss_obs}.\\
 
-\emph{(3) El controlador regula la variable equivocada.}\\ Al no existir sensor de
+\emph{(3) El controlador regula la variable equivocada.}\\\\ Al no existir sensor de
 velocidad, el PID realimenta $\hat\omega_m$, no $\omega_m$. Sus integradores hacen
 su trabajo con precisión \emph{sobre el estimado}: fuerzan $\hat\omega_m\to
 \omega_m^{*}=0$. Pero como $\omega_m=\hat\omega_m+e_{\omega,ss}$, la velocidad
-\textbf{real} queda estancada en $e_{\omega,ss}\approx-1{,}32$~rad/s. 
+\textbf{real} queda estancada en $e_{\omega,ss}\approx-1{,}32$~rad/s.\\ 
 
-\emph{(4) Se integra en un offset permanente de posición.}\\ Una velocidad real
+\emph{(4) Se integra en un offset permanente de posición.}\\\\ Una velocidad real
 constante no nula, integrada durante los 4~s de perturbación, produce el
 corrimiento $\lvert e_{\omega,ss}\rvert\cdot 4\,\text{s}\approx5{,}3$~rad del eje
 del motor que domina las Figs.~\ref{fig:5_2_4b_theta}--\ref{fig:5_2_4b_error_seg}.
@@ -1758,8 +1754,7 @@ límites con una única restricción.
 
 \paragraph{5.2.5.b — Observador: rechazo de perturbación en régimen}~\\
 
-El ensayo del inciso~5.2.4.b ya
-lo constató la presencia de un error estacionario. Ante el escalón $T_{ld}$, el error de estimación no converge a
+El ensayo del inciso~5.2.4.b ya constató la presencia de un error estacionario. Ante el escalón $T_{ld}$, el error de estimación no converge a
 	cero sino a un valor de régimen no nulo \eqref{eq:error_ss_obs}. 
 
 El observador de orden reducido corrige sus estimados con la realimentación
@@ -1894,7 +1889,7 @@ La temperatura crece desde el ambiente (20°C) y se estaciona en
 $\bar T_s^\circ\approx27{,}5\,^\circ$C (Fig.~\ref{fig:5_2_5c_Ts_nom}), con un
 rizado de amplitud reducida. La disipación se concentra en los tramos de
 crucero y cae a cero en las pausas ( donde $\omega=0$ y la
-corriente de se anula), de modo que $T_s^\circ$ sube al mover y decae al
+corriente de sostén se anula), de modo que $T_s^\circ$ sube al mover y decae al
 frenar. Su amplitud es pequeña porque $\tau_{ts}\gg16$~s (el subsistema térmico se demora en responder). El
 resultado cumple el límite con \textbf{amplio margen} ($\sim87\,^\circ$C por
 debajo de $115\,^\circ$C).
@@ -1950,13 +1945,15 @@ superior.
 \subparagraph{Verificación y causa del incumplimiento}~\\
 
 La verificación se resume en comparar la corriente eficaz del ciclo
-$I_{qs,RMS}^{ciclo}$ contra la corriente nominal continua
-$I_{s,nom}=0{,}4$~A$_{rms}$, que no es otra cosa que el límite de
-$115\,^\circ$C expresado en unidades de corriente: es la corriente eficaz que lleva el
-bobinado justo al máximo admisible en régimen. Como la máquina sólo ``ve'' la
+$I{qs,RMS}^{ciclo}$ contra el límite de corriente nominal continua, expresado en
+valor de pico según la conversión del inciso~5.2.5.a,
+$I{s,nom}^{pk}=\sqrt2,I{s,nom}=0{,}566$~A. Dicho límite no es otra cosa que el
+de $115,^\circ$C expresado en unidades de corriente: es la corriente que lleva
+el bobinado justo al máximo admisible en régimen. Como la máquina sólo ``ve'' la
 eficaz del ciclo, el criterio se reduce a una desigualdad escalar
-$I_{qs,RMS}^{ciclo}\lessgtr I_{s,nom}$, coherente con lo simulado: nominal queda
-por debajo (cumple), carga máxima por encima (no cumple).
+$I{qs,RMS}^{ciclo}\lessgtr I_{s,nom}^{pk}$, coherente con lo simulado: nominal
+queda por debajo ($\approx0{,}18$~A, cumple) y carga máxima por encima
+($\approx0{,}68$~A, no cumple).
 
 La causa del incumplimiento es puramente el par de gravedad. Ambos
 casos ejecutan la misma consigna de movimiento. Idénticas posiciones,
@@ -2088,19 +2085,23 @@ Intercalando el ancho de banda efectivo de cada sensor ($\approx1/\tau_d$) en la
 jerarquía de la cascada \eqref{eq:jerarquia_observador}, el diagnóstico se anticipa
 sin simular:
 \begin{equation}
-	\underbrace{5000}_{\text{lazo corr.}}\gtrsim
-	\underbrace{3000}_{\text{sens. corr.}}\;>\;
+	\underbrace{6000}_{\text{sens. corr.}}\;\gtrsim\;\underbrace{5000}_{\text{lazo corr.}}
+	\qquad\qquad
 	\underbrace{3200}_{\text{observador}}\;>\;
-	\underbrace{1000}_{\text{sens. pos. efect.}}\;>\;
+	\underbrace{2000}_{\text{sens. pos.}}\;>\;
 	\underbrace{800}_{\text{movimiento}}~\text{[rad/s]}
 	\label{eq:jerarquia_rota}
 \end{equation}
-La jerarquía queda \textbf{quebrada} en dos puntos: el sensor de corriente cae al
-nivel del lazo que cierra y el sensor de posición se ubica por debajo del observador
-y apenas por encima del lazo de movimiento. Se prevé por lo tanto una degradación
-severa —probable divergencia— con los valores nominales, y que la recuperación
-exija elevar $\omega_n$ hasta restaurar la separación de anchos de banda. Las
-simulaciones siguientes verifican esta predicción.
+La jerarquía queda quebrada en dos puntos. El sensor de corriente apenas
+supera al lazo que alimenta ($6000$ vs $5000$: separación de $1{,}2$, cuando la
+cascada exige un factor holgado), lo que se traduce en el retardo efectivo
+$\tau_d=0{,}33$~ms frente a los $0{,}2$~ms del propio lazo. Y, sobre todo, el sensor
+de posición queda \textbf{por debajo del observador} que debe alimentar ($2000$ vs
+$3200$): el estimador es más rápido que su propia medición, lo cual carece de
+sentido. Se prevé por lo tanto una degradación severa —probable divergencia— con
+los valores nominales, y que la recuperación exija elevar $\omega_n$ hasta
+restaurar la separación de anchos de banda. Las simulaciones siguientes verifican
+esta predicción.
 
 \subparagraph{Caso 1 — Anchos de banda nominales}~\\
 
@@ -2531,13 +2532,17 @@ como cota de la inestabilidad. Duplicar $\omega_n$ a $12000$~rad/s reordena la
 jerarquía y restaura el desempeño ideal: tensión en zona lineal, seguimiento con
 error de $\approx\!2\times10^{-3}$~rad y corrientes dentro de límite.
 
-Con $\times2$ el objetivo ya está cumplido. Podría llevarse el inversor a
-$\times3$ ($18000$~rad/s) para afinar aún más el error de seguimiento y los
-microtransitorios de esquina, pero la ganancia es marginal y se paga cara: un
-inversor más rápido implica frecuencia de conmutación más alta, mayores pérdidas
-y hardware de potencia más exigente. El $\times2$ representa el punto de
-equilibrio —el mínimo esfuerzo que compra la estabilidad completa— y se adopta
-como solución definitiva de la etapa de modulación.
+Con $\times2$ el objetivo queda cumplido \emph{en tiempo continuo}: es el mínimo
+esfuerzo que compra la estabilidad completa, y llevarlo a $\times3$ ($18000$~rad/s)
+sólo afinaría marginalmente el error de seguimiento a costa de mayor frecuencia de
+conmutación, más pérdidas y hardware de potencia más exigente. Se adopta por lo
+tanto $\omega_n=12000$~rad/s como solución de la etapa de modulación en el
+	\textbf{dominio continuo}.
+
+Cabe anticipar, no obstante, que el margen así obtenido es suficiente pero no
+holgado. En el ítem~5.2.6 se verá que la discretización del controlador introduce en
+el mismo lazo de corriente un retardo adicional de $T_s/2$ debido al ZOH, que consume
+esa reserva y obliga a revisar esta elección.
 
 % =====================================================================
 %  INCISO 5.2.6 - Versión final: Discretización del Controlador completo
@@ -2649,17 +2654,22 @@ continuo, se debe a que el ZOH introduce un retardo que antes no
 	existía. Al mantener constante la tensión comandada durante todo un período, la
 acción de control llega a la planta con un atraso medio de $T_s/2\approx52~\mu$s, y
 ese retardo cae \emph{dentro} del lazo de corriente, junto al del propio inversor
-($\approx2/\omega_n$):
+($\approx2/\omega_n$). El punto de comparación es la constante de tiempo del propio
+lazo, $\tau=1/5000=200~\mu$s:
 \begin{equation}
-	\underbrace{167~\mu\text{s}}_{\text{inv. }12000}
-	\;+\;\underbrace{52~\mu\text{s}}_{\text{ZOH}}
-	\;>\;
-	\underbrace{111~\mu\text{s}}_{\text{inv. }18000}
-	\;+\;\underbrace{52~\mu\text{s}}_{\text{ZOH}}
+	\underbrace{167}_{\text{inv. }12000}+\underbrace{52}_{\text{ZOH}}
+	=219~\mu\text{s}\;>\;\tau
+	\qquad\text{frente a}\qquad
+	\underbrace{111}_{\text{inv. }18000}+\underbrace{52}_{\text{ZOH}}
+	=163~\mu\text{s}\;<\;\tau .
 	\label{eq:retardos_lazo}
 \end{equation}
-En 5.2.5.e el factor $\times2$ bastaba porque el único retardo era el del filtro; el
-margen resultante era suficiente pero escaso. Al discretizar, el ZOH consume esa
+Con el inversor en $12000$~rad/s el retardo acumulado supera la constante de tiempo
+del lazo: el regulador corrige sobre información más vieja que su propia dinámica y
+el margen se agota, de ahí el ciclo límite. En 5.2.5.e el factor $\times2$ bastaba
+porque el ZOH no existía y el retardo era sólo el del filtro ($167<200$), con margen
+suficiente pero escaso.
+ Al discretizar, el ZOH consume esa
 reserva y la jerarquía de anchos de banda vuelve a quebrarse. La corrección es la
 misma que en los incisos~d y~e: acelerar el elemento más lento del lazo. Llevando el
 inversor a $\omega_n\times3=18000$~rad/s el desempeño se restablece por completo:
@@ -2739,7 +2749,7 @@ final—. Los picos ($\approx1{,}2$~A) quedan dentro del límite pico de $2{,}83
 \end{figure}
 Las
 tensiones (Fig.~\ref{fig:5_2_6_tensiones}) oscilan en $\pm8$~V con transitorios de
-esquina de $\pm13$~V, coherentes con el ítem~5.2.5.d y holgadamente por debajo
+esquina de $\pm13$~V, coherentes con el ítem~5.2.5.e y holgadamente por debajo
 	de la saturación del inversor ($\pm39{,}19$~V): el saturador ya no actúa.
 \begin{figure}[H]
 	\centering
