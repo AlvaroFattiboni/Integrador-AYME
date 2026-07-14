@@ -771,9 +771,9 @@ punto de operación. En consecuencia, sus autovalores (los polos del sistema
 linealizado) se \emph{reubican} cuando se modifica dicho punto. Mientras que en el
 análisis de \eqref{eq:migracion_LTI} se hizo migrar los polos variando parámetros
 físicos ($J_{eq}$, $b_{eq}$, $R_s$) sobre una planta de matriz fija, aquí el barrido
-se realiza sobre una \textbf{variable del propio punto de operación}, la corriente de
-magnetización $I_{ds0}^r$, recorriendo el debilitamiento ($I_{ds0}^r<0$), el caso
-nominal de campo orientado ($I_{ds0}^r=0$) y el reforzamiento ($I_{ds0}^r>0$).
+se realiza sobre una variable del propio punto de operación, la corriente de
+magnetización $i_{ds0}^r$, recorriendo el debilitamiento ($i_{ds0}^r<0$), el caso
+nominal de campo orientado ($i_{ds0}^r=0$) y el reforzamiento ($i_{ds0}^r>0$).
 
 El barrido se efectúa manteniendo fijo el resto del punto de operación de
 \eqref{eq:lpv_ecuacion} ($\omega_{m0}=0$, $v_{qs0}^r=0{,}5$~V, $i_{0s0}^r=0$,
@@ -787,15 +787,15 @@ de polos electromecánicos resultan:
 	\qquad
 	\omega_n =
 	\sqrt{\dfrac{b_{eq}R_{sREF}
-			+ \tfrac{3}{2}P_p^2\left[\lambda'_{mr}+(L_d-L_q)I_{ds0}^r\right]
-			\left[\lambda'_{mr}+L_d\,I_{ds0}^r\right]}{J_{eq}L_q}}
+			+ \tfrac{3}{2}P_p^2\left[\lambda'_{mr}+(L_d-L_q)i_{ds0}^r\right]
+			\left[\lambda'_{mr}+L_d\,i_{ds0}^r\right]}{J_{eq}L_q}}
 	\label{eq:migracion_LPV}
 \end{equation}
 La ecuación \eqref{eq:migracion_LPV} es la generalización directa de
-\eqref{eq:migracion_LTI}: al hacer $I_{ds0}^r=0$ se recupera exactamente el término
+\eqref{eq:migracion_LTI}: al hacer $i_{ds0}^r=0$ se recupera exactamente el término
 $\tfrac{3}{2}P_p^2\lambda'^2_{mr}$ del caso de campo orientado. De aquí se desprende el
 resultado central del inciso: como ni $a_{22}=-b_{eq}/J_{eq}$ ni
-$a_{33}=-R_s/L_q$ dependen de $I_{ds0}^r$, la parte real $\sigma\approx-88{,}5$
+$a_{33}=-R_s/L_q$ dependen de $i_{ds0}^r$, la parte real $\sigma\approx-88{,}5$
 	permanece invariante; toda la migración se concentra en $\omega_n$, gobernada por el
 producto de los dos flujos efectivos que introduce la corriente de eje $d$ (el que
 produce par de reluctancia y el que fija la f.c.e.m.).
@@ -804,7 +804,7 @@ produce par de reluctancia y el que fija la f.c.e.m.).
 	\centering
  	\includegraphics[width=0.95\linewidth]{Imagenes/5.1.2.D/Migracion__LPV_1.png}
 	\caption{Migración del par de polos electromecánicos de $A_{LPV}$ al variar
-		$I_{ds0}^r$ (azul: debilitamiento; rojo: reforzamiento). Las estrellas marcan
+		$i_{ds0}^r$ (azul: debilitamiento; rojo: reforzamiento). Las estrellas marcan
 		los extremos y el caso nominal.}
 	\label{fig:migracion_LPV_locus}
 \end{figure}
@@ -814,25 +814,25 @@ una recta vertical anclada en $\mathrm{Re}(\lambda)\approx-88{,}5$, confirmando 
 invariancia de $\sigma$ predicha por \eqref{eq:migracion_LPV}. El reforzamiento de campo
 desplaza los polos alejándolos del eje real (mayor $\omega_n$, acople electromecánico
 más rígido), mientras que el debilitamiento los aproxima hasta que ambos colisionan
-sobre el eje real y se \textbf{desdoblan en dos polos reales} (régimen
+sobre el eje real y se desdoblan en dos polos reales (régimen
 sobreamortiguado).
 
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.95\linewidth]{Imagenes/5.1.2.D/Migracion__LPV_2.png}
 	\caption{Evolución de la frecuencia natural $\omega_n$ y del amortiguamiento $\zeta$
-		del par electromecánico en función de $I_{ds0}^r$. La recta $\zeta=1$ marca la
+		del par electromecánico en función de $i_{ds0}^r$. La recta $\zeta=1$ marca la
 		transición al régimen sobreamortiguado.}
 	\label{fig:migracion_LPV_wn_zeta}
 \end{figure}
 
 \textbf{Conclusión del inciso.} 
 
-En todo el rango de $I_{ds0}^r$ admisible el sistema
+En todo el rango de $i_{ds0}^r$ admisible el sistema
 conserva sus autovalores en el semiplano izquierdo, de modo que la migración altera el
 \emph{desempeño} (rapidez y amortiguamiento del modo electromecánico) pero no la
 \emph{estabilidad}. El modelo LPV evidencia así una capacidad de sintonía de la dinámica
-dominante vía flujo de eje $d$ que el modelo LTI equivalente, ciego a $I_{ds0}^r$, no
+dominante vía flujo de eje $d$ que el modelo LTI equivalente, ciego a $i_{ds0}^r$, no
 puede reproducir.
 
 \paragraph{e) Funciones de Transferencia para el modelo LTI equivalente aumentado:}~\\
