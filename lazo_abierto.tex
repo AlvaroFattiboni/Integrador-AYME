@@ -777,13 +777,9 @@ nominal de campo orientado ($I_{ds0}^r=0$) y el reforzamiento ($I_{ds0}^r>0$).
 
 El barrido se efectúa manteniendo fijo el resto del punto de operación de
 \eqref{eq:lpv_ecuacion} ($\omega_{m0}=0$, $v_{qs0}^r=0{,}5$~V, $i_{0s0}^r=0$,
-$R_s=R_{sREF}$). Como $\omega_{m0}=0$, la corriente de cuadratura permanece invariante
-($I_{qs0}^r=v_{qs0}^r/R_{sREF}\approx0{,}49$~A) y sólo se modifica $I_{ds0}^r$, cuyo
-rango queda acotado por el límite de corriente
-$|i_s|=\sqrt{I_{qs0}^{r\,2}+I_{ds0}^{r\,2}}\leq i_{s,\text{max}}$, es decir
-$I_{ds0}^r\in[-1{,}94;\,+1{,}94]$~A.
+$R_s=R_{sREF}$).
 
-\textbf{Expresiones analíticas del par electromecánico.} Separando el bloque dominante
+Separando el bloque dominante
 $\{\omega_m,\,i_{qs}^r\}$ de $A_{LPV}$, la parte real y la frecuencia natural del par
 de polos electromecánicos resultan:
 \begin{equation}
@@ -799,14 +795,14 @@ La ecuación \eqref{eq:migracion_LPV} es la generalización directa de
 \eqref{eq:migracion_LTI}: al hacer $I_{ds0}^r=0$ se recupera exactamente el término
 $\tfrac{3}{2}P_p^2\lambda'^2_{mr}$ del caso de campo orientado. De aquí se desprende el
 resultado central del inciso: como ni $a_{22}=-b_{eq}/J_{eq}$ ni
-$a_{33}=-R_s/L_q$ dependen de $I_{ds0}^r$, la \textbf{parte real $\sigma\approx-88{,}5$
-	permanece invariante}; toda la migración se concentra en $\omega_n$, gobernada por el
+$a_{33}=-R_s/L_q$ dependen de $I_{ds0}^r$, la parte real $\sigma\approx-88{,}5$
+	permanece invariante; toda la migración se concentra en $\omega_n$, gobernada por el
 producto de los dos flujos efectivos que introduce la corriente de eje $d$ (el que
 produce par de reluctancia y el que fija la f.c.e.m.).
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=0.95\linewidth]{Imagenes/5.1.2.D/Migracion__LPV_1.png}
+ 	\includegraphics[width=0.95\linewidth]{Imagenes/5.1.2.D/Migracion__LPV_1.png}
 	\caption{Migración del par de polos electromecánicos de $A_{LPV}$ al variar
 		$I_{ds0}^r$ (azul: debilitamiento; rojo: reforzamiento). Las estrellas marcan
 		los extremos y el caso nominal.}
@@ -830,36 +826,11 @@ sobreamortiguado).
 	\label{fig:migracion_LPV_wn_zeta}
 \end{figure}
 
-La Figura \ref{fig:migracion_LPV_wn_zeta} cuantifica esta migración en términos de
-propiedades. La frecuencia natural crece monótonamente con $I_{ds0}^r$, desde
-$\omega_n\approx75$~rad/s en debilitamiento extremo hasta $\omega_n\approx244$~rad/s en
-reforzamiento extremo, pasando por el valor nominal $\omega_n\approx174$~rad/s
-(coincidente con el par electromecánico de la Tabla \ref{tab:migracion_513}). Dado que
-$\zeta=|\sigma|/\omega_n$ con $\sigma$ constante, el amortiguamiento es la imagen
-especular de $\omega_n$: disminuye al reforzar (hasta $\zeta\approx0{,}36$, respuesta
-más oscilatoria) y aumenta al debilitar, cruzando $\zeta=1$ en
-$I_{ds0}^r\approx-1{,}73$~A. Este cruce constituye el cambio \emph{cualitativo} de
-propiedades más relevante: por debajo de dicho valor el modo electromecánico deja de
-ser oscilatorio y pasa a estar formado por dos constantes de tiempo reales.
-
-
-\textbf{Carácter selectivo de la migración.}
-
- El efecto de $I_{ds0}^r$ no reconfigura
-todo el espectro, sino que actúa de manera localizada sobre el bloque electromecánico a
-través del par de reluctancia de \eqref{eq:nl_dot_omega}. Los restantes autovalores
-permanecen prácticamente inmóviles: el integrador de $\theta_m$ anclado en el origen, el
-polo térmico casi coincidente con él ($\approx-7\times10^{-3}$), el eléctrico de
-$i_{ds}^r$ fijo en $\approx-154$ y el de $i_{0s}^r$ en $\approx-1275$. Esto confirma que
-el debilitamiento/reforzamiento de campo es un grado de libertad que redistribuye la
-dinámica electromecánica dominante sin comprometer la estructura global del sistema.
-
 \textbf{Conclusión del inciso.} 
 
 En todo el rango de $I_{ds0}^r$ admisible el sistema
-conserva sus autovalores en el semiplano izquierdo (estabilidad marginal por el
-integrador, idéntica a la del caso nominal), de modo que la migración altera el
-\emph{desempeño} ---rapidez y amortiguamiento del modo electromecánico--- pero no la
+conserva sus autovalores en el semiplano izquierdo, de modo que la migración altera el
+\emph{desempeño} (rapidez y amortiguamiento del modo electromecánico) pero no la
 \emph{estabilidad}. El modelo LPV evidencia así una capacidad de sintonía de la dinámica
 dominante vía flujo de eje $d$ que el modelo LTI equivalente, ciego a $I_{ds0}^r$, no
 puede reproducir.

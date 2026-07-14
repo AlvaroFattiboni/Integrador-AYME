@@ -29,10 +29,11 @@
     Facundo Andrés Martinez Rossi \\
     Álvaro Fattiboni \\
     \vspace{1cm} \\
-    \textbf{Profesor Titular:} Ing. Gabriel L. Julián \\
+    \textbf{Profesores:} Ing. Gabriel L. Julián,
+    Ing. Cannatella Alejandro\\
     \textbf{Institución:} Universidad Nacional de Cuyo (UNCUYO)
 }
-\date{25 de mayo de 2026}
+\date{10 de Julio de 2026}
 
 \begin{document}
 
@@ -49,6 +50,79 @@
 
 \newpage
 \section{Conclusiones}
-% Espacio para conclusiones finales del proyecto
+
+El desarrollo del proyecto permitió recorrer el ciclo completo de diseño de un
+accionamiento de CA de cuatro cuadrantes: desde el modelado no lineal de la planta
+hasta la codificación del controlador en software. Se sintetizan a continuación los
+hallazgos principales.
+
+\paragraph{Modelado y análisis en lazo abierto.} El modelo no lineal de seis estados
+en coordenadas $qd0^r$ se linealizó en torno al punto de operación de campo orientado
+($i_{ds}^{r}=0$), obteniendo un modelo LTI equivalente aumentado de orden cinco. El
+análisis estructural mostró que dicho modelo \emph{no} es completamente controlable
+desde $v_{qs}^{r}$ ni completamente observable desde $\theta_m$: la ley de control
+mínima consume $v_{ds}^{r}$ y el subsistema térmico queda desacoplado, dejando un
+núcleo controlable y observable de orden tres, $\{\theta_m,\omega_m,i_{qs}^{r}\}$.
+Sobre ese núcleo se apoyó todo el diseño posterior. La migración paramétrica de
+autovalores confirmó además que $R_s(T_s^\circ)$ es el único parámetro que desplaza
+la parte real de los polos, anticipando la necesidad de compensarlo en línea.
+
+\paragraph{Control en cascada.} La linealización por realimentación no lineal
+—compensación de $R_s(T_s^\circ)$, desacoplamiento cruzado, fricción y gravedad—
+redujo cada eje de corriente a un integrador puro y la mecánica a un doble integrador,
+permitiendo un diseño por ubicación de polos con jerarquía de anchos de banda
+($5000$~rad/s en corriente, $3200$~rad/s en el observador y $800$~rad/s en movimiento).
+Se verificó que la estimación en línea de $R_s$ es condición necesaria: con $R_s$ fija,
+el residuo no compensado actúa como freno parásito y degrada progresivamente el
+desempeño a medida que la máquina se calienta. El observador de Luenberger permitió
+prescindir del sensado de velocidad, y su versión aumentada con un estado de
+perturbación eliminó el error de estimación.
+
+\paragraph{Límites físicos y perfil de movimiento.} La consigna en escalón exigía
+picos de corriente inadmisibles ($\approx54$~A); el perfil trapezoidal de velocidad
+con $\alpha_{max}=2000$~rad/s$^2$ los redujo a menos de $1$~A cumpliendo el mismo
+recorrido. El análisis térmico marcó el límite real del accionamiento: es apto para
+operación continua repetitiva sin carga útil, pero con carga máxima la elevación de
+temperatura supera holgadamente el límite admisible, por lo que esa condición queda
+restringida a ciclos intermitentes o a perfiles menos exigentes. El desempeño del lazo
+está acotado por la máquina, no por el controlador.
+
+\paragraph{No idealidades y realizabilidad.} La incorporación de sensores, inversor y
+muestreo reales mostró que la separación de anchos de banda es la condición que
+sostiene toda la arquitectura. El sensor de posición resultó el elemento crítico: su
+retardo no queda confinado al lazo de posición sino que se propaga, vía el ángulo de la
+transformación de Park, a todo el control vectorial, desalineando los ejes $qd$ e
+inyectando corriente $i_{ds}^{r}$ espuria hasta divergir. Restituir la jerarquía
+(sensores $\times3$, inversor $\times3$ tras la discretización) devuelve el desempeño
+íntegro. La discretización por Tustin con $T_s\approx1{,}05\times10^{-4}$~s y la
+posterior codificación del controlador completo en una única rutina secuencial
+confirman que la solución es implementable en un microcontrolador comercial de gama
+media, sin requerimientos de cómputo ni de instrumentación excepcionales.
+
+\newpage
+\begin{thebibliography}{9}
+	
+	\bibitem{guia}
+	G. L. Julián, \emph{Proyecto Global Integrador: Guía de Trabajo. Control de
+		Accionamiento de CA con Motor Sincrónico de Imanes Permanentes}, Cátedra Automática y
+	Máquinas Eléctricas, Facultad de Ingeniería, UNCUYO, 2025.
+	
+	\bibitem{krause}
+	P. Krause, O. Wasynczuk, S. Sudhoff y S. Pekarek, \emph{Analysis of Electric Machinery
+		and Drive Systems}, 3\textsuperscript{a} ed., IEEE Press / John Wiley \& Sons, 2013.
+	
+	\bibitem{franklin}
+	G. F. Franklin, J. D. Powell y A. Emami-Naeini, \emph{Feedback Control of Dynamic
+		Systems}, 7\textsuperscript{a} ed., Pearson, 2015.
+	
+	\bibitem{ogata}
+	K. Ogata, \emph{Ingeniería de Control Moderna}, 5\textsuperscript{a} ed., Prentice
+	Hall, 2010.
+	
+	\bibitem{kelly}
+	R. Kelly, V. Santibáñez y A. Loría, \emph{Control of Robot Manipulators in Joint
+		Space}, Springer, 2005.
+	
+\end{thebibliography}
 
 \end{document}

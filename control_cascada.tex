@@ -109,8 +109,7 @@ $t=0{,}9$~s, y $v_{ds}^{r*}=0$.
 
 \textbf{Corriente de cuadratura $i_{qs}^r(t)$ (Fig.~\ref{fig:5_2_1_a_iqs}).}
 El modelo con $R_s$ \emph{variable} (azul) exhibe la firma del integrador puro:
-una \textbf{rampa lineal} desde $t=0{,}1$~s con pendiente
-$\dot{i}_{qs}^r = v_{qs}^{r*}/L_q$, que alcanza $\approx 11{,}75$~A en $t=0{,}7$~s
+una \textbf{rampa lineal} desde $t=0{,}1$~s que alcanza $\approx 11{,}75$~A en $t=0{,}7$~s
 ($19{,}596 \times 0{,}6 \approx 11{,}75$) y se \textbf{enclava} en ese valor al
 retirarse el comando, pues el integrador conserva su estado. Es notable la
 \emph{ausencia de transitorios} en los instantes de los escalones de carga
@@ -179,7 +178,7 @@ $\tfrac{3}{2}R_s(T_s^\circ)i_{qs}^{r\,2}$ que, al depender $R_s$ de la propia
 temperatura, establece una \textbf{realimentación térmica positiva} (mayor
 $T_s^\circ \Rightarrow$ mayor $R_s \Rightarrow$ mayor disipación $\Rightarrow$
 mayor $T_s^\circ$). El resultado es una fuga térmica (\emph{thermal runaway})
-incondicional, con la temperatura creciendo de forma acelerada. En el modelo
+condicional a la corriente donde, si se supera al enfriamiento con el ambiente, la temperatura crece de forma acelerada. En el modelo
 \emph{fijo}, la corriente se extingue tempranamente, cesa la disipación Joule y
 la temperatura permanece prácticamente en el valor ambiente.
 
@@ -252,8 +251,8 @@ Sistema de primer orden con polo en $-K_p$ y ganancia de continua
 El mismo valor es válido para los tres ejes porque la ley de desacoplamiento
 \eqref{eq:desacople_completo_q}--\eqref{eq:desacople_completo_d} ya absorbió las
 inductancias $L_q$, $L_d$ y $L_{ls}$, presentando a todos los ejes la misma
-planta $1/s$. La ganancia de continua unitaria garantiza \textbf{error nulo en
-	régimen permanente frente a referencias escalón sin necesidad de acción integral},
+planta $1/s$. La ganancia de continua unitaria garantiza error nulo en
+	régimen permanente frente a referencias escalón sin necesidad de acción integral,
 condición habilitada únicamente por el integrador puro obtenido en el inciso a.
 
 \subparagraph{Cambio de dinámica respecto al ítem 5.1.2.c.VI}~\\
@@ -339,14 +338,12 @@ Se distinguen cinco tramos, gobernados por el balance de la ecuación
 	
 	\item \textbf{$t \in [0{,}1;\,0{,}3]$~s:} la referencia $i_{qs}^{r*}=1$~A
 	impone un torque motor constante. Con fricción aún pequeña, el torque neto
-	es casi constante y $\omega_m$ \textbf{crece linealmente} (aceleración
-	uniforme). Este comportamiento difiere cualitativamente de 5.1.6, donde la
-	corriente decaía exponencialmente y la aceleración era mayor al inicio y menor
-	al final.
+	es casi constante y $\omega_m$ crece linealmente (aceleración
+	uniforme).
 	
 	\item \textbf{$t \in [0{,}3;\,0{,}5]$~s:} se aplica $T_l > 0$.
 	La carga reflejada al eje motor sustrae torque neto, reduciendo la aceleración
-	casi a cero: $\omega_m$ describe una \textbf{meseta}. El torque motor continúa
+	casi a cero. El torque motor continúa
 	siendo constante porque $i_{qs}^r$ no se altera por la perturbación de carga.
 	
 	\item \textbf{$t \in [0{,}5;\,0{,}7]$~s:} $T_l < 0$ . El torque de
@@ -389,8 +386,8 @@ imperceptible en la escala del segundo.
 \subparagraph{La consigna de torque como nueva variable manipulada}~\\
 
 Hasta el inciso \textit{b} la variable manipulada era la referencia de corriente
-$i_{qs}^{r*}$. El Modulador de Torque completa su función al \textbf{elevar la
-	variable manipulada al torque}: se comanda una consigna $T_m^*(t)$ y el bloque la
+$i_{qs}^{r*}$. El Modulador de Torque completa su función al elevar la
+	variable manipulada al torque: se comanda una consigna $T_m^*(t)$ y el bloque la
 traduce internamente a la referencia de corriente necesaria. Partiendo de la
 expresión \emph{completa} del torque electromagnético (imán más reluctancia):
 \begin{equation}
@@ -404,17 +401,17 @@ se define la \textbf{constante de torque dependiente del campo}:
 \end{equation}
 Con $i_{ds}^{r*}=0$ (estrategia base) se recupera $K_t = \tfrac{3}{2}P_p\lambda'_{mr}
 = 0{,}072$~N$\cdot$m/A, valor que reproduce la equivalencia corriente--torque
-del inciso b. La inversión del torque queda:
+del inciso b. La consigna de corriente en función del torque queda:
 \begin{equation}
 	\boxed{\,i_{qs}^{r*} = \dfrac{T^*}{K_t(i_{ds}^{r*})}\,}
 	\label{eq:inversion_torque}
 \end{equation}
 donde $T^*$ es el torque electromagnético a sintetizar (definido más abajo) e
-$i_{ds}^{r*}$ se enruta directamente como referencia del eje $d$ (canal de campo).
+$i_{ds}^{r*}$ se enruta directamente como referencia del eje $d$.
 Conservar el término de reluctancia $(L_d-L_q)\,i_{ds}^{r*}$ en
 \eqref{eq:Kt_campo} es lo que hace la incorporación \emph{adecuada y completa}:
-garantiza que el torque entregado coincida con el comandado \textbf{aun cuando
-	$i_{ds}^{r*}\neq 0$}, habilitando sin modificar el modelo la estrategia extendida
+garantiza que el torque entregado coincida con el comandado aun cuando
+	$i_{ds}^{r*}\neq 0$, habilitando sin modificar el modelo la estrategia extendida
 de reforzamiento/debilitamiento de campo del inciso d. Bajo la estrategia base
 ($i_{ds}^{r*}\equiv 0$) la reluctancia se anula y \eqref{eq:inversion_torque} se
 reduce a una ganancia estática $1/0{,}072$.
@@ -427,10 +424,9 @@ El subsistema mecánico, reflejado al eje del motor, responde a
 	J_{eq}\,\dot\omega_m = T_m - b_{eq}\,\omega_m - T_l,
 	\qquad J_{eq}=J_m+\tfrac{J_l}{r^2},\quad b_{eq}=b_m+\tfrac{b_l}{r^2}.
 \end{equation*}
-El término $-b_{eq}\,\omega_m$ es una retroalimentación natural de estado
-(la velocidad realimenta como par retardante), análoga a la caída resistiva y la
+El término $-b_{eq}\,\omega_m$ es una retroalimentación natural de estado, análoga a la caída resistiva y la
 fcem que el inciso \textit{a} canceló en lo eléctrico. Para extenderle el mismo criterio,
-el modulador sintetiza un par electromagnético que \textbf{prealimenta} la
+el modulador sintetiza un par electromagnético que prealimenta la
 fricción a partir de la velocidad medida:
 \begin{equation}
 	T^* = T_m^* + b_{eq}\,\omega_m
@@ -442,9 +438,7 @@ Sustituyendo $T_m$ por $T^*$ en la mecánica, el término de fricción se cancel
 	\label{eq:mecanica_compensada}
 \end{equation}
 La planta mecánica se reduce a un \textbf{integrador puro de inercia}
-$\omega_m(s)/T_m^*(s) = 1/(J_{eq}\,s)$: el polo mecánico natural
-$-b_{eq}/J_{eq} \approx -1{,}11$~rad/s ($\tau \approx 0{,}90$~s) se desplaza al
-origen. Esta compensación es ciega al
+$\omega_m(s)/T_m^*(s) = 1/(J_{eq}\,s)$. Esta compensación es ciega al
 reparto de torque entre imán y reluctancia: opera sobre el par total, por lo que
 es independiente del valor de $i_{ds}^{r*}$.
 
@@ -505,7 +499,7 @@ no se suprime, se reubica fuera del lazo mecánico.
 	\centering
 	\includegraphics[width=0.98\linewidth]{Imagenes/5.2.1/D/Db_modulador_torque_completo.png}
 	\caption{Diagrama de bloques del Modulador de Torque completo: desacoplamiento
-		eléctrico (a), lazos de corriente (b), consigna de torque e inversión (c)
+		eléctrico (a), lazos de corriente (b), consigna de torque (c)
 		y compensación gravitatoria (d).}
 	\label{fig:DB_modulador_torque_completo}
 \end{figure}
@@ -536,12 +530,12 @@ resulte claramente legible:
 \end{figure}
 
 \textbf{Velocidad $\omega_m(t)$ (Fig.~\ref{fig:5_2_1_d_omega}).}
-Es la evidencia de que las compensaciones operan. La rampa es \textbf{perfectamente
-	lineal} mientras $T_m^{**}$ está activa, y plana al retirarse el comando. Que sea
+Es la evidencia de que las compensaciones operan. La rampa es perfectamente
+	lineal mientras $T_m^{**}$ está activa, y plana al retirarse el comando. Que sea
 recta —y no curvada hacia una meseta— confirma la cancelación de la fricción
-(inciso c); que sea \textbf{lisa, sin el menor rizado} pese a que el brazo gira y
+(inciso c); que sea lisa, sin el menor rizado pese a que el brazo gira y
 la gravedad oscila, confirma la cancelación del par gravitatorio (inciso d). Al
-cortar el torque, $\omega_m$ se \textbf{enclava} en lugar de frenar: sin fricción
+cortar el torque, $\omega_m$ se enclava en lugar de frenar: sin fricción
 que la disipe, la inercia conserva la velocidad. Es la firma del integrador puro
 \eqref{eq:mecanica_linealizada}.
 
@@ -554,8 +548,8 @@ que la disipe, la inercia conserva la velocidad. Es la firma del integrador puro
 \end{figure}
 
 \textbf{Corriente $i_{qs}^r(t)$ (Fig.~\ref{fig:5_2_1_d_iqs}).}
-Aquí reside toda la no linealidad reubicada. La corriente exhibe \textbf{dos
-	componentes superpuestas}:
+Aquí reside toda la no linealidad reubicada. La corriente exhibe dos
+	componentes superpuestas:
 \begin{itemize}
 	\item Una \textbf{deriva creciente} (envolvente que sube desde $\approx1$~A): es
 	la compensación de \emph{fricción}. Como $i_{qs}^r \sim b_{eq}\omega_m/K_t$ y
@@ -611,12 +605,12 @@ $i_{ds}^{r*}=0$.\\
 	\ref{fig:5_2_1_d_ext_theta}).} Las tres curvas de $\omega_m$ y de $\theta_m$ se
 superponen exactamente. Esto se debe a que al introducir
 $i_{ds}^{r*}\neq0$ el modulador recalcula
-$i_{qs}^{r*}=T_m^{*}/K_t(i_{ds}^{r*})$ y el \textbf{torque entregado permanece
-	exactamente igual al comandado}, con independencia del campo. Como la mecánica
+$i_{qs}^{r*}=T_m^{*}/K_t(i_{ds}^{r*})$ y el torque entregado permanece
+	exactamente igual al comandado, con independencia del campo. Como la mecánica
 \eqref{eq:mecanica_linealizada} sólo responde al torque —no a cómo éste se reparte
 entre el par del imán y el de reluctancia— la respuesta de velocidad y posición
-es invariante. Esta superposición es la \textbf{prueba directa del desacoplamiento
-	torque--campo}: el flujo puede reforzarse o debilitarse a voluntad sin perturbar
+es invariante. Esta superposición es la prueba directa del desacoplamiento
+	torque--campo: el flujo puede reforzarse o debilitarse a voluntad sin perturbar
 el movimiento.
 
 \begin{figure}[H]
@@ -812,6 +806,7 @@ así reducido a una cadena de integradores puros
 movimiento del ítem 5.2.2.
 
 \subsubsection*{5.2.2. Controlador externo de movimientos (posición/velocidad)}
+
 \addcontentsline{toc}{subsubsection}{5.2.2. Controlador externo de movimientos (posición/velocidad)}
 
 % =====================================================================
@@ -899,8 +894,7 @@ un círculo de radio $\omega_B$:
 	\label{eq:polos_movimiento}
 \end{equation}
 La función transferencia de seguimiento \eqref{eq:tf_movimiento} aporta además un par de
-ceros en $-400\pm j310$ ($\omega_z=\omega_B/\sqrt{n}\approx506$), que incrementan
-levemente el sobrepico.
+ceros en $-400\pm j310$ ($\omega_z=\omega_B/\sqrt{n}\approx506$), que incrementan el sobrepico.
 
 \paragraph{Ubicación de polos y comparación con la jerarquía de la cascada}~\\
 
@@ -1016,6 +1010,7 @@ observador del ítem~5.2.3.
 \end{figure}
 
 \subsubsection*{5.2.3. Incorporación y diseño de Observador de Estado de orden reducido}
+\addcontentsline{toc}{subsubsection}{5.2.3. Incorporación y diseño de Observador de Estado de orden reducido}
 \paragraph{Necesidad del observador}~\\
 
 El controlador de movimiento del ítem~5.2.2 realimenta la velocidad $\omega_m$: la
@@ -1128,6 +1123,8 @@ la unión de los del controlador \eqref{eq:polos_movimiento} y los del observado
 
 
 \subsubsection*{5.2.4. Simulación en tiempo continuo con modelo completo NL}
+
+\addcontentsline{toc}{subsubsection}{5.2.4. Simulación en tiempo continuo con modelo completo NL}
 
 % =====================================================================
 %  INCISO 5.2.4.a  -  Seguimiento de consignas de movimiento (versión corregida)
@@ -1588,6 +1585,8 @@ y el error de seguimiento en régimen se reduce en la misma proporción.
 \end{figure}
 
 \subsubsection*{5.2.5. Verificación de desempeño y/o mejoras}
+\addcontentsline{toc}{subsubsection}{5.2.5. Verificación de desempeño y/o mejoras}
+
 \paragraph{5.2.5.a — Verificación de especificaciones de operación}~\\
 
 Se analiza el escenario más exigente simulado contra el seguimiento del perfil
