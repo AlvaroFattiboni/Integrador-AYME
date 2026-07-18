@@ -15,12 +15,12 @@ Para obtener el modelo matemático equivalente de 1 grado de libertad referido a
 	\item \textbf{Ecuaciones de los subsistemas:} \\
 	La dinámica del rotor del motor está dada por la ecuación \eqref{eq:guia_motor_dinamica}, donde $T_d(t)$ es el torque resistente que presenta el eje de entrada a la caja reductora. Por otro lado, la dinámica de la carga mecánica se expresa según la ecuación \eqref{eq:guia_carga_dinamica}.
 	
-	\begin{figure}[htbp]
-		\centering
-		\includegraphics[width=0.85\textwidth]{Imagenes/5.1.1/Esq_mecanico.jpg}
-		\caption{Esquema mecánico del sistema.}
-		\label{fig:esq_mecanico}
-	\end{figure}
+%	\begin{figure}[htbp]
+%		\centering
+%		\includegraphics[width=0.85\textwidth]{Imagenes/5.1.1/Esq_mecanico.jpg}
+%		\caption{Esquema mecánico del sistema.}
+%		\label{fig:esq_mecanico}
+%	\end{figure}
 	
 	\item \textbf{Relaciones del tren de transmisión:} \\
 	La caja reductora vincula las velocidades y torques de ambos subsistemas mediante la relación de reducción $r$ detalladas en \eqref{eq:guia_trans_vel} y \eqref{eq:guia_trans_torque}. A partir de la primera, también se deduce la relación de aceleraciones:
@@ -212,7 +212,7 @@ El campo vectorial no lineal de acoplamiento interno $A'(x(t))$ unifica las expr
 		\frac{1}{J_{eq}}\left[\frac{3}{2}P_p i_{qs}^r(t)( \lambda'_{mr} + (L_d - L_q) i_{ds}^r(t)) - b_{eq} \omega_m(t) \right]\\\\
 		\frac{1}{L_q} [v_{qs}^r(t)-R_s(T_s^\circ) i_{qs}^r(t) - P_p \omega_m(t) ( \lambda'_{mr}  + L_d i_{ds}^r(t) )  ] \\\\
 		\frac{1}{L_d}[-R_s(T_s^\circ) i_{ds}^r(t) + P_p L_q \omega_m(t) i_{qs}^r(t) + v_{ds}^r(t)] \\\\
-		\frac{1}{L_0}[ v_{0s}(t) -R_s(T_s^\circ) i_{0s}(t)] \\\\
+		\frac{1}{L_{ls}}[ v_{0s}(t) -R_s(T_s^\circ) i_{0s}(t)] \\\\
 		\frac{1}{C_{ts}} \left[ \frac{3 R_s(T_s^\circ)}{2} \left( (i_{qs}^r(t))^2 + (i_{ds}^r(t))^2 + 2(i_{0s}(t))^2 \right) - \frac{T_s^\circ(t)}{R_{ts-amb}} \right]
 	\end{bmatrix}
 \end{equation}
@@ -220,7 +220,7 @@ El campo vectorial no lineal de acoplamiento interno $A'(x(t))$ unifica las expr
 Las matrices constantes de influencia de las entradas toman la forma de:
 \begin{equation}
 	B_c = \begin{bmatrix}
-		0 & 0 & 0 \\ 0 & 0 & 0 \\ \frac{1}{L_q} & 0 & 0 \\ 0 & \frac{1}{L_d} & 0 \\ 0 & 0 & \frac{1}{L_{0}} \\ 0 & 0 & 0
+		0 & 0 & 0 \\ 0 & 0 & 0 \\ \frac{1}{L_q} & 0 & 0 \\ 0 & \frac{1}{L_d} & 0 \\ 0 & 0 & \frac{1}{L_{ls}} \\ 0 & 0 & 0
 	\end{bmatrix}, \quad
 	B_d = \begin{bmatrix}
 		0 & 0 \\ -\frac{1}{r J_{eq}} & 0 \\ 0 & 0 \\ 0 & 0 \\ 0 & 0 \\ 0 & \frac{1}{R_{ts-amb}C_{ts}}
@@ -895,13 +895,6 @@ $s_{1,2}=-88{,}49 \pm j\,149{,}94$~rad/s ($\omega_n = 174{,}1$~rad/s,
 $\zeta = 0{,}508$). Esto explica la similitud de transitorios observada en las
 respuestas a escalón de tensión y de torque de carga.
 
-$G_v(s)$ no presenta ceros finitos (grado relativo 3). $G_T(s)$ aporta en cambio un
-cero real en $s = -R_{sREF}/L_q = -175{,}86$~rad/s, que coincide con el polo
-eléctrico de la bobina de eje $q$ a rotor bloqueado: la perturbación de carga entra
-directamente en la ecuación mecánica y "puentea" la dinámica eléctrica, de modo que
-el rechazo a $T_l$ en alta frecuencia decae con una pendiente menos pronunciada que
-el seguimiento desde $v_{qs}^r$.
-
 \subparagraph{Estados internos no reflejados en las funciones de transferencia}~\\
 El modelo aumentado es de orden $n=5$, pero $\Delta(s)$ es de \textbf{tercer grado}.
 Los dos estados faltantes son:
@@ -1554,7 +1547,7 @@ $\omega_m(t)$ (fig. \ref{fig:w_m_vs_t}) y $T_m(t)$ (fig. \ref{fig:Tm_vs_t}):
 	ya no se requiere acelerar: el esfuerzo elevado es solo para vencer la inercia
 	en el arranque, no para mantener la marcha.
 	
-	\item \textbf{Sobrepaso de velocidad (lazo Q1$\rightarrow$Q2$\rightarrow$Q1):}
+	\item \textbf{Sobrepaso de velocidad (lazo Q1$\rightarrow$Q4$\rightarrow$Q1):}
 	por su carácter subamortiguado, $\omega_m$ supera el valor de régimen
 	($\sim$470 rad/s). Al pasarse, la fcem supera momentáneamente a $v_{qs}^r$,
 	$i_{qs}^r$ se invierte y $T_m$ se hace transitoriamente negativo

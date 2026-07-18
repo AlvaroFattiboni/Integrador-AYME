@@ -759,9 +759,16 @@ ya verificado en los incisos a y b.
 se \textbf{autorregula}: la fcem actúa como realimentación natural que frena el
 embalamiento, llevando a $\omega_m$ a una meseta estable y de vuelta a
 $\approx0$ al retirar $v_{qs}^{r*}$. El modulador \textbf{no posee ese freno
-	natural}: con la fricción (c) y la gravedad (d) ya compensadas, ningún término
-físico se opone al torque comandado, y $\omega_m$ crece sin techo hasta
-enclavarse en la meseta impuesta por $T_m^{**}/J_{eq}$. 
+	natural}: con la fricción (c) y la gravedad (d) ya compensadas, la mecánica queda
+como el integrador puro \eqref{eq:mecanica_linealizada}, y al cortar el comando
+$\omega_m$ no frena sino que se \textbf{enclava} en el último valor alcanzado. La
+única perturbación que subsiste es el par de contacto $T_{ld}$, que no se
+prealimenta porque requeriría conocerlo de antemano: por eso los escalones de
+$T_{ld}$ en $t=0{,}3$ y $t=0{,}5$~s no quedan absorbidos como en la corriente, sino
+que se manifiestan como \textbf{cambios de pendiente} en $\omega_m$ —frenándola o
+acelerándola según su signo—. Es la contracara mecánica del mismo desacople: la
+carga no toca a $i_{qs}^r$, pero perturba libremente al movimiento por estar éste
+todavía a lazo abierto.
 
 \begin{figure}[H]
 	\centering
