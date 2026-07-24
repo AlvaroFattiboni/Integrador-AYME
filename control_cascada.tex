@@ -866,42 +866,52 @@ planta más el integrador del PID):
 \end{equation}
 
 \paragraph{Diseño: asignación de polos y ganancias}~\\
-
-El \textbf{método de sintonía serie} asigna \eqref{eq:caracteristica_movimiento} a
-un par dominante de frecuencia natural $\omega_B$ y un tercer polo real en
-$-\omega_B$, con separación uniforme por un factor $n$ entre las
-tres acciones:
+El método de sintonía serie asigna la ecuación característica
+\eqref{eq:caracteristica_movimiento} a un par dominante de amortiguamiento $\zeta$
+y frecuencia natural $\omega_n$, más un tercer polo real en $-\omega_n$; los tres
+polos quedan así sobre un círculo de radio $\omega_n$. El polinomio deseado se
+plantea factorizado y se impone que el polo real coincida en módulo con la
+frecuencia natural del par dominante, $-p=\omega_n$:
 \begin{equation}
-	J_{eq}\,(s+\omega_B)\big(s^{2}+(n-1)\,\omega_B\,s+\omega_B^{2}\big)
-	\;\Rightarrow\; \omega_n=\omega_B,\quad \zeta=\frac{n-1}{2}
+	\begin{aligned}
+		(s-p)\big(s^{2}+2\zeta\omega_n\,s+\omega_n^{2}\big)
+		&= s^{3}+(2\zeta\omega_n-p)\,s^{2}+(\omega_n^{2}-2\zeta\omega_n\,p)\,s-p\,\omega_n^{2}\\[6pt]
+		&\xrightarrow{\;-p=\omega_n\;}\;
+		s^{3}
+		+\underbrace{(2\zeta+1)\,\omega_n}_{b_a/J_{eq}}\,s^{2}
+		+\underbrace{(1+2\zeta)\,\omega_n^{2}}_{K_{sa}/J_{eq}}\,s
+		+\underbrace{\omega_n^{3}}_{K_{si}/J_{eq}}
+	\end{aligned}
 	\label{eq:polinomio_deseado}
 \end{equation}
-Igualando coeficientes con \eqref{eq:caracteristica_movimiento} se obtienen las
-ganancias:
+Igualando este polinomio con \eqref{eq:caracteristica_movimiento}
+normalizado por $J_{eq}$, se despejan directamente las ganancias:
 \begin{equation}
-	\boxed{\,b_a=J_{eq}\,n\,\omega_B\,}\qquad
-	\boxed{\,K_{sa}=J_{eq}\,n\,\omega_B^{2}\,}\qquad
-	\boxed{\,K_{si}=J_{eq}\,\omega_B^{3}\,}
+	\boxed{\,b_a=J_{eq}\,(2\zeta+1)\,\omega_n\,}\qquad
+	\boxed{\,K_{sa}=J_{eq}\,(2\zeta+1)\,\omega_n^{2}\,}\qquad
+	\boxed{\,K_{si}=J_{eq}\,\omega_n^{3}\,}
 	\label{eq:ganancias_serie}
 \end{equation}
-Para las especificaciones de consigna $\zeta=0{,}75$ y $\omega_n=\omega_B=800$~rad/s
-resulta $n=2\zeta+1=2{,}5$ (dentro del rango recomendado $2\le n\le 4$), con los
-valores nominales de $J_l,b_l$:
+Para las especificaciones de consigna $\zeta=0{,}75$ y $\omega_n=800$~rad/s
+—de donde $2\zeta+1=2{,}5$— y con los valores nominales de $J_l,b_l$:
 \begin{equation}
 	b_a = 3{,}957\times10^{-2}~\tfrac{\text{N·m·s}}{\text{rad}},\quad
 	K_{sa} = 31{,}66~\tfrac{\text{N·m}}{\text{rad}},\quad
 	K_{si} = 1{,}013\times10^{4}~\tfrac{\text{N·m}}{\text{rad·s}}
 	\label{eq:ganancias_valores}
 \end{equation}
-que ubican los polos de lazo cerrado, con el par dominante y el tercer polo sobre
-un círculo de radio $\omega_B$:
+que ubican los tres polos de lazo cerrado sobre un círculo de radio $\omega_n$, con
+el par dominante y el tercer polo real:
 \begin{equation}
-	s_{1,2} = -600 \pm j\,529~\text{rad/s}\ (\zeta=0{,}75,\ \omega_n=800),
-	\qquad s_3 = -800~\text{rad/s}
+	s_{1,2} = -600 \pm j\,529~\text{rad/s}
+	\ (\zeta=0{,}75,\ \omega_n=800),
+	\qquad s_3 = -\omega_n = -800~\text{rad/s}
 	\label{eq:polos_movimiento}
 \end{equation}
 La función transferencia de seguimiento \eqref{eq:tf_movimiento} aporta además un par de
-ceros en $-400\pm j310$ ($\omega_z=\omega_B/\sqrt{n}\approx506$), que incrementan el sobrepico.
+ceros ubicados en $-400\pm j310$
+($\omega_z=\omega_n/\sqrt{2\zeta+1}\approx506$~rad/s), que incrementan el sobrepico.
+
 
 \paragraph{Ubicación de polos y comparación con la jerarquía de la cascada}~\\
 
@@ -2818,7 +2828,7 @@ en tiempo continuo; la función se evalúa a $T_s$ \eqref{eq:Ts_muestreo}, con m
 los canales de medición y ZOH en las salidas de tensión. El bloque absorbe el generador
 de consigna, sus dos integradores, el PID de movimiento, el observador aumentado, el
 compensador de gravedad, el modulador de torque, los lazos de corriente, el compensador
-de desacoplamiento y ambas transformadas de Park (Fig.~\ref{fig:5_2_7_DB_completo}).
+de desacoplamiento y ambas transformación de Park (Fig.~\ref{fig:5_2_7_DB_completo}).
 
 \begin{figure}[H]
 	\centering
@@ -2840,7 +2850,7 @@ los tiempos del perfil y $\sqrt{3}/2$—. La memoria estática (\texttt{persiste
 el contador de \emph{ticks} y las trece variables de estado de los siete integradores,
 inicializadas en cero. El lazo de tiempo real ejecuta entonces sólo sumas y productos:
 las divisiones se sustituyen por recíprocos precalculados y las doce evaluaciones
-trigonométricas de las transformadas de Park se reducen a \textbf{dos} por período
+trigonométricas de las transformaciones de Park se reducen a \textbf{dos} por período
 —$\cos\theta_r$ y $\sin\theta_r$—, obteniendo los desfasajes $\pm2\pi/3$ mediante
 identidades de suma. El cuerpo se desagrega en subfunciones escalares
 (\texttt{tustin}, \texttt{perfil\_aceleracion}, \texttt{park\_directa},

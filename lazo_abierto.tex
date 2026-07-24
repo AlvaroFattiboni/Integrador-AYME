@@ -208,12 +208,12 @@ Donde las entradas vectoriales de control y de perturbación externa corresponde
 El campo vectorial no lineal de acoplamiento interno $A'(x(t))$ unifica las expresiones \eqref{eq:nl_dot_theta}, \eqref{eq:nl_dot_omega}, \eqref{eq:nl_dot_iq}, \eqref{eq:nl_dot_id}, \eqref{eq:nl_dot_i0} y \eqref{eq:nl_dot_temp}:\\
 \begin{equation}
 	A'(x(t)) = \begin{bmatrix}
-		\omega_m(t) \\\\
-		\frac{1}{J_{eq}}\left[\frac{3}{2}P_p i_{qs}^r(t)( \lambda'_{mr} + (L_d - L_q) i_{ds}^r(t)) - b_{eq} \omega_m(t) \right]\\\\
-		\frac{1}{L_q} [v_{qs}^r(t)-R_s(T_s^\circ) i_{qs}^r(t) - P_p \omega_m(t) ( \lambda'_{mr}  + L_d i_{ds}^r(t) )  ] \\\\
-		\frac{1}{L_d}[-R_s(T_s^\circ) i_{ds}^r(t) + P_p L_q \omega_m(t) i_{qs}^r(t) + v_{ds}^r(t)] \\\\
-		\frac{1}{L_{ls}}[ v_{0s}(t) -R_s(T_s^\circ) i_{0s}(t)] \\\\
-		\frac{1}{C_{ts}} \left[ \frac{3 R_s(T_s^\circ)}{2} \left( (i_{qs}^r(t))^2 + (i_{ds}^r(t))^2 + 2(i_{0s}(t))^2 \right) - \frac{T_s^\circ(t)}{R_{ts-amb}} \right]
+		\omega_m(t) \\
+		\frac{1}{J{eq}}\left[\frac{3}{2}P_p i_{qs}^r(t)( \lambda'_{mr} + (L_d - L_q) i_{ds}^r(t)) - b_{eq} \omega_m(t) \right]\\
+		\frac{1}{L_q} [-R_s(Ts^\circ) i_{qs}^r(t) - P_p \omega_m(t) ( \lambda'_{mr}  + Ld i_{ds}^r(t) )  ] \\
+		\frac{1}{L_d}[-R_s(Ts^\circ) i_{ds}^r(t) + P_p L_q \omega_m(t) i_{qs}^r(t)] \\
+		\frac{1}{L_{ls}}[  -R_s(Ts^\circ) i_{0s}(t)] \\
+		\frac{1}{C_{ts}} \left[ \frac{3 R_s(Ts^\circ)}{2} \left( (i_{qs}^r(t))^2 + (i_{ds}^r(t))^2 + 2(i_{0s}(t))^2 \right) - \frac{Ts^\circ(t)}{R_{ts-amb}} \right]
 	\end{bmatrix}
 \end{equation}
 
@@ -313,7 +313,7 @@ Calculando las derivadas parciales, los términos no nulos en función de las va
 \subparagraph{Simplificaciones Previas del Modelo}~\\
 Para proceder con la linealización algebraica exacta, se aplican tres simplificaciones físicas fundamentales justificadas sobre el modelo no lineal general:
 \begin{itemize}
-	\item \textbf{Corriente homopolar nula:} Al poseer el estator una conexión estrella con neutro flotante, se cumple por leyes de Kirchhoff que $i_a + i_b + i_c = 0$. Aplicando la transformada de Park, esto garantiza que la componente homopolar sea estrictamente nula en todo instante ($i_{0s}(t) \equiv 0$), eliminando su ecuación diferencial del sistema.
+	\item \textbf{Corriente homopolar nula:} Al poseer el estator una conexión estrella con neutro flotante, se cumple por leyes de Kirchhoff que $i_a + i_b + i_c = 0$. Aplicando la transformación de Park, esto garantiza que la componente homopolar sea estrictamente nula en todo instante ($i_{0s}(t) \equiv 0$), eliminando su ecuación diferencial del sistema.
 	\item \textbf{Desacople de la carga mecánica:} El torque gravitacional $T_l(t) = g k_l \sin(\theta_l) + T_{ld}$ se trata como una entrada de perturbación externa ($u_d$) independiente del estado, evitando incorporar la no linealidad trigonométrica a la matriz dinámica.
 	\item \textbf{Desacople térmico:} Dada la enorme diferencia entre las constantes de tiempo (la térmica es órdenes de magnitud más lenta que la eléctrica), se asume un valor nominal constante para la resistencia del estator $R_s$ durante los transitorios electromecánicos, desacoplando la ecuación diferencial de temperatura.
 	\begin{equation} R_s(T_s^\circ)=R_{sREF}
@@ -689,7 +689,6 @@ Nuevamente la gráfica de $i_{ds}$ es la que mayor diferencia presenta ya que en
 
 Finalmente, se observa una divergencia bastante marcada durante ciertos periodos de tiempo en el comportamiento térmico de ambos sistemas, mayormente cuando más alejados estamos del punto de equilibrio. Además vemos temperaturas inferiores en el LPV debido al truncamiento de la serie de taylor que hace que la potencia disipada tome la forma: $P = P_{equilibrio} + A(6,3)*\delta i_{qs}$, donde, si $\delta i_{qs}$ se hace negativo y el producto con A(6,3) (pendiente) logra superar al $P_{equilibrio}$, puede llegar a darse la situación matemática donde tengamos una potencia disipada negativa, lo cual sería como enfriar al sistema.
 
-Dado que las curvas de velocidad y corriente de ambos modelos resultan idénticas y se superponen a la perfección. Se demuestra así que, bajo la estricta aplicación de la ley de control por campo orientado que garantiza $I_{ds}^r = 0$, el modelo lineal invariante (LTI) aproxima con total exactitud la dinámica del sistema global no lineal, justificando su uso para el diseño del controlador.\\
 
 \textbf{2. Evaluación del modelo LPV para $I_{ds}^r \neq 0$ (Debilitamiento y Reforzamiento)}\\
 Para evaluar el comportamiento del motor fuera de la zona ideal de campo orientado, se utiliza exclusivamente el modelo LPV (ya que el modelo LTI es ciego a la variación de flujo en el eje $d$). Se modifica el punto de operación aplicando comandos de tensión $v_{ds}$ que induzcan corrientes de magnetización negativas y positivas.
@@ -972,7 +971,7 @@ De \eqref{eq:FT_vqs_num} y \eqref{eq:FT_Tl_num}:
 	\label{fig:pzmap_LTI}
 \end{figure}
 
-\paragraph{b) Estabilidad y efecto de los ceros}~\\
+\paragraph{b) Estabilidad}~\\
 
 \textbf{Estabilidad completa:} el sistema no es asintóticamente estable. El
 autovalor $\lambda_1 = 0$ está sobre el eje imaginario (simple, no repetido), por lo
@@ -987,12 +986,6 @@ estable. La inestabilidad marginal es entonces puramente cinemática (el
 integrador $\dot\theta_m = \omega_m$), no física: la velocidad, las corrientes y la
 temperatura alcanzan régimen permanente acotado. Esto justifica la necesidad del
 lazo cerrado de posición del ítem~5.2.
-
-\textbf{Efecto de los ceros:} $z_1$ es real y de fase mínima (semiplano
-izquierdo), por lo que no introduce sobrepico inverso ni penaliza el ancho de banda
-alcanzable. Además, al ubicarse casi exactamente sobre
-$\omega_n = 174{,}1$~rad/s, atenúa el pico resonante del camino de perturbación: el
-rechazo a $T_l$ resulta menos oscilatorio que el seguimiento desde $v_{qs}^r$.
 
 \paragraph{Migración de propiedades ante variación de parámetros}~\\
 se procede a separar parte real e imaginaria del par electromecánico:
@@ -1652,7 +1645,7 @@ tensión de estator en el marco de referencia estacionario $\alpha\beta$  (consi
 
 \subparagraph{I) Deducción del ángulo $\delta(t)$ a partir de las variables del modelo}~\\
 El modelo de simulación provee las tensiones en coordenadas del rotor $v_{qs}^r(t)$ y
-$v_{ds}^r(t)$, pero no $\theta_{ev}(t)$ de forma directa. Considerando la transformada inversa de Park y recordando que $v_{0s} = 0$ se tiene:
+$v_{ds}^r(t)$, pero no $\theta_{ev}(t)$ de forma directa. Considerando la transformación inversa de Park y recordando que $v_{0s} = 0$ se tiene:
 \begin{equation}
 	v_a(t) = v_{qs}^r (t)\cos \theta_r (t)+ v_{ds}^r(t) \sin \theta_r(t)
 \end{equation}
