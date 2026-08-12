@@ -439,10 +439,14 @@ Formaremos el modelo LTI equivalente aumentado considerando la dinámica residua
 	\frac{di_{ds}^r(t)}{dt} = \boldsymbol{-\frac{R_{sREF}}{L_d} i_{ds}^r(t)} + \frac{P_p L_q}{L_d} \omega_m(t) i_{qs}^r(t) + \frac{1}{L_d} v_{ds}^r(t)
 \end{equation}
 
-A pesar de contemplar los efectos de la dinámica residual, se omitirá el acople no lineal de $i_{ds}^r(t)$ en los demás ejes y también se hara omisión del uso de la ley de control complementaria mínima por ser, el caso de $i_{ds}^r(0)\neq0$, un transitorio cuyo efecto desaparece rápidamente por la naturaleza propia del sistema.\\ Por otro lado, sí se tendrá consideración de la ley de control mínima ya que será la encargada de mantener la nulidad de $i_{ds}^r(t)$ una vez pasado el transitorio, por ello, la ecuación anterior quedará, luego de aplicar la ley de control, como sigue:
+Se aplicará la ley de control mínima ya que será la encargada de mantener la nulidad de $i_{ds}^r(t)$ una vez pasado el transitorio, por ello, la ecuación anterior quedará, luego de aplicar la ley de control, como sigue:
+
 \begin{equation}
 	\frac{di_{ds}^r(t)}{dt} = -\frac{R_{sREF}}{L_d} i_{ds}^r(t)
 \end{equation} 
+
+Se aplica también la ley de control complementaria para mantener la nulidad de $i_{ds}^r(t)$ en el eje $q$ incluso durante el transitorio. Dado que el transitorio de $i_{ds}^r(t)$ desaparece rápidamente por la naturaleza propia del sistema, omitimos su acople en la ecuación de la velocidad.\\ 
+
 Adicionalmente, se incluye nuevamente el subsistema térmico con la salvedad de que se considerará al término de pérdidas como una entrada de perturbación %por lo cual esta no será parte de la matriz del sistema. 
 
 Luego:

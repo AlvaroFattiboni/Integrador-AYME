@@ -33,22 +33,30 @@ comando hacia el inversor según:
 	v_{qs}^r(t) &= R_{s,ctrl}\,i_{qs}^r(t)
 	+ P_p\lambda'_{mr}\,\omega_m(t)
 	+ P_p L_d\,\omega_m(t)\,i_{ds}^r(t)
-	+ L_q\,v_{qs,aux}^r(t)
+	+ v_{qs,aux}^r(t)
 	\label{eq:desacople_completo_q} \\[4pt]
 	v_{ds}^r(t) &= R_{s,ctrl}\,i_{ds}^r(t)
 	- P_p L_q\,\omega_m(t)\,i_{qs}^r(t)
-	+ L_d\,v_{ds,aux}^r(t)
+	+ v_{ds,aux}^r(t)
 	\label{eq:desacople_completo_d}
 \end{align}
-donde $R_{s,ctrl}$ es el valor de resistencia que el controlador
-\emph{estima} y utiliza para la compensación, y constituye el objeto de estudio
-de este inciso. Sustituyendo \eqref{eq:desacople_completo_q} y
+donde $R_{s,ctrl}$ es el valor de resistencia que el controlador \emph{estima} y
+utiliza para la compensación, y constituye el objeto de estudio de este inciso.
+Cabe destacar que las inductancias $L_q$ y $L_d$ \textbf{no} intervienen en el
+bloque de compensación: no constituyen retroalimentaciones de estado hacia la
+entrada, sino la ganancia propia del canal de control ($1/L$ en la ecuación de
+estado). Su tratamiento corresponde al regulador de corriente del inciso
+\textit{b}, de modo que las señales auxiliares $v_{qd,aux}^r(t)$ conservan
+unidades genuinas de tensión: son la fracción de tensión de bornes que
+\emph{sobra} una vez compensadas todas las retroalimentaciones naturales.
+
+Sustituyendo \eqref{eq:desacople_completo_q} y
 \eqref{eq:desacople_completo_d} en las ecuaciones de planta \eqref{eq:nl_dot_iq}
 y \eqref{eq:nl_dot_id}, los términos de fcem y acoplamiento cruzado se cancelan
 exactamente y resulta:
 \begin{equation}
-	\frac{di_{qd}^r(t)}{dt} = v_{qd,aux}^r(t)
-	- \frac{\Delta R_s(t)}{L_{q,d}}\,i_{qd}^r(t),
+	L_{q,d}\,\frac{di_{qd}^r(t)}{dt} = v_{qd,aux}^r(t)
+	- \Delta R_s(t)\,i_{qd}^r(t),
 	\qquad
 	\Delta R_s(t) \equiv R_s(T_s^\circ(t)) - R_{s,ctrl}
 	\label{eq:residuo_Rs}
@@ -56,12 +64,16 @@ exactamente y resulta:
 
 La ecuación \eqref{eq:residuo_Rs} es la clave de todo el análisis. Si la
 compensación resistiva es \textbf{exacta} ($\Delta R_s \equiv 0$), cada eje de
-corriente se reduce a un \textbf{integrador puro} $\frac{di_{qd}^r}{dt} =
-v_{qd,aux}^r$. Esto representa una dinámica sin polo y sin régimen permanente propio. Esta es la
-diferencia esencial respecto del ítem 5.1.2.c.VI, donde cada corriente era un
-sistema de primer orden con retardo. Cualquier desajuste resistivo
-($\Delta R_s \neq 0$) reintroduce un término de fuga que degrada el
-integrador ideal.
+corriente se reduce a un \textbf{integrador puro} de ganancia $1/L_{q,d}$:
+\begin{equation*}
+	\frac{i_{qd}^r(s)}{v_{qd,aux}^r(s)} = \frac{1}{L_{q,d}\,s}
+\end{equation*}
+Esto representa una dinámica sin polo y sin régimen permanente propio: la
+tensión auxiliar ya no fija una corriente, fija su \emph{derivada}
+$\dot i_{qd}^r = v_{qd,aux}^r/L_{q,d}$. Esta es la diferencia esencial respecto
+del ítem 5.1.2.c.VI, donde cada corriente era un sistema de primer orden con
+retardo. Cualquier desajuste resistivo ($\Delta R_s \neq 0$) reintroduce un
+término de fuga que degrada el integrador ideal.
 
 \subparagraph{Estrategia de estimación de $R_s$: dos modelos de controlador}~\\
 
@@ -96,32 +108,50 @@ en la Figura~\ref{fig:DB_modulador_torque}.
 
 \subparagraph{Escenario de simulación}~\\
 
-Se simula a lazo abierto (sin regulador de corriente, que corresponde al
-ítem~5.2.1.b) inyectando el comando de tensión directamente como señal auxiliar,
-con condiciones iniciales nulas excepto $T_s^\circ(0)=T_{amb}^\circ=20\,^\circ$C.
-Las entradas son las mismas que durante el primer segundo del ítem~5.1.6 (aunque se simula durante más de un segundo): pulso de consigna
-$v_{qs}^{r*}: 0 \rightarrow +19{,}596$~V en $t=0{,}1$~s $\rightarrow 0$ en
+Se simula a lazo abierto inyectando la consigna directamente como señal auxiliar, con
+condiciones iniciales nulas excepto $T_s^\circ(0)=T_{amb}^\circ=20\,^\circ$C.
+
+Cabe una aclaración sobre la amplitud elegida. Con el desacoplamiento completo,
+$v_{qs,aux}^r$ ya no es la tensión que enfrenta la caída resistiva, sino la
+tensión \emph{excedente} aplicada sobre un integrador puro: no admite comparación
+directa con la consigna $V_{qs\,nom}^r=19{,}596$~V del ítem~5.1.6. Aplicar allí la
+tensión nominal completa impondría $\dot i_{qs}^r = V_{qs\,nom}^r/L_q \approx
+3{,}4\times10^3$~A/s, con excursiones de corriente de miles de amperes carentes de
+sentido físico. Por ello la amplitud se especifica por su \emph{efecto}: se elige
+la pendiente de corriente $\dot I^{*} = 19{,}596$~A/s, que produce una excursión de
+$\approx11{,}75$~A al cabo del pulso, comparable en orden de magnitud con las
+corrientes del ítem~5.1.6 y por lo tanto legible en las mismas escalas. Resulta:
+\begin{equation}
+	v_{qs,aux}^{r*} = L_q\,\dot I^{*} = 5{,}8\times10^{-3}\times19{,}596
+	= 0{,}1137~\text{V}
+	\label{eq:amplitud_aux_a}
+\end{equation}
+
+Las entradas son entonces: pulso de consigna auxiliar
+$v_{qs,aux}^{r*}: 0 \rightarrow +0{,}1137$~V en $t=0{,}1$~s $\rightarrow 0$ en
 $t=0{,}7$~s, doble pulso de torque de carga $T_l: 0 \rightarrow +6{,}28$~N$\cdot$m
 en $t=0{,}3$~s $\rightarrow -6{,}28$~N$\cdot$m en $t=0{,}5$~s $\rightarrow 0$ en
-$t=0{,}9$~s, y $v_{ds}^{r*}=0$.
+$t=0{,}9$~s, y $v_{ds,aux}^{r*}=0$.
+
 
 \subparagraph{Análisis de resultados}~\\
 
 \textbf{Corriente de cuadratura $i_{qs}^r(t)$ (Fig.~\ref{fig:5_2_1_a_iqs}).}
 El modelo con $R_s$ \emph{variable} (azul) exhibe la firma del integrador puro:
-una \textbf{rampa lineal} desde $t=0{,}1$~s que alcanza $\approx 11{,}75$~A en $t=0{,}7$~s
+una \textbf{rampa lineal} de pendiente $v_{qs,aux}^{r*}/L_q = 19{,}596$~A/s desde
+$t=0{,}1$~s, que alcanza $\approx 11{,}75$~A en $t=0{,}7$~s
 ($19{,}596 \times 0{,}6 \approx 11{,}75$) y se \textbf{enclava} en ese valor al
 retirarse el comando, pues el integrador conserva su estado. Es notable la
 \emph{ausencia de transitorios} en los instantes de los escalones de carga
 ($t=0{,}3$ y $0{,}5$~s): a diferencia del ítem 5.1.6, la carga ya no se filtra
 hacia la corriente, lo que confirma que el desacoplamiento velocidad$\to$corriente
 es efectivo. En cambio, el modelo con $R_s$ \emph{fijo} (rojo) integra
-limpiamente sólo mientras el motor está frío; hacia $t\approx 0{,}35$~s la fuga
-$\tfrac{\Delta R_s}{L_q}i_{qs}^r$ ya domina, la corriente hace pico en
+limpiamente sólo mientras el motor está frío; hacia $t\approx 0{,}4$~s la fuga
+$\Delta R_s\,i_{qs}^r$ ya equilibra la tensión auxiliar, la corriente hace pico en
 $\approx 4{,}6$~A y \textbf{decae aún con el comando activo}, extinguiéndose tras
-retirarse éste. El integrador ideal degeneró en un integrador con fuga cuyo
-blanco de régimen $i_{qs,\infty}^r = L_q v_{aux}/\Delta R_s$ se reduce conforme
-$\Delta R_s$ crece.
+retirarse éste con constante de tiempo $L_q/\Delta R_s$. El integrador ideal
+degeneró en un integrador con fuga cuyo blanco de régimen
+$i_{qs,\infty}^r = v_{qs,aux}^{r}/\Delta R_s$ se reduce conforme $\Delta R_s$ crece.
 
 \begin{figure}[H]
 	\centering
@@ -226,40 +256,48 @@ En la figura Fig.~\ref{fig:5_2_1_a_Ts_fijo} se puede observar la variación de l
 
 \subparagraph{Diseño del regulador}~\\
 
-Del inciso anterior, con compensación exacta de $R_s$ ($\Delta R_s = 0$), cada eje de
-corriente queda como integrador puro \eqref{eq:residuo_Rs}:
+Del inciso anterior, con compensación exacta de $R_s$ ($\Delta R_s = 0$), cada eje
+de corriente queda como integrador puro de ganancia $1/L$ \eqref{eq:residuo_Rs}:
 \begin{equation}
-	\frac{i_{qd}^r(s)}{v_{qd,aux}^r(s)} = \frac{1}{s}
+	\frac{i_{qd0s}^r(s)}{v_{qd0s,aux}^r(s)} = \frac{1}{L\cdot s},
+	\qquad L \in \{L_q,\,L_d,\,L_{ls}\}
 	\label{eq:integrador_puro}
 \end{equation}
 
 Cerrando el lazo con ley proporcional sobre el error de corriente,
-$v_{qd,aux}^r = K_p\,(i_{qd}^{r*} - i_{qd}^r)$, la función de transferencia
+$v_{qd0s,aux}^r = K_p\,(i_{qd0s}^{r*} - i_{qd0s}^r)$, la función de transferencia
 de lazo cerrado resulta:
 \begin{equation}
-	\frac{i_{qd}^r(s)}{i_{qd}^{r*}(s)} = \frac{K_p}{s + K_p}
+	\frac{i_{qd0s}^r(s)}{i_{qd0s}^{r*}(s)} = \frac{K_p}{L\,s + K_p}
+	= \frac{1}{\tau_i\,s+1},
+	\qquad \tau_i = \frac{L}{K_p}
 	\label{eq:tf_lazo_cerrado}
 \end{equation}
 
-Sistema de primer orden con polo en $-K_p$ y ganancia de continua
-	unitaria. Para ubicar el polo en $p_i = -5000$~rad/s:
+Sistema de primer orden con polo en $-K_p/L$ y ganancia de continua unitaria.
+Para ubicar el polo en $p_i = -5000$~rad/s en \emph{los tres ejes} se requiere
+$K_p = L\,|p_i|$, esto es:
 \begin{equation}
-	\boxed{K_p = 5000 \;\text{rad/s}}
+	\boxed{
+		K_{p,q} = L_q|p_i| = 29~\Omega, \quad
+		K_{p,d} = L_d|p_i| = 33~\Omega, \quad
+		K_{p,0} = L_{ls}|p_i| = 4~\Omega }
 	\label{eq:Kp_corriente}
 \end{equation}
 
-El mismo valor es válido para los tres ejes porque la ley de desacoplamiento
-\eqref{eq:desacople_completo_q}--\eqref{eq:desacople_completo_d} ya absorbió las
-inductancias $L_q$, $L_d$ y $L_{ls}$, presentando a todos los ejes la misma
-planta $1/s$. La ganancia de continua unitaria garantiza error nulo en
-	régimen permanente frente a referencias escalón sin necesidad de acción integral,
-condición habilitada únicamente por el integrador puro obtenido en el inciso a.
+Las tres ganancias son \textbf{distintas} precisamente porque los tres ejes
+presentan inductancias distintas: la consigna especifica igual \emph{polo} para
+todos los ejes, no igual ganancia. Al haber quedado la inductancia deliberadamente
+fuera del bloque de compensación del inciso~\textit{a}, cada eje conserva su
+ganancia de entrada $1/L$ y el regulador debe compensarla individualmente.
 
 \subparagraph{Cambio de dinámica respecto al ítem 5.1.2.c.VI}~\\
 
-En 5.1.2.c.VI la dinámica de corriente estaba dictada por los polos naturales no ajustables. El lazo del inciso b desplaza ambos polos a $-5000$~rad/s
-($\tau = 0{,}2$~ms), acelerando la respuesta eléctrica unas 28 veces
-respecto del polo natural de $i_{qs}^r$. Además, la corriente pasa de ser una
+
+
+En 5.1.2.c.VI la dinámica de corriente estaba dictada por los polos naturales no ajustables. El lazo del inciso b desplaza los polos de los tres ejes a $-K_{p_{q,d,0}}/L_{q,d,0} = -5000$~rad/s
+($\tau_i = L_{q,d,0}/K_{p_{q,d,0}} = 0{,}2$~ms), acelerando la respuesta eléctrica unas 28 veces
+respecto del polo natural de $i_{qs}^r$ ($-R_{sREF}/L_q = -175{,}9$~rad/s). Además, la corriente pasa de ser una
 variable de salida de la planta a ser la variable manipulada directa:
 comandar $i_{qs}^{r*}$ equivale a comandar torque motor.
 
@@ -287,7 +325,7 @@ se definieron en dos escenarios complementarios.
 	\label{fig:5_2_1_b_iqs_zoom}
 \end{figure}
 
-La corriente sigue la referencia con $\tau = 1/K_p = 0{,}2$~ms, confirmando
+La corriente sigue la referencia con $\tau = L_q/K_p = 0{,}2$~ms, confirmando
 la ubicación del polo de lazo cerrado. La constante de tiempo natural de la
 planta ($\approx 5{,}7$~ms) desaparece completamente: fue cancelada por la
 compensación del inciso a y el polo reubicado por $K_p$.
@@ -372,7 +410,7 @@ constante mientras $i_{qs}^r = 1$~A. Cabe destacar que debido a que la constante
 
 El rasgo más notable ocurre en $t = 0{,}7$~s: al cortar la referencia de
 corriente, la disipación cesa instantáneamente y la temperatura se
-	estanca. Aunque el motor continúa girando (y acelerando) hasta $t=0{,}9$~s,
+estanca. Aunque el motor continúa girando (y acelerando) hasta $t=0{,}9$~s,
 la temperatura no registra ningún cambio apreciable. Esto es consecuencia
 directa del modelo térmico \eqref{eq:nl_dot_temp}: éste captura únicamente
 las pérdidas Joule en el bobinado del estator, que dependen de las corrientes
